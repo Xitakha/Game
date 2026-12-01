@@ -131,3 +131,1334 @@ fragua/asfodelo/P1/- #9 dia=20057 acomp=ice+poison: ORO t=450s pts=5614 jefe=100
 a=0 errs=0
 fragua/asfodelo/P2/- #5 dia=20039 acomp=poison+ice: ORO t=450s pts=6635 jefe=100% min=24 blk=33% firma=23 errs=0
 fragua/asfodelo/P2/- #6 dia=20044 acomp=poison+blood: plata t=450s pts=3715 jefe=33% min=0 blk=35% firma=50 errs=0
+reanudando: 72 partidas ya estaban en tools/card-swarm-bot/calib/balance/peligro_campana.csv
+fragua/asfodelo/P3/- #2 dia=20026 acomp=lightning+poison: plata t=450s pts=4378 jefe=32% min=0 blk=34% firma=12 errs=0
+fragua/asfodelo/P3/- #1 dia=20013 acomp=blood+poison: ORO t=450s pts=7963 jefe=100% min=12 blk=33% firma=25 errs=0
+fragua/asfodelo/P3/- #0 dia=20003 acomp=blood+lightning: ORO t=450s pts=7591 jefe=100% min=29 blk=35% firma=64 errs=0
+fragua/asfodelo/P3/- #3 dia=20032 acomp=ice+blood: ORO t=450s pts=7678 jefe=100% min=24 blk=33% firma=0 errs=0
+fragua/asfodelo/P3/- #4 dia=20036 acomp=blood+ice: part t=428s pts=3485 jefe=0% min=0 blk=38% firma=0 errs=0
+fragua/asfodelo/P4/- #0 dia=20003 acomp=blood+lightning: plata t=450s pts=4917 jefe=29% min=0 blk=33% firma=39 errs=0
+fragua/asfodelo/P3/- #5 dia=20039 acomp=poison+ice: ORO t=450s pts=7708 jefe=100% min=4 blk=33% firma=23 errs=0
+fragua/asfodelo/P4/- #1 dia=20013 acomp=blood+poison: ORO t=450s pts=9122 jefe=100% min=2 blk=31% firma=22 errs=0
+fragua/asfodelo/P4/- #2 dia=20026 acomp=lightning+poison: plata t=450s pts=4997 jefe=30% min=0 blk=34% firma=12 errs=0
+fragua/asfodelo/P4/- #4 dia=20036 acomp=blood+ice: part t=428s pts=3982 jefe=0% min=0 blk=38% firma=0 errs=0
+fragua/asfodelo/P4/- #3 dia=20032 acomp=ice+blood: ORO t=450s pts=9141 jefe=100% min=14 blk=33% firma=16 errs=0
+fragua/asfodelo/P4/- #5 dia=20039 acomp=poison+ice: bronce t=450s pts=4419 jefe=18% min=0 blk=34% firma=8 errs=0
+fragua/asfodelo/P5/- #0 dia=20003 acomp=blood+lightning: plata t=450s pts=5346 jefe=21% min=0 blk=34% firma=38 errs=0
+fragua/asfodelo/P5/- #1 dia=20013 acomp=blood+poison: plata t=450s pts=5506 jefe=28% min=0 blk=32% firma=11 errs=0
+fragua/asfodelo/P5/- #2 dia=20026 acomp=lightning+poison: bronce t=450s pts=5094 jefe=18% min=0 blk=35% firma=11 errs=0
+fragua/asfodelo/P5/- #4 dia=20036 acomp=blood+ice: part t=428s pts=4480 jefe=0% min=0 blk=38% firma=0 errs=0
+fragua/asfodelo/P5/- #3 dia=20032 acomp=ice+blood: plata t=450s pts=5238 jefe=13% min=0 blk=34% firma=0 errs=0
+fragua/asfodelo/P5/- #5 dia=20039 acomp=poison+ice: bronce t=450s pts=4936 jefe=16% min=0 blk=34% firma=8 errs=0
+fragua/tundra/P1/- #0 dia=20005 acomp=poison+lightning: ORO t=450s pts=5598 jefe=100% min=63 blk=30% firma=51 errs=0
+fragua/tundra/P1/- #1 dia=20010 acomp=lightning+blood: plata t=450s pts=3928 jefe=91% min=0 blk=30% firma=74 errs=0
+fragua/tundra/P1/- #2 dia=20011 acomp=lightning+poison: plata t=450s pts=3655 jefe=72% min=0 blk=30% firma=54 errs=0
+fragua/tundra/P1/- #3 dia=20014 acomp=lightning+blood: ORO t=450s pts=5362 jefe=100% min=48 blk=30% firma=34 errs=0
+fragua/tundra/P1/- #4 dia=20022 acomp=lightning+poison: ORO t=450s pts=5574 jefe=100% min=93 blk=30% firma=68 errs=0
+fragua/tundra/P1/- #5 dia=20025 acomp=lightning+poison: ORO t=450s pts=5727 jefe=100% min=100 blk=30% firma=32 errs=0
+fragua/tundra/P2/- #0 dia=20005 acomp=poison+lightning: ORO t=450s pts=6718 jefe=100% min=63 blk=30% firma=53 errs=0
+fragua/tundra/P2/- #1 dia=20010 acomp=lightning+blood: plata t=450s pts=4649 jefe=78% min=0 blk=30% firma=74 errs=0
+fragua/tundra/P2/- #2 dia=20011 acomp=lightning+poison: ORO t=450s pts=6635 jefe=100% min=70 blk=30% firma=76 errs=0
+fragua/tundra/P2/- #4 dia=20022 acomp=lightning+poison: ORO t=450s pts=6560 jefe=100% min=73 blk=30% firma=74 errs=0
+fragua/tundra/P2/- #3 dia=20014 acomp=lightning+blood: ORO t=450s pts=6234 jefe=100% min=28 blk=30% firma=39 errs=0
+fragua/tundra/P2/- #5 dia=20025 acomp=lightning+poison: ORO t=450s pts=6900 jefe=100% min=90 blk=30% firma=32 errs=0
+fragua/tundra/P3/- #0 dia=20005 acomp=poison+lightning: ORO t=450s pts=7875 jefe=100% min=63 blk=30% firma=55 errs=0
+fragua/tundra/P3/- #2 dia=20011 acomp=lightning+poison: ORO t=450s pts=7848 jefe=100% min=70 blk=30% firma=79 errs=0
+fragua/tundra/P3/- #1 dia=20010 acomp=lightning+blood: ORO t=450s pts=7774 jefe=100% min=69 blk=30% firma=89 errs=0
+fragua/tundra/P3/- #3 dia=20014 acomp=lightning+blood: plata t=450s pts=5422 jefe=76% min=0 blk=30% firma=41 errs=0
+fragua/tundra/P3/- #4 dia=20022 acomp=lightning+poison: ORO t=450s pts=7570 jefe=100% min=66 blk=30% firma=74 errs=0
+fragua/tundra/P4/- #0 dia=20005 acomp=poison+lightning: ORO t=450s pts=8986 jefe=100% min=63 blk=30% firma=58 errs=0
+fragua/tundra/P3/- #5 dia=20025 acomp=lightning+poison: ORO t=450s pts=8210 jefe=100% min=80 blk=30% firma=32 errs=0
+fragua/tundra/P4/- #2 dia=20011 acomp=lightning+poison: ORO t=450s pts=8826 jefe=100% min=70 blk=30% firma=81 errs=0
+fragua/tundra/P4/- #1 dia=20010 acomp=lightning+blood: plata t=450s pts=6270 jefe=83% min=0 blk=30% firma=88 errs=0
+fragua/tundra/P4/- #3 dia=20014 acomp=lightning+blood: ORO t=450s pts=8477 jefe=100% min=34 blk=30% firma=45 errs=0
+fragua/tundra/P4/- #4 dia=20022 acomp=lightning+poison: ORO t=450s pts=8530 jefe=100% min=46 blk=30% firma=81 errs=0
+fragua/tundra/P4/- #5 dia=20025 acomp=lightning+poison: ORO t=450s pts=8302 jefe=100% min=18 blk=30% firma=32 errs=0
+fragua/tundra/P5/- #0 dia=20005 acomp=poison+lightning: ORO t=450s pts=10156 jefe=100% min=63 blk=30% firma=60 errs=0
+fragua/tundra/P5/- #2 dia=20011 acomp=lightning+poison: ORO t=450s pts=9709 jefe=100% min=67 blk=30% firma=87 errs=0
+fragua/tundra/P5/- #1 dia=20010 acomp=lightning+blood: plata t=450s pts=6928 jefe=72% min=0 blk=30% firma=86 errs=0
+fragua/tundra/P5/- #3 dia=20014 acomp=lightning+blood: plata t=450s pts=5917 jefe=43% min=0 blk=30% firma=30 errs=0
+fragua/tundra/P5/- #4 dia=20022 acomp=lightning+poison: ORO t=450s pts=9652 jefe=100% min=12 blk=30% firma=88 errs=0
+fragua/panal/P1/- #0 dia=20002 acomp=ice+blood: ORO t=450s pts=5133 jefe=100% min=25 blk=33% firma=68 errs=0
+fragua/tundra/P5/- #5 dia=20025 acomp=lightning+poison: plata t=450s pts=7020 jefe=83% min=0 blk=30% firma=32 errs=0
+fragua/panal/P1/- #1 dia=20007 acomp=blood+ice: plata t=450s pts=4087 jefe=96% min=0 blk=34% firma=37 errs=0
+fragua/panal/P1/- #3 dia=20012 acomp=poison+ice: ORO t=450s pts=5531 jefe=100% min=94 blk=40% firma=62 errs=0
+fragua/panal/P1/- #2 dia=20009 acomp=ice+lightning: ORO t=450s pts=5612 jefe=100% min=85 blk=33% firma=65 errs=0
+fragua/panal/P1/- #4 dia=20015 acomp=ice+lightning: ORO t=450s pts=5530 jefe=100% min=91 blk=33% firma=67 errs=0
+fragua/panal/P1/- #5 dia=20017 acomp=poison+ice: ORO t=450s pts=5312 jefe=100% min=35 blk=33% firma=0 errs=0
+fragua/panal/P2/- #0 dia=20002 acomp=ice+blood: ORO t=450s pts=6473 jefe=100% min=56 blk=33% firma=70 errs=0
+fragua/panal/P2/- #1 dia=20007 acomp=blood+ice: ORO t=450s pts=6496 jefe=100% min=42 blk=33% firma=37 errs=0
+fragua/panal/P2/- #2 dia=20009 acomp=ice+lightning: ORO t=450s pts=6589 jefe=100% min=88 blk=36% firma=65 errs=0
+fragua/panal/P2/- #3 dia=20012 acomp=poison+ice: ORO t=450s pts=6385 jefe=100% min=64 blk=35% firma=62 errs=0
+fragua/panal/P3/- #0 dia=20002 acomp=ice+blood: ORO t=450s pts=7430 jefe=100% min=56 blk=35% firma=62 errs=0
+fragua/panal/P2/- #4 dia=20015 acomp=ice+lightning: ORO t=450s pts=6540 jefe=100% min=69 blk=36% firma=59 errs=0
+fragua/panal/P2/- #5 dia=20017 acomp=poison+ice: plata t=450s pts=3810 jefe=56% min=0 blk=33% firma=0 errs=0
+fragua/panal/P3/- #1 dia=20007 acomp=blood+ice: plata t=450s pts=5274 jefe=57% min=0 blk=33% firma=37 errs=0
+fragua/panal/P3/- #3 dia=20012 acomp=poison+ice: ORO t=450s pts=7801 jefe=100% min=57 blk=37% firma=58 errs=0
+fragua/panal/P3/- #2 dia=20009 acomp=ice+lightning: ORO t=450s pts=7686 jefe=100% min=77 blk=36% firma=70 errs=0
+fragua/panal/P3/- #4 dia=20015 acomp=ice+lightning: ORO t=450s pts=7748 jefe=100% min=78 blk=33% firma=78 errs=0
+fragua/panal/P3/- #5 dia=20017 acomp=poison+ice: bronce t=450s pts=3755 jefe=18% min=0 blk=33% firma=0 errs=0
+fragua/panal/P4/- #0 dia=20002 acomp=ice+blood: ORO t=450s pts=8501 jefe=100% min=56 blk=34% firma=73 errs=0
+fragua/panal/P4/- #2 dia=20009 acomp=ice+lightning: ORO t=450s pts=8802 jefe=100% min=23 blk=33% firma=70 errs=0
+fragua/panal/P4/- #1 dia=20007 acomp=blood+ice: plata t=450s pts=6733 jefe=93% min=0 blk=33% firma=37 errs=0
+fragua/panal/P4/- #3 dia=20012 acomp=poison+ice: plata t=450s pts=6381 jefe=97% min=0 blk=35% firma=62 errs=0
+fragua/panal/P4/- #4 dia=20015 acomp=ice+lightning: ORO t=450s pts=8435 jefe=100% min=15 blk=35% firma=84 errs=0
+fragua/panal/P4/- #5 dia=20017 acomp=poison+ice: bronce t=450s pts=4243 jefe=15% min=0 blk=33% firma=0 errs=0
+fragua/panal/P5/- #0 dia=20002 acomp=ice+blood: ORO t=450s pts=9959 jefe=100% min=56 blk=33% firma=71 errs=0
+fragua/panal/P5/- #1 dia=20007 acomp=blood+ice: ORO t=450s pts=9815 jefe=100% min=23 blk=33% firma=37 errs=0
+fragua/panal/P5/- #3 dia=20012 acomp=poison+ice: plata t=450s pts=7270 jefe=93% min=0 blk=35% firma=56 errs=0
+fragua/panal/P5/- #2 dia=20009 acomp=ice+lightning: ORO t=450s pts=9596 jefe=100% min=27 blk=38% firma=77 errs=0
+fragua/panal/P5/- #4 dia=20015 acomp=ice+lightning: bronce t=450s pts=5330 jefe=40% min=0 blk=33% firma=64 errs=0
+fragua/panal/P5/- #5 dia=20017 acomp=poison+ice: bronce t=450s pts=4720 jefe=11% min=0 blk=33% firma=0 errs=0
+ventisca/bosque/P1/- #0 dia=20001 acomp=steel+poison: bronce t=450s pts=2722 jefe=21% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P1/- #2 dia=20008 acomp=poison+steel: ORO t=450s pts=5542 jefe=100% min=24 blk=9% firma=25 errs=0
+ventisca/bosque/P1/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=4022 jefe=94% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P1/- #3 dia=20019 acomp=steel+poison: ORO t=450s pts=5208 jefe=100% min=22 blk=9% firma=24 errs=0
+ventisca/bosque/P1/- #5 dia=20030 acomp=steel+blood: part t=310s pts=1504 jefe=0% min=0 blk=9% firma=19 errs=0
+ventisca/bosque/P1/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=5366 jefe=100% min=47 blk=9% firma=33 errs=0
+ventisca/bosque/P2/- #0 dia=20001 acomp=steel+poison: plata t=450s pts=4877 jefe=96% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P2/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=4463 jefe=62% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P2/- #2 dia=20008 acomp=poison+steel: ORO t=450s pts=6668 jefe=100% min=24 blk=9% firma=27 errs=0
+ventisca/bosque/P2/- #3 dia=20019 acomp=steel+poison: ORO t=450s pts=6743 jefe=100% min=23 blk=9% firma=26 errs=0
+ventisca/bosque/P2/- #5 dia=20030 acomp=steel+blood: part t=310s pts=1805 jefe=0% min=0 blk=9% firma=19 errs=0
+ventisca/bosque/P2/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=6103 jefe=100% min=4 blk=9% firma=35 errs=0
+ventisca/bosque/P3/- #0 dia=20001 acomp=steel+poison: plata t=450s pts=5167 jefe=59% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P3/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=5053 jefe=53% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P3/- #2 dia=20008 acomp=poison+steel: plata t=450s pts=5649 jefe=95% min=0 blk=9% firma=29 errs=0
+ventisca/bosque/P3/- #3 dia=20019 acomp=steel+poison: plata t=450s pts=5751 jefe=99% min=0 blk=9% firma=32 errs=0
+ventisca/bosque/P3/- #5 dia=20030 acomp=steel+blood: part t=310s pts=2106 jefe=0% min=0 blk=9% firma=19 errs=0
+ventisca/bosque/P3/- #4 dia=20020 acomp=steel+poison: plata t=450s pts=5683 jefe=100% min=0 blk=9% firma=39 errs=0
+ventisca/bosque/P4/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=6016 jefe=63% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P4/- #0 dia=20001 acomp=steel+poison: plata t=450s pts=6482 jefe=90% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P4/- #2 dia=20008 acomp=poison+steel: plata t=450s pts=6496 jefe=94% min=0 blk=9% firma=34 errs=0
+ventisca/bosque/P4/- #5 dia=20030 acomp=steel+blood: part t=310s pts=2406 jefe=0% min=0 blk=9% firma=19 errs=0
+ventisca/bosque/P4/- #3 dia=20019 acomp=steel+poison: ORO t=450s pts=8210 jefe=100% min=2 blk=9% firma=35 errs=0
+ventisca/bosque/P4/- #4 dia=20020 acomp=steel+poison: plata t=450s pts=6443 jefe=94% min=0 blk=9% firma=41 errs=0
+ventisca/bosque/P5/- #0 dia=20001 acomp=steel+poison: plata t=450s pts=5566 jefe=34% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P5/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=6745 jefe=60% min=0 blk=9% firma=0 errs=0
+ventisca/bosque/P5/- #2 dia=20008 acomp=poison+steel: plata t=450s pts=7324 jefe=93% min=0 blk=9% firma=39 errs=0
+ventisca/bosque/P5/- #3 dia=20019 acomp=steel+poison: plata t=450s pts=7346 jefe=93% min=0 blk=9% firma=38 errs=0
+ventisca/bosque/P5/- #5 dia=20030 acomp=steel+blood: part t=310s pts=2707 jefe=0% min=0 blk=9% firma=19 errs=0
+ventisca/bosque/P5/- #4 dia=20020 acomp=steel+poison: plata t=450s pts=5656 jefe=41% min=0 blk=9% firma=27 errs=0
+ventisca/cripta/P1/- #0 dia=20004 acomp=blood+poison: ORO t=450s pts=5145 jefe=100% min=59 blk=15% firma=16 errs=0
+ventisca/cripta/P1/- #1 dia=20016 acomp=steel+fire: ORO t=450s pts=5628 jefe=100% min=100 blk=15% firma=47 errs=0
+ventisca/cripta/P1/- #3 dia=20024 acomp=steel+poison: ORO t=450s pts=5260 jefe=100% min=49 blk=15% firma=0 errs=0
+ventisca/cripta/P1/- #2 dia=20021 acomp=blood+poison: ORO t=450s pts=5367 jefe=100% min=54 blk=15% firma=48 errs=0
+ventisca/cripta/P1/- #4 dia=20027 acomp=poison+steel: ORO t=450s pts=5435 jefe=100% min=51 blk=15% firma=29 errs=0
+ventisca/cripta/P1/- #5 dia=20037 acomp=fire+poison: ORO t=450s pts=5485 jefe=100% min=76 blk=15% firma=39 errs=0
+ventisca/cripta/P2/- #0 dia=20004 acomp=blood+poison: plata t=450s pts=4823 jefe=100% min=0 blk=15% firma=16 errs=0
+ventisca/cripta/P2/- #1 dia=20016 acomp=steel+fire: ORO t=450s pts=6659 jefe=100% min=71 blk=15% firma=46 errs=0
+ventisca/cripta/P2/- #2 dia=20021 acomp=blood+poison: ORO t=450s pts=6580 jefe=100% min=75 blk=15% firma=49 errs=0
+ventisca/cripta/P2/- #3 dia=20024 acomp=steel+poison: ORO t=450s pts=6427 jefe=100% min=54 blk=15% firma=0 errs=0
+ventisca/cripta/P2/- #4 dia=20027 acomp=poison+steel: ORO t=450s pts=6523 jefe=100% min=67 blk=15% firma=30 errs=0
+ventisca/cripta/P2/- #5 dia=20037 acomp=fire+poison: ORO t=450s pts=6454 jefe=100% min=70 blk=15% firma=39 errs=0
+ventisca/cripta/P3/- #0 dia=20004 acomp=blood+poison: ORO t=450s pts=7055 jefe=100% min=5 blk=15% firma=16 errs=0
+ventisca/cripta/P3/- #1 dia=20016 acomp=steel+fire: ORO t=450s pts=8197 jefe=100% min=100 blk=15% firma=46 errs=0
+ventisca/cripta/P3/- #3 dia=20024 acomp=steel+poison: plata t=450s pts=5180 jefe=82% min=0 blk=15% firma=0 errs=0
+ventisca/cripta/P3/- #2 dia=20021 acomp=blood+poison: ORO t=450s pts=7924 jefe=100% min=77 blk=15% firma=49 errs=0
+ventisca/cripta/P3/- #5 dia=20037 acomp=fire+poison: ORO t=450s pts=7766 jefe=100% min=76 blk=15% firma=39 errs=0
+ventisca/cripta/P3/- #4 dia=20027 acomp=poison+steel: ORO t=450s pts=7494 jefe=100% min=35 blk=15% firma=32 errs=0
+ventisca/cripta/P4/- #1 dia=20016 acomp=steel+fire: ORO t=450s pts=8733 jefe=100% min=100 blk=15% firma=47 errs=0
+ventisca/cripta/P4/- #0 dia=20004 acomp=blood+poison: plata t=450s pts=5960 jefe=86% min=0 blk=15% firma=16 errs=0
+ventisca/cripta/P4/- #3 dia=20024 acomp=steel+poison: plata t=450s pts=6155 jefe=83% min=0 blk=15% firma=0 errs=0
+ventisca/cripta/P4/- #2 dia=20021 acomp=blood+poison: plata t=450s pts=6595 jefe=97% min=0 blk=15% firma=57 errs=0
+ventisca/cripta/P4/- #5 dia=20037 acomp=fire+poison: plata t=450s pts=5597 jefe=75% min=0 blk=15% firma=38 errs=0
+ventisca/cripta/P4/- #4 dia=20027 acomp=poison+steel: plata t=450s pts=6510 jefe=95% min=0 blk=15% firma=38 errs=0
+ventisca/cripta/P5/- #0 dia=20004 acomp=blood+poison: plata t=450s pts=6937 jefe=97% min=0 blk=15% firma=16 errs=0
+ventisca/cripta/P5/- #1 dia=20016 acomp=steel+fire: ORO t=450s pts=9293 jefe=100% min=23 blk=15% firma=51 errs=0
+ventisca/cripta/P5/- #3 dia=20024 acomp=steel+poison: plata t=450s pts=5670 jefe=48% min=0 blk=15% firma=0 errs=0
+ventisca/cripta/P5/- #2 dia=20021 acomp=blood+poison: plata t=450s pts=7137 jefe=95% min=0 blk=15% firma=59 errs=0
+ventisca/cripta/P5/- #4 dia=20027 acomp=poison+steel: plata t=450s pts=7337 jefe=90% min=0 blk=15% firma=39 errs=0
+ventisca/cripta/P5/- #5 dia=20037 acomp=fire+poison: ORO t=450s pts=9383 jefe=100% min=0 blk=15% firma=44 errs=0
+ventisca/asfodelo/P1/- #0 dia=20003 acomp=steel+poison: ORO t=450s pts=5587 jefe=100% min=25 blk=20% firma=42 errs=0
+ventisca/asfodelo/P1/- #1 dia=20013 acomp=steel+blood: plata t=450s pts=4180 jefe=81% min=0 blk=20% firma=30 errs=0
+ventisca/asfodelo/P1/- #2 dia=20026 acomp=poison+blood: ORO t=450s pts=5478 jefe=100% min=9 blk=20% firma=32 errs=0
+ventisca/asfodelo/P1/- #3 dia=20032 acomp=blood+steel: part t=419s pts=2407 jefe=0% min=0 blk=21% firma=23 errs=0
+ventisca/asfodelo/P1/- #4 dia=20036 acomp=blood+fire: ORO t=450s pts=5470 jefe=100% min=28 blk=21% firma=26 errs=0
+ventisca/asfodelo/P1/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=4087 jefe=83% min=0 blk=20% firma=50 errs=0
+ventisca/asfodelo/P2/- #0 dia=20003 acomp=steel+poison: ORO t=450s pts=6743 jefe=100% min=18 blk=20% firma=44 errs=0
+ventisca/asfodelo/P2/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=6605 jefe=100% min=10 blk=20% firma=30 errs=0
+ventisca/asfodelo/P2/- #2 dia=20026 acomp=poison+blood: ORO t=450s pts=6589 jefe=100% min=9 blk=20% firma=50 errs=0
+ventisca/asfodelo/P2/- #3 dia=20032 acomp=blood+steel: part t=419s pts=2888 jefe=0% min=0 blk=21% firma=23 errs=0
+ventisca/asfodelo/P2/- #4 dia=20036 acomp=blood+fire: plata t=450s pts=3614 jefe=23% min=0 blk=21% firma=26 errs=0
+ventisca/asfodelo/P3/- #0 dia=20003 acomp=steel+poison: plata t=450s pts=4232 jefe=18% min=0 blk=21% firma=28 errs=0
+ventisca/asfodelo/P2/- #5 dia=20039 acomp=blood+fire: ORO t=450s pts=6403 jefe=100% min=1 blk=21% firma=56 errs=0
+ventisca/asfodelo/P3/- #1 dia=20013 acomp=steel+blood: plata t=450s pts=4501 jefe=30% min=0 blk=20% firma=30 errs=0
+ventisca/asfodelo/P3/- #2 dia=20026 acomp=poison+blood: plata t=450s pts=5153 jefe=74% min=0 blk=20% firma=39 errs=0
+ventisca/asfodelo/P3/- #3 dia=20032 acomp=blood+steel: part t=419s pts=3370 jefe=0% min=0 blk=21% firma=23 errs=0
+ventisca/asfodelo/P3/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=5677 jefe=80% min=0 blk=20% firma=48 errs=0
+ventisca/asfodelo/P3/- #4 dia=20036 acomp=blood+fire: ORO t=450s pts=7717 jefe=100% min=16 blk=21% firma=26 errs=0
+ventisca/asfodelo/P4/- #0 dia=20003 acomp=steel+poison: bronce t=450s pts=4427 jefe=9% min=0 blk=21% firma=26 errs=0
+ventisca/asfodelo/P4/- #1 dia=20013 acomp=steel+blood: plata t=450s pts=5275 jefe=33% min=0 blk=20% firma=30 errs=0
+ventisca/asfodelo/P4/- #2 dia=20026 acomp=poison+blood: bronce t=450s pts=4485 jefe=17% min=0 blk=20% firma=33 errs=0
+ventisca/asfodelo/P4/- #3 dia=20032 acomp=blood+steel: part t=419s pts=3851 jefe=0% min=0 blk=21% firma=23 errs=0
+ventisca/asfodelo/P4/- #4 dia=20036 acomp=blood+fire: plata t=450s pts=4864 jefe=22% min=0 blk=20% firma=26 errs=0
+ventisca/asfodelo/P4/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=5016 jefe=30% min=0 blk=20% firma=36 errs=0
+ventisca/asfodelo/P5/- #0 dia=20003 acomp=steel+poison: bronce t=450s pts=4963 jefe=8% min=0 blk=21% firma=26 errs=0
+ventisca/asfodelo/P5/- #2 dia=20026 acomp=poison+blood: bronce t=450s pts=4991 jefe=15% min=0 blk=20% firma=33 errs=0
+ventisca/asfodelo/P5/- #1 dia=20013 acomp=steel+blood: bronce t=450s pts=4986 jefe=9% min=0 blk=21% firma=30 errs=0
+ventisca/asfodelo/P5/- #3 dia=20032 acomp=blood+steel: part t=419s pts=4333 jefe=0% min=0 blk=21% firma=23 errs=0
+ventisca/asfodelo/P5/- #4 dia=20036 acomp=blood+fire: plata t=450s pts=5369 jefe=18% min=0 blk=20% firma=26 errs=0
+ventisca/asfodelo/P5/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=5384 jefe=18% min=0 blk=20% firma=33 errs=0
+ventisca/tundra/P1/- #0 dia=20005 acomp=blood+fire: ORO t=450s pts=5508 jefe=100% min=74 blk=23% firma=41 errs=0
+ventisca/tundra/P1/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=3350 jefe=48% min=0 blk=23% firma=44 errs=0
+ventisca/tundra/P1/- #2 dia=20011 acomp=fire+blood: plata t=450s pts=3792 jefe=72% min=0 blk=23% firma=44 errs=0
+ventisca/tundra/P1/- #3 dia=20014 acomp=blood+fire: ORO t=450s pts=5169 jefe=100% min=26 blk=23% firma=74 errs=0
+ventisca/tundra/P1/- #4 dia=20022 acomp=poison+fire: plata t=450s pts=3723 jefe=79% min=0 blk=22% firma=56 errs=0
+ventisca/tundra/P1/- #5 dia=20025 acomp=poison+fire: plata t=450s pts=3967 jefe=81% min=0 blk=23% firma=54 errs=0
+ventisca/tundra/P2/- #0 dia=20005 acomp=blood+fire: plata t=450s pts=4945 jefe=96% min=0 blk=23% firma=48 errs=0
+ventisca/tundra/P2/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=3947 jefe=39% min=0 blk=23% firma=47 errs=0
+ventisca/tundra/P2/- #2 dia=20011 acomp=fire+blood: plata t=450s pts=4838 jefe=92% min=0 blk=23% firma=52 errs=0
+ventisca/tundra/P2/- #3 dia=20014 acomp=blood+fire: plata t=450s pts=4394 jefe=77% min=0 blk=23% firma=52 errs=0
+ventisca/tundra/P2/- #4 dia=20022 acomp=poison+fire: plata t=450s pts=4746 jefe=88% min=0 blk=22% firma=56 errs=0
+ventisca/tundra/P2/- #5 dia=20025 acomp=poison+fire: ORO t=450s pts=6444 jefe=100% min=17 blk=22% firma=62 errs=0
+ventisca/tundra/P3/- #0 dia=20005 acomp=blood+fire: ORO t=450s pts=8019 jefe=100% min=87 blk=23% firma=46 errs=0
+ventisca/tundra/P3/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=4189 jefe=27% min=0 blk=23% firma=42 errs=0
+ventisca/tundra/P3/- #2 dia=20011 acomp=fire+blood: plata t=450s pts=5652 jefe=89% min=0 blk=23% firma=46 errs=0
+ventisca/tundra/P3/- #3 dia=20014 acomp=blood+fire: plata t=450s pts=4371 jefe=39% min=0 blk=23% firma=56 errs=0
+ventisca/tundra/P3/- #4 dia=20022 acomp=poison+fire: ORO t=450s pts=7217 jefe=100% min=11 blk=22% firma=53 errs=0
+ventisca/tundra/P3/- #5 dia=20025 acomp=poison+fire: ORO t=450s pts=7724 jefe=100% min=19 blk=22% firma=65 errs=0
+ventisca/tundra/P4/- #0 dia=20005 acomp=blood+fire: ORO t=450s pts=9155 jefe=100% min=87 blk=23% firma=49 errs=0
+ventisca/tundra/P4/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=5157 jefe=43% min=0 blk=23% firma=52 errs=0
+ventisca/tundra/P4/- #2 dia=20011 acomp=fire+blood: plata t=450s pts=4792 jefe=30% min=0 blk=24% firma=38 errs=0
+ventisca/tundra/P4/- #3 dia=20014 acomp=blood+fire: bronce t=450s pts=4221 jefe=15% min=0 blk=23% firma=43 errs=0
+ventisca/tundra/P4/- #4 dia=20022 acomp=poison+fire: plata t=450s pts=6307 jefe=78% min=0 blk=22% firma=62 errs=0
+ventisca/tundra/P4/- #5 dia=20025 acomp=poison+fire: bronce t=450s pts=4738 jefe=36% min=0 blk=22% firma=43 errs=0
+ventisca/tundra/P5/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=5413 jefe=27% min=0 blk=23% firma=43 errs=0
+ventisca/tundra/P5/- #0 dia=20005 acomp=blood+fire: ORO t=450s pts=10438 jefe=100% min=82 blk=23% firma=59 errs=0
+ventisca/tundra/P5/- #2 dia=20011 acomp=fire+blood: plata t=450s pts=6082 jefe=46% min=0 blk=24% firma=45 errs=0
+ventisca/tundra/P5/- #3 dia=20014 acomp=blood+fire: bronce t=450s pts=4808 jefe=16% min=0 blk=23% firma=46 errs=0
+ventisca/tundra/P5/- #5 dia=20025 acomp=poison+fire: bronce t=450s pts=5240 jefe=32% min=0 blk=22% firma=45 errs=0
+ventisca/tundra/P5/- #4 dia=20022 acomp=poison+fire: plata t=450s pts=6512 jefe=63% min=0 blk=22% firma=55 errs=0
+ventisca/panal/P1/- #0 dia=20002 acomp=poison+fire: plata t=450s pts=3978 jefe=82% min=0 blk=26% firma=43 errs=0
+ventisca/panal/P1/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=5256 jefe=100% min=30 blk=26% firma=0 errs=0
+ventisca/panal/P1/- #3 dia=20012 acomp=blood+fire: plata t=450s pts=3717 jefe=58% min=0 blk=26% firma=27 errs=0
+ventisca/panal/P1/- #2 dia=20009 acomp=fire+poison: plata t=450s pts=3533 jefe=59% min=0 blk=26% firma=19 errs=0
+ventisca/panal/P1/- #4 dia=20015 acomp=fire+poison: ORO t=450s pts=5431 jefe=100% min=54 blk=26% firma=39 errs=0
+ventisca/panal/P1/- #5 dia=20017 acomp=blood+fire: ORO t=450s pts=5388 jefe=100% min=55 blk=26% firma=41 errs=0
+ventisca/panal/P2/- #0 dia=20002 acomp=poison+fire: plata t=450s pts=4355 jefe=52% min=0 blk=26% firma=37 errs=0
+ventisca/panal/P2/- #2 dia=20009 acomp=fire+poison: plata t=450s pts=4746 jefe=80% min=0 blk=26% firma=19 errs=0
+ventisca/panal/P2/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=6738 jefe=100% min=82 blk=26% firma=0 errs=0
+ventisca/panal/P2/- #3 dia=20012 acomp=blood+fire: plata t=450s pts=4640 jefe=65% min=0 blk=26% firma=33 errs=0
+ventisca/panal/P2/- #4 dia=20015 acomp=fire+poison: plata t=450s pts=4904 jefe=94% min=0 blk=26% firma=42 errs=0
+ventisca/panal/P2/- #5 dia=20017 acomp=blood+fire: ORO t=450s pts=6538 jefe=100% min=55 blk=26% firma=42 errs=0
+ventisca/panal/P3/- #0 dia=20002 acomp=poison+fire: bronce t=450s pts=4000 jefe=28% min=0 blk=26% firma=30 errs=0
+ventisca/panal/P3/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=7504 jefe=100% min=50 blk=26% firma=0 errs=0
+ventisca/panal/P3/- #3 dia=20012 acomp=blood+fire: bronce t=450s pts=4315 jefe=46% min=0 blk=26% firma=24 errs=0
+ventisca/panal/P3/- #2 dia=20009 acomp=fire+poison: plata t=450s pts=5807 jefe=99% min=0 blk=26% firma=19 errs=0
+ventisca/panal/P3/- #4 dia=20015 acomp=fire+poison: plata t=450s pts=5411 jefe=77% min=0 blk=26% firma=40 errs=0
+ventisca/panal/P3/- #5 dia=20017 acomp=blood+fire: ORO t=450s pts=7403 jefe=100% min=42 blk=26% firma=42 errs=0
+ventisca/panal/P4/- #0 dia=20002 acomp=poison+fire: bronce t=450s pts=4606 jefe=27% min=0 blk=26% firma=35 errs=0
+ventisca/panal/P4/- #1 dia=20007 acomp=steel+fire: plata t=450s pts=6307 jefe=89% min=0 blk=26% firma=0 errs=0
+ventisca/panal/P4/- #3 dia=20012 acomp=blood+fire: bronce t=450s pts=4622 jefe=29% min=0 blk=26% firma=19 errs=0
+ventisca/panal/P4/- #2 dia=20009 acomp=fire+poison: plata t=450s pts=5482 jefe=47% min=0 blk=26% firma=19 errs=0
+ventisca/panal/P4/- #4 dia=20015 acomp=fire+poison: bronce t=450s pts=4962 jefe=50% min=0 blk=26% firma=35 errs=0
+ventisca/panal/P4/- #5 dia=20017 acomp=blood+fire: ORO t=450s pts=8475 jefe=100% min=23 blk=26% firma=47 errs=0
+ventisca/panal/P5/- #0 dia=20002 acomp=poison+fire: bronce t=450s pts=5020 jefe=18% min=0 blk=26% firma=32 errs=0
+ventisca/panal/P5/- #1 dia=20007 acomp=steel+fire: plata t=450s pts=7200 jefe=87% min=0 blk=26% firma=0 errs=0
+ventisca/panal/P5/- #2 dia=20009 acomp=fire+poison: plata t=450s pts=5350 jefe=24% min=0 blk=26% firma=19 errs=0
+ventisca/panal/P5/- #3 dia=20012 acomp=blood+fire: bronce t=450s pts=5092 jefe=23% min=0 blk=26% firma=19 errs=0
+ventisca/panal/P5/- #4 dia=20015 acomp=fire+poison: bronce t=450s pts=5666 jefe=49% min=0 blk=26% firma=40 errs=0
+ventisca/panal/P5/- #5 dia=20017 acomp=blood+fire: ORO t=450s pts=9457 jefe=100% min=3 blk=26% firma=51 errs=0
+pantano/bosque/P1/- #0 dia=20001 acomp=steel+lightning: plata t=450s pts=3983 jefe=97% min=0 blk=25% firma=51 errs=0
+pantano/bosque/P1/- #1 dia=20006 acomp=steel+lightning: ORO t=450s pts=5492 jefe=100% min=23 blk=30% firma=35 errs=0
+pantano/bosque/P1/- #2 dia=20008 acomp=lightning+steel: ORO t=450s pts=5129 jefe=100% min=7 blk=26% firma=0 errs=0
+pantano/bosque/P1/- #3 dia=20019 acomp=steel+lightning: plata t=450s pts=4083 jefe=100% min=0 blk=21% firma=48 errs=0
+pantano/bosque/P1/- #5 dia=20030 acomp=steel+blood: ORO t=450s pts=5292 jefe=100% min=32 blk=19% firma=59 errs=0
+pantano/bosque/P1/- #4 dia=20020 acomp=steel+lightning: plata t=450s pts=4037 jefe=92% min=0 blk=23% firma=57 errs=0
+pantano/bosque/P2/- #0 dia=20001 acomp=steel+lightning: ORO t=450s pts=6137 jefe=100% min=12 blk=24% firma=55 errs=0
+pantano/bosque/P2/- #1 dia=20006 acomp=steel+lightning: ORO t=450s pts=6457 jefe=100% min=23 blk=26% firma=29 errs=0
+pantano/bosque/P2/- #2 dia=20008 acomp=lightning+steel: plata t=450s pts=4927 jefe=98% min=0 blk=26% firma=0 errs=0
+pantano/bosque/P2/- #3 dia=20019 acomp=steel+lightning: plata t=450s pts=4848 jefe=89% min=0 blk=20% firma=47 errs=0
+pantano/bosque/P2/- #4 dia=20020 acomp=steel+lightning: plata t=450s pts=4872 jefe=95% min=0 blk=26% firma=53 errs=0
+pantano/bosque/P2/- #5 dia=20030 acomp=steel+blood: ORO t=450s pts=6305 jefe=100% min=18 blk=17% firma=60 errs=0
+pantano/bosque/P3/- #0 dia=20001 acomp=steel+lightning: plata t=450s pts=5526 jefe=89% min=0 blk=23% firma=56 errs=0
+pantano/bosque/P3/- #1 dia=20006 acomp=steel+lightning: ORO t=450s pts=7267 jefe=100% min=23 blk=26% firma=43 errs=0
+pantano/bosque/P3/- #2 dia=20008 acomp=lightning+steel: plata t=450s pts=5559 jefe=83% min=0 blk=25% firma=0 errs=0
+pantano/bosque/P3/- #3 dia=20019 acomp=steel+lightning: plata t=450s pts=5596 jefe=87% min=0 blk=19% firma=52 errs=0
+pantano/bosque/P3/- #4 dia=20020 acomp=steel+lightning: plata t=450s pts=5569 jefe=86% min=0 blk=23% firma=53 errs=0
+pantano/bosque/P3/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=5631 jefe=89% min=0 blk=18% firma=60 errs=0
+pantano/bosque/P4/- #0 dia=20001 acomp=steel+lightning: plata t=450s pts=6021 jefe=70% min=0 blk=20% firma=53 errs=0
+pantano/bosque/P4/- #1 dia=20006 acomp=steel+lightning: plata t=450s pts=5995 jefe=80% min=0 blk=25% firma=42 errs=0
+pantano/bosque/P4/- #2 dia=20008 acomp=lightning+steel: plata t=450s pts=6256 jefe=74% min=0 blk=24% firma=0 errs=0
+pantano/bosque/P4/- #3 dia=20019 acomp=steel+lightning: plata t=450s pts=5078 jefe=42% min=0 blk=20% firma=35 errs=0
+pantano/bosque/P4/- #4 dia=20020 acomp=steel+lightning: bronce t=450s pts=4654 jefe=33% min=0 blk=29% firma=30 errs=0
+pantano/bosque/P4/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=6546 jefe=95% min=0 blk=18% firma=70 errs=0
+pantano/bosque/P5/- #0 dia=20001 acomp=steel+lightning: plata t=450s pts=6750 jefe=69% min=0 blk=23% firma=57 errs=0
+pantano/bosque/P5/- #1 dia=20006 acomp=steel+lightning: plata t=450s pts=7004 jefe=79% min=0 blk=20% firma=33 errs=0
+pantano/bosque/P5/- #2 dia=20008 acomp=lightning+steel: plata t=450s pts=7295 jefe=87% min=0 blk=24% firma=0 errs=0
+pantano/bosque/P5/- #3 dia=20019 acomp=steel+lightning: plata t=450s pts=6199 jefe=48% min=0 blk=19% firma=43 errs=0
+pantano/bosque/P5/- #4 dia=20020 acomp=steel+lightning: bronce t=450s pts=5164 jefe=28% min=0 blk=29% firma=30 errs=0
+pantano/bosque/P5/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=7360 jefe=93% min=0 blk=16% firma=70 errs=0
+pantano/cripta/P1/- #0 dia=20004 acomp=blood+lightning: ORO t=450s pts=5432 jefe=100% min=70 blk=15% firma=56 errs=0
+pantano/cripta/P1/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=5400 jefe=100% min=68 blk=17% firma=50 errs=0
+pantano/cripta/P1/- #2 dia=20021 acomp=blood+lightning: ORO t=450s pts=5509 jefe=100% min=88 blk=15% firma=0 errs=0
+pantano/cripta/P1/- #3 dia=20024 acomp=steel+lightning: ORO t=450s pts=5208 jefe=100% min=55 blk=16% firma=40 errs=0
+pantano/cripta/P1/- #4 dia=20027 acomp=lightning+steel: ORO t=450s pts=5215 jefe=100% min=47 blk=21% firma=23 errs=0
+pantano/cripta/P1/- #5 dia=20037 acomp=fire+lightning: plata t=450s pts=3987 jefe=99% min=0 blk=15% firma=35 errs=0
+pantano/cripta/P2/- #0 dia=20004 acomp=blood+lightning: ORO t=450s pts=6403 jefe=100% min=51 blk=15% firma=64 errs=0
+pantano/cripta/P2/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=6206 jefe=100% min=62 blk=16% firma=51 errs=0
+pantano/cripta/P2/- #2 dia=20021 acomp=blood+lightning: ORO t=450s pts=6206 jefe=100% min=1 blk=15% firma=0 errs=0
+pantano/cripta/P2/- #3 dia=20024 acomp=steel+lightning: ORO t=450s pts=6205 jefe=100% min=52 blk=16% firma=41 errs=0
+pantano/cripta/P2/- #4 dia=20027 acomp=lightning+steel: ORO t=450s pts=6403 jefe=100% min=74 blk=19% firma=23 errs=0
+pantano/cripta/P2/- #5 dia=20037 acomp=fire+lightning: ORO t=450s pts=6553 jefe=100% min=42 blk=16% firma=38 errs=0
+pantano/cripta/P3/- #0 dia=20004 acomp=blood+lightning: ORO t=450s pts=7185 jefe=100% min=7 blk=16% firma=68 errs=0
+pantano/cripta/P3/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=7595 jefe=100% min=70 blk=17% firma=53 errs=0
+pantano/cripta/P3/- #2 dia=20021 acomp=blood+lightning: ORO t=450s pts=7475 jefe=100% min=53 blk=15% firma=0 errs=0
+pantano/cripta/P3/- #3 dia=20024 acomp=steel+lightning: ORO t=450s pts=7262 jefe=100% min=40 blk=16% firma=42 errs=0
+pantano/cripta/P3/- #4 dia=20027 acomp=lightning+steel: ORO t=450s pts=7673 jefe=100% min=46 blk=17% firma=27 errs=0
+pantano/cripta/P3/- #5 dia=20037 acomp=fire+lightning: plata t=450s pts=4553 jefe=56% min=0 blk=15% firma=25 errs=0
+pantano/cripta/P4/- #0 dia=20004 acomp=blood+lightning: plata t=450s pts=6434 jefe=93% min=0 blk=15% firma=73 errs=0
+pantano/cripta/P4/- #1 dia=20016 acomp=lightning+fire: plata t=450s pts=5658 jefe=69% min=0 blk=17% firma=48 errs=0
+pantano/cripta/P4/- #3 dia=20024 acomp=steel+lightning: ORO t=450s pts=8389 jefe=100% min=34 blk=16% firma=45 errs=0
+pantano/cripta/P4/- #2 dia=20021 acomp=blood+lightning: ORO t=450s pts=8206 jefe=100% min=16 blk=15% firma=0 errs=0
+pantano/cripta/P4/- #4 dia=20027 acomp=lightning+steel: plata t=450s pts=5731 jefe=67% min=0 blk=16% firma=22 errs=0
+pantano/cripta/P4/- #5 dia=20037 acomp=fire+lightning: bronce t=450s pts=4482 jefe=31% min=0 blk=15% firma=19 errs=0
+pantano/cripta/P5/- #0 dia=20004 acomp=blood+lightning: plata t=450s pts=6242 jefe=58% min=0 blk=15% firma=55 errs=0
+pantano/cripta/P5/- #1 dia=20016 acomp=lightning+fire: plata t=450s pts=6887 jefe=96% min=0 blk=16% firma=55 errs=0
+pantano/cripta/P5/- #3 dia=20024 acomp=steel+lightning: plata t=450s pts=6287 jefe=59% min=0 blk=16% firma=38 errs=0
+pantano/cripta/P5/- #2 dia=20021 acomp=blood+lightning: plata t=450s pts=7225 jefe=95% min=0 blk=15% firma=0 errs=0
+pantano/cripta/P5/- #4 dia=20027 acomp=lightning+steel: plata t=450s pts=6525 jefe=71% min=0 blk=16% firma=24 errs=0
+pantano/cripta/P5/- #5 dia=20037 acomp=fire+lightning: bronce t=450s pts=4952 jefe=27% min=0 blk=15% firma=19 errs=0
+pantano/asfodelo/P1/- #1 dia=20013 acomp=steel+blood: part t=328s pts=1748 jefe=0% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P1/- #0 dia=20003 acomp=steel+lightning: plata t=450s pts=3005 jefe=23% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P1/- #3 dia=20032 acomp=blood+steel: plata t=450s pts=3018 jefe=23% min=0 blk=19% firma=34 errs=0
+pantano/asfodelo/P1/- #4 dia=20036 acomp=blood+fire: plata t=450s pts=3228 jefe=45% min=0 blk=19% firma=49 errs=0
+pantano/asfodelo/P1/- #2 dia=20026 acomp=lightning+blood: plata t=450s pts=4069 jefe=84% min=0 blk=19% firma=42 errs=0
+pantano/asfodelo/P1/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=3090 jefe=33% min=0 blk=19% firma=34 errs=0
+pantano/asfodelo/P2/- #1 dia=20013 acomp=steel+blood: part t=328s pts=2098 jefe=0% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P2/- #0 dia=20003 acomp=steel+lightning: plata t=450s pts=3532 jefe=17% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P2/- #3 dia=20032 acomp=blood+steel: plata t=450s pts=3596 jefe=21% min=0 blk=19% firma=34 errs=0
+pantano/asfodelo/P2/- #2 dia=20026 acomp=lightning+blood: ORO t=450s pts=6702 jefe=100% min=26 blk=19% firma=48 errs=0
+pantano/asfodelo/P2/- #4 dia=20036 acomp=blood+fire: plata t=450s pts=3578 jefe=24% min=0 blk=19% firma=44 errs=0
+pantano/asfodelo/P2/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=4254 jefe=57% min=0 blk=19% firma=40 errs=0
+pantano/asfodelo/P3/- #1 dia=20013 acomp=steel+blood: part t=328s pts=2447 jefe=0% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P3/- #0 dia=20003 acomp=steel+lightning: bronce t=450s pts=3704 jefe=7% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P3/- #3 dia=20032 acomp=blood+steel: plata t=450s pts=4407 jefe=32% min=0 blk=19% firma=36 errs=0
+pantano/asfodelo/P3/- #2 dia=20026 acomp=lightning+blood: plata t=450s pts=5064 jefe=67% min=0 blk=19% firma=32 errs=0
+pantano/asfodelo/P3/- #4 dia=20036 acomp=blood+fire: bronce t=450s pts=3721 jefe=10% min=0 blk=19% firma=41 errs=0
+pantano/asfodelo/P3/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=4379 jefe=32% min=0 blk=19% firma=35 errs=0
+pantano/asfodelo/P4/- #1 dia=20013 acomp=steel+blood: part t=328s pts=2797 jefe=0% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P4/- #0 dia=20003 acomp=steel+lightning: plata t=450s pts=4626 jefe=13% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P4/- #2 dia=20026 acomp=lightning+blood: plata t=450s pts=4862 jefe=23% min=0 blk=19% firma=23 errs=0
+pantano/asfodelo/P4/- #3 dia=20032 acomp=blood+steel: bronce t=450s pts=4483 jefe=17% min=0 blk=19% firma=34 errs=0
+pantano/asfodelo/P4/- #4 dia=20036 acomp=blood+fire: bronce t=450s pts=4246 jefe=9% min=0 blk=19% firma=42 errs=0
+pantano/asfodelo/P4/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=5088 jefe=35% min=0 blk=19% firma=38 errs=0
+pantano/asfodelo/P5/- #1 dia=20013 acomp=steel+blood: part t=328s pts=3146 jefe=0% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P5/- #0 dia=20003 acomp=steel+lightning: bronce t=450s pts=4918 jefe=11% min=0 blk=19% firma=0 errs=0
+pantano/asfodelo/P5/- #2 dia=20026 acomp=lightning+blood: plata t=450s pts=5693 jefe=31% min=0 blk=19% firma=29 errs=0
+pantano/asfodelo/P5/- #3 dia=20032 acomp=blood+steel: bronce t=450s pts=4914 jefe=11% min=0 blk=19% firma=33 errs=0
+pantano/asfodelo/P5/- #4 dia=20036 acomp=blood+fire: bronce t=450s pts=4684 jefe=5% min=0 blk=19% firma=41 errs=0
+pantano/asfodelo/P5/- #5 dia=20039 acomp=blood+fire: plata t=450s pts=6073 jefe=48% min=0 blk=19% firma=46 errs=0
+pantano/tundra/P1/- #1 dia=20010 acomp=blood+fire: ORO t=450s pts=5505 jefe=100% min=52 blk=24% firma=67 errs=0
+pantano/tundra/P1/- #0 dia=20005 acomp=blood+fire: ORO t=450s pts=5639 jefe=100% min=67 blk=23% firma=38 errs=0
+pantano/tundra/P1/- #2 dia=20011 acomp=fire+blood: ORO t=450s pts=5666 jefe=100% min=71 blk=24% firma=77 errs=0
+pantano/tundra/P1/- #3 dia=20014 acomp=blood+fire: ORO t=450s pts=5365 jefe=100% min=40 blk=22% firma=47 errs=0
+pantano/tundra/P1/- #4 dia=20022 acomp=lightning+fire: ORO t=450s pts=5205 jefe=100% min=9 blk=23% firma=51 errs=0
+pantano/tundra/P2/- #0 dia=20005 acomp=blood+fire: ORO t=450s pts=6768 jefe=100% min=67 blk=24% firma=38 errs=0
+pantano/tundra/P1/- #5 dia=20025 acomp=lightning+fire: ORO t=450s pts=5330 jefe=100% min=5 blk=22% firma=41 errs=0
+pantano/tundra/P2/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=3550 jefe=27% min=0 blk=23% firma=45 errs=0
+pantano/tundra/P2/- #2 dia=20011 acomp=fire+blood: ORO t=450s pts=6830 jefe=100% min=77 blk=24% firma=80 errs=0
+pantano/tundra/P2/- #3 dia=20014 acomp=blood+fire: plata t=450s pts=4488 jefe=70% min=0 blk=22% firma=40 errs=0
+pantano/tundra/P2/- #5 dia=20025 acomp=lightning+fire: plata t=450s pts=5006 jefe=99% min=0 blk=22% firma=41 errs=0
+pantano/tundra/P2/- #4 dia=20022 acomp=lightning+fire: plata t=450s pts=4836 jefe=91% min=0 blk=22% firma=51 errs=0
+pantano/tundra/P3/- #1 dia=20010 acomp=blood+fire: ORO t=450s pts=7517 jefe=100% min=31 blk=24% firma=74 errs=0
+pantano/tundra/P3/- #0 dia=20005 acomp=blood+fire: ORO t=450s pts=7531 jefe=100% min=48 blk=24% firma=43 errs=0
+pantano/tundra/P3/- #3 dia=20014 acomp=blood+fire: plata t=450s pts=5229 jefe=68% min=0 blk=22% firma=40 errs=0
+pantano/tundra/P3/- #2 dia=20011 acomp=fire+blood: ORO t=450s pts=7790 jefe=100% min=46 blk=23% firma=84 errs=0
+pantano/tundra/P3/- #5 dia=20025 acomp=lightning+fire: plata t=450s pts=5705 jefe=88% min=0 blk=22% firma=41 errs=0
+pantano/tundra/P3/- #4 dia=20022 acomp=lightning+fire: plata t=450s pts=5564 jefe=97% min=0 blk=23% firma=60 errs=0
+pantano/tundra/P4/- #0 dia=20005 acomp=blood+fire: plata t=450s pts=6310 jefe=83% min=0 blk=24% firma=41 errs=0
+pantano/tundra/P4/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=5910 jefe=59% min=0 blk=23% firma=60 errs=0
+pantano/tundra/P4/- #3 dia=20014 acomp=blood+fire: plata t=450s pts=6115 jefe=73% min=0 blk=22% firma=47 errs=0
+pantano/tundra/P4/- #4 dia=20022 acomp=lightning+fire: plata t=450s pts=5101 jefe=42% min=0 blk=23% firma=38 errs=0
+pantano/tundra/P4/- #2 dia=20011 acomp=fire+blood: ORO t=450s pts=9048 jefe=100% min=72 blk=24% firma=84 errs=0
+pantano/tundra/P4/- #5 dia=20025 acomp=lightning+fire: ORO t=450s pts=8419 jefe=100% min=4 blk=22% firma=41 errs=0
+pantano/tundra/P5/- #0 dia=20005 acomp=blood+fire: plata t=450s pts=7052 jefe=77% min=0 blk=23% firma=39 errs=0
+pantano/tundra/P5/- #1 dia=20010 acomp=blood+fire: plata t=450s pts=7483 jefe=96% min=0 blk=23% firma=83 errs=0
+pantano/tundra/P5/- #2 dia=20011 acomp=fire+blood: plata t=450s pts=6705 jefe=71% min=0 blk=23% firma=80 errs=0
+pantano/tundra/P5/- #3 dia=20014 acomp=blood+fire: plata t=450s pts=5823 jefe=38% min=0 blk=22% firma=36 errs=0
+pantano/panal/P1/- #0 dia=20002 acomp=lightning+fire: bronce t=450s pts=3121 jefe=50% min=0 blk=26% firma=8 errs=0
+pantano/tundra/P5/- #5 dia=20025 acomp=lightning+fire: plata t=450s pts=5983 jefe=40% min=0 blk=22% firma=41 errs=0
+pantano/tundra/P5/- #4 dia=20022 acomp=lightning+fire: plata t=450s pts=6833 jefe=69% min=0 blk=23% firma=67 errs=0
+pantano/panal/P1/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=5075 jefe=100% min=10 blk=26% firma=32 errs=0
+pantano/panal/P1/- #2 dia=20009 acomp=fire+lightning: ORO t=450s pts=5399 jefe=100% min=82 blk=26% firma=56 errs=0
+pantano/panal/P1/- #4 dia=20015 acomp=fire+lightning: ORO t=450s pts=5497 jefe=100% min=74 blk=26% firma=0 errs=0
+pantano/panal/P1/- #3 dia=20012 acomp=blood+fire: ORO t=450s pts=5683 jefe=100% min=82 blk=28% firma=42 errs=0
+pantano/panal/P1/- #5 dia=20017 acomp=blood+fire: plata t=450s pts=3697 jefe=56% min=0 blk=26% firma=39 errs=0
+pantano/panal/P2/- #0 dia=20002 acomp=lightning+fire: plata t=450s pts=3905 jefe=48% min=0 blk=26% firma=19 errs=0
+pantano/panal/P2/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=6248 jefe=100% min=10 blk=26% firma=57 errs=0
+pantano/panal/P2/- #2 dia=20009 acomp=fire+lightning: ORO t=450s pts=6222 jefe=100% min=25 blk=26% firma=63 errs=0
+pantano/panal/P2/- #3 dia=20012 acomp=blood+fire: ORO t=450s pts=6289 jefe=100% min=24 blk=26% firma=14 errs=0
+pantano/panal/P2/- #4 dia=20015 acomp=fire+lightning: ORO t=450s pts=6563 jefe=100% min=82 blk=26% firma=0 errs=0
+pantano/panal/P2/- #5 dia=20017 acomp=blood+fire: plata t=450s pts=4622 jefe=69% min=0 blk=26% firma=43 errs=0
+pantano/panal/P3/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=7819 jefe=100% min=73 blk=26% firma=32 errs=0
+pantano/panal/P3/- #0 dia=20002 acomp=lightning+fire: plata t=450s pts=4778 jefe=49% min=0 blk=26% firma=29 errs=0
+pantano/panal/P3/- #2 dia=20009 acomp=fire+lightning: plata t=450s pts=5474 jefe=84% min=0 blk=26% firma=64 errs=0
+pantano/panal/P3/- #3 dia=20012 acomp=blood+fire: ORO t=450s pts=7526 jefe=100% min=15 blk=27% firma=9 errs=0
+pantano/panal/P3/- #5 dia=20017 acomp=blood+fire: bronce t=450s pts=3828 jefe=17% min=0 blk=26% firma=25 errs=0
+pantano/panal/P3/- #4 dia=20015 acomp=fire+lightning: ORO t=450s pts=7858 jefe=100% min=82 blk=26% firma=16 errs=0
+pantano/panal/P4/- #0 dia=20002 acomp=lightning+fire: bronce t=450s pts=4643 jefe=30% min=0 blk=26% firma=26 errs=0
+pantano/panal/P4/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=8216 jefe=100% min=13 blk=26% firma=32 errs=0
+pantano/panal/P4/- #2 dia=20009 acomp=fire+lightning: bronce t=450s pts=4904 jefe=48% min=0 blk=26% firma=56 errs=0
+pantano/panal/P4/- #3 dia=20012 acomp=blood+fire: plata t=450s pts=6147 jefe=66% min=0 blk=26% firma=50 errs=0
+pantano/panal/P4/- #4 dia=20015 acomp=fire+lightning: plata t=450s pts=6394 jefe=97% min=0 blk=26% firma=0 errs=0
+pantano/panal/P4/- #5 dia=20017 acomp=blood+fire: bronce t=450s pts=4326 jefe=14% min=0 blk=26% firma=25 errs=0
+pantano/panal/P5/- #0 dia=20002 acomp=lightning+fire: bronce t=450s pts=5098 jefe=24% min=0 blk=26% firma=26 errs=0
+pantano/panal/P5/- #1 dia=20007 acomp=steel+fire: plata t=450s pts=7321 jefe=99% min=0 blk=26% firma=32 errs=0
+pantano/panal/P5/- #2 dia=20009 acomp=fire+lightning: plata t=450s pts=6907 jefe=77% min=0 blk=26% firma=68 errs=0
+pantano/panal/P5/- #3 dia=20012 acomp=blood+fire: ORO t=450s pts=10192 jefe=100% min=50 blk=26% firma=75 errs=0
+pantano/panal/P5/- #4 dia=20015 acomp=fire+lightning: ORO t=450s pts=9418 jefe=100% min=0 blk=26% firma=0 errs=0
+pantano/panal/P5/- #5 dia=20017 acomp=blood+fire: bronce t=450s pts=4813 jefe=12% min=0 blk=26% firma=25 errs=0
+carmesi/bosque/P1/- #0 dia=20001 acomp=steel+ice: plata t=450s pts=4097 jefe=85% min=0 blk=12% firma=0 errs=0
+carmesi/bosque/P1/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=4037 jefe=94% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P1/- #2 dia=20008 acomp=ice+steel: ORO t=450s pts=5603 jefe=100% min=100 blk=11% firma=0 errs=0
+carmesi/bosque/P1/- #3 dia=20019 acomp=steel+ice: ORO t=450s pts=5294 jefe=100% min=24 blk=11% firma=0 errs=0
+carmesi/bosque/P1/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=4065 jefe=94% min=0 blk=10% firma=0 errs=0
+carmesi/bosque/P1/- #5 dia=20030 acomp=steel+poison: plata t=450s pts=3928 jefe=94% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P2/- #0 dia=20001 acomp=steel+ice: plata t=450s pts=4673 jefe=65% min=0 blk=12% firma=0 errs=0
+carmesi/bosque/P2/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=4860 jefe=93% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P2/- #2 dia=20008 acomp=ice+steel: ORO t=450s pts=6276 jefe=100% min=12 blk=11% firma=0 errs=0
+carmesi/bosque/P2/- #3 dia=20019 acomp=steel+ice: plata t=450s pts=4817 jefe=84% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P2/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=5002 jefe=100% min=0 blk=10% firma=0 errs=0
+carmesi/bosque/P2/- #5 dia=20030 acomp=steel+poison: plata t=450s pts=4963 jefe=89% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P3/- #0 dia=20001 acomp=steel+ice: plata t=450s pts=5079 jefe=45% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P3/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=5622 jefe=85% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P3/- #2 dia=20008 acomp=ice+steel: plata t=450s pts=5690 jefe=93% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P3/- #3 dia=20019 acomp=steel+ice: ORO t=450s pts=7756 jefe=100% min=46 blk=11% firma=0 errs=0
+carmesi/bosque/P3/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=5555 jefe=79% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P3/- #5 dia=20030 acomp=steel+poison: plata t=450s pts=5249 jefe=57% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P4/- #0 dia=20001 acomp=steel+ice: plata t=450s pts=6554 jefe=80% min=0 blk=12% firma=0 errs=0
+carmesi/bosque/P4/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=6338 jefe=76% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P4/- #2 dia=20008 acomp=ice+steel: plata t=450s pts=6522 jefe=94% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P4/- #3 dia=20019 acomp=steel+ice: plata t=450s pts=6523 jefe=86% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P4/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=6584 jefe=93% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P4/- #5 dia=20030 acomp=steel+poison: plata t=450s pts=6123 jefe=60% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P5/- #0 dia=20001 acomp=steel+ice: plata t=450s pts=6986 jefe=65% min=0 blk=12% firma=0 errs=0
+carmesi/bosque/P5/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=6925 jefe=63% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P5/- #2 dia=20008 acomp=ice+steel: plata t=450s pts=7299 jefe=87% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P5/- #3 dia=20019 acomp=steel+ice: plata t=450s pts=7276 jefe=80% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P5/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=7394 jefe=92% min=0 blk=11% firma=0 errs=0
+carmesi/bosque/P5/- #5 dia=20030 acomp=steel+poison: plata t=450s pts=6730 jefe=54% min=0 blk=11% firma=0 errs=0
+carmesi/cripta/P1/- #0 dia=20004 acomp=poison+ice: ORO t=450s pts=5535 jefe=100% min=100 blk=17% firma=0 errs=0
+carmesi/cripta/P1/- #1 dia=20016 acomp=ice+fire: ORO t=450s pts=5601 jefe=100% min=84 blk=18% firma=0 errs=0
+carmesi/cripta/P1/- #2 dia=20021 acomp=poison+ice: ORO t=450s pts=5562 jefe=100% min=100 blk=19% firma=0 errs=0
+carmesi/cripta/P1/- #3 dia=20024 acomp=steel+ice: ORO t=450s pts=5591 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P1/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=5596 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P1/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=5444 jefe=100% min=83 blk=19% firma=0 errs=0
+carmesi/cripta/P2/- #0 dia=20004 acomp=poison+ice: ORO t=450s pts=6644 jefe=100% min=100 blk=17% firma=0 errs=0
+carmesi/cripta/P2/- #1 dia=20016 acomp=ice+fire: ORO t=450s pts=6738 jefe=100% min=84 blk=18% firma=0 errs=0
+carmesi/cripta/P2/- #2 dia=20021 acomp=poison+ice: ORO t=450s pts=6654 jefe=100% min=100 blk=19% firma=0 errs=0
+carmesi/cripta/P2/- #3 dia=20024 acomp=steel+ice: ORO t=450s pts=6690 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P2/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=6737 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P2/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=6563 jefe=100% min=83 blk=19% firma=0 errs=0
+carmesi/cripta/P3/- #1 dia=20016 acomp=ice+fire: ORO t=450s pts=7839 jefe=100% min=84 blk=18% firma=0 errs=0
+carmesi/cripta/P3/- #0 dia=20004 acomp=poison+ice: ORO t=450s pts=7553 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P3/- #2 dia=20021 acomp=poison+ice: ORO t=450s pts=7778 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P3/- #3 dia=20024 acomp=steel+ice: ORO t=450s pts=7819 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P3/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=7903 jefe=100% min=100 blk=16% firma=0 errs=0
+carmesi/cripta/P3/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=7666 jefe=100% min=83 blk=19% firma=0 errs=0
+carmesi/cripta/P4/- #0 dia=20004 acomp=poison+ice: ORO t=450s pts=7952 jefe=100% min=18 blk=18% firma=0 errs=0
+carmesi/cripta/P4/- #1 dia=20016 acomp=ice+fire: ORO t=450s pts=8587 jefe=100% min=41 blk=19% firma=0 errs=0
+carmesi/cripta/P4/- #2 dia=20021 acomp=poison+ice: ORO t=450s pts=8125 jefe=100% min=39 blk=19% firma=0 errs=0
+carmesi/cripta/P4/- #3 dia=20024 acomp=steel+ice: ORO t=450s pts=8354 jefe=100% min=5 blk=18% firma=0 errs=0
+carmesi/cripta/P4/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=8958 jefe=100% min=100 blk=18% firma=0 errs=0
+carmesi/cripta/P4/- #5 dia=20037 acomp=fire+ice: plata t=450s pts=6250 jefe=95% min=0 blk=18% firma=0 errs=0
+carmesi/cripta/P5/- #0 dia=20004 acomp=poison+ice: plata t=450s pts=7155 jefe=96% min=0 blk=18% firma=0 errs=0
+carmesi/cripta/P5/- #1 dia=20016 acomp=ice+fire: ORO t=450s pts=9814 jefe=100% min=46 blk=18% firma=0 errs=0
+carmesi/cripta/P5/- #2 dia=20021 acomp=poison+ice: ORO t=450s pts=9288 jefe=100% min=9 blk=19% firma=0 errs=0
+carmesi/cripta/P5/- #3 dia=20024 acomp=steel+ice: plata t=450s pts=7051 jefe=80% min=0 blk=18% firma=0 errs=0
+carmesi/cripta/P5/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=9623 jefe=100% min=12 blk=18% firma=0 errs=0
+carmesi/cripta/P5/- #5 dia=20037 acomp=fire+ice: plata t=450s pts=6754 jefe=79% min=0 blk=19% firma=0 errs=0
+carmesi/asfodelo/P1/- #0 dia=20003 acomp=poison+ice: ORO t=450s pts=5722 jefe=100% min=52 blk=22% firma=0 errs=0
+carmesi/asfodelo/P1/- #1 dia=20013 acomp=steel+poison: ORO t=450s pts=5484 jefe=100% min=36 blk=22% firma=0 errs=0
+carmesi/asfodelo/P1/- #2 dia=20026 acomp=ice+poison: plata t=450s pts=3149 jefe=29% min=0 blk=22% firma=2 errs=0
+carmesi/asfodelo/P1/- #3 dia=20032 acomp=poison+steel: ORO t=450s pts=5679 jefe=100% min=81 blk=22% firma=0 errs=0
+carmesi/asfodelo/P1/- #4 dia=20036 acomp=poison+fire: plata t=450s pts=3076 jefe=32% min=0 blk=21% firma=0 errs=0
+carmesi/asfodelo/P1/- #5 dia=20039 acomp=poison+fire: plata t=450s pts=4060 jefe=86% min=0 blk=22% firma=0 errs=0
+carmesi/asfodelo/P2/- #0 dia=20003 acomp=poison+ice: ORO t=450s pts=6758 jefe=100% min=31 blk=23% firma=0 errs=0
+carmesi/asfodelo/P2/- #1 dia=20013 acomp=steel+poison: ORO t=450s pts=7134 jefe=100% min=100 blk=22% firma=0 errs=0
+carmesi/asfodelo/P2/- #2 dia=20026 acomp=ice+poison: plata t=450s pts=4897 jefe=78% min=0 blk=23% firma=4 errs=0
+carmesi/asfodelo/P2/- #3 dia=20032 acomp=poison+steel: ORO t=450s pts=6822 jefe=100% min=40 blk=22% firma=0 errs=0
+carmesi/asfodelo/P2/- #4 dia=20036 acomp=poison+fire: plata t=450s pts=3643 jefe=28% min=0 blk=21% firma=0 errs=0
+carmesi/asfodelo/P2/- #5 dia=20039 acomp=poison+fire: ORO t=450s pts=6397 jefe=100% min=21 blk=22% firma=6 errs=0
+carmesi/asfodelo/P3/- #0 dia=20003 acomp=poison+ice: plata t=450s pts=5914 jefe=93% min=0 blk=23% firma=0 errs=0
+carmesi/asfodelo/P3/- #2 dia=20026 acomp=ice+poison: plata t=450s pts=4987 jefe=63% min=0 blk=22% firma=0 errs=0
+carmesi/asfodelo/P3/- #1 dia=20013 acomp=steel+poison: plata t=450s pts=5835 jefe=95% min=0 blk=22% firma=2 errs=0
+carmesi/asfodelo/P3/- #3 dia=20032 acomp=poison+steel: ORO t=450s pts=7643 jefe=100% min=49 blk=22% firma=0 errs=0
+carmesi/asfodelo/P3/- #4 dia=20036 acomp=poison+fire: plata t=450s pts=4157 jefe=22% min=0 blk=21% firma=0 errs=0
+carmesi/asfodelo/P4/- #0 dia=20003 acomp=poison+ice: plata t=450s pts=5467 jefe=41% min=0 blk=23% firma=0 errs=0
+carmesi/asfodelo/P3/- #5 dia=20039 acomp=poison+fire: plata t=450s pts=5733 jefe=81% min=0 blk=22% firma=7 errs=0
+carmesi/asfodelo/P4/- #2 dia=20026 acomp=ice+poison: plata t=450s pts=4715 jefe=14% min=0 blk=22% firma=0 errs=0
+carmesi/asfodelo/P4/- #1 dia=20013 acomp=steel+poison: plata t=450s pts=5808 jefe=64% min=0 blk=22% firma=2 errs=0
+carmesi/asfodelo/P4/- #4 dia=20036 acomp=poison+fire: bronce t=450s pts=4302 jefe=11% min=0 blk=21% firma=0 errs=0
+carmesi/asfodelo/P4/- #3 dia=20032 acomp=poison+steel: plata t=450s pts=4914 jefe=29% min=0 blk=22% firma=0 errs=0
+carmesi/asfodelo/P4/- #5 dia=20039 acomp=poison+fire: plata t=450s pts=4683 jefe=16% min=0 blk=22% firma=1 errs=0
+carmesi/asfodelo/P5/- #0 dia=20003 acomp=poison+ice: plata t=450s pts=6435 jefe=52% min=0 blk=23% firma=0 errs=0
+carmesi/asfodelo/P5/- #2 dia=20026 acomp=ice+poison: bronce t=450s pts=5006 jefe=12% min=0 blk=22% firma=0 errs=0
+carmesi/asfodelo/P5/- #1 dia=20013 acomp=steel+poison: plata t=450s pts=6451 jefe=57% min=0 blk=22% firma=3 errs=0
+carmesi/asfodelo/P5/- #3 dia=20032 acomp=poison+steel: plata t=450s pts=5398 jefe=23% min=0 blk=22% firma=0 errs=0
+carmesi/asfodelo/P5/- #4 dia=20036 acomp=poison+fire: bronce t=450s pts=4824 jefe=10% min=0 blk=21% firma=0 errs=0
+carmesi/asfodelo/P5/- #5 dia=20039 acomp=poison+fire: plata t=450s pts=5227 jefe=14% min=0 blk=21% firma=4 errs=0
+carmesi/tundra/P1/- #0 dia=20005 acomp=poison+fire: ORO t=450s pts=5457 jefe=100% min=61 blk=28% firma=0 errs=0
+carmesi/tundra/P1/- #1 dia=20010 acomp=poison+fire: ORO t=450s pts=5328 jefe=100% min=45 blk=27% firma=0 errs=0
+carmesi/tundra/P1/- #2 dia=20011 acomp=fire+poison: ORO t=450s pts=5333 jefe=100% min=44 blk=27% firma=0 errs=0
+carmesi/tundra/P1/- #3 dia=20014 acomp=poison+fire: ORO t=450s pts=5498 jefe=100% min=51 blk=28% firma=0 errs=0
+carmesi/tundra/P1/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=5458 jefe=100% min=57 blk=27% firma=0 errs=0
+carmesi/tundra/P1/- #4 dia=20022 acomp=ice+fire: ORO t=450s pts=5329 jefe=100% min=41 blk=28% firma=1 errs=0
+carmesi/tundra/P2/- #0 dia=20005 acomp=poison+fire: ORO t=450s pts=6384 jefe=100% min=58 blk=28% firma=0 errs=0
+carmesi/tundra/P2/- #1 dia=20010 acomp=poison+fire: ORO t=450s pts=6655 jefe=100% min=58 blk=27% firma=0 errs=0
+carmesi/tundra/P2/- #3 dia=20014 acomp=poison+fire: plata t=450s pts=5047 jefe=99% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P2/- #2 dia=20011 acomp=fire+poison: ORO t=450s pts=6464 jefe=100% min=42 blk=28% firma=0 errs=0
+carmesi/tundra/P2/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=4714 jefe=73% min=0 blk=28% firma=1 errs=0
+carmesi/tundra/P2/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=4334 jefe=56% min=0 blk=27% firma=0 errs=0
+carmesi/tundra/P3/- #0 dia=20005 acomp=poison+fire: plata t=450s pts=5677 jefe=92% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P3/- #1 dia=20010 acomp=poison+fire: plata t=450s pts=5687 jefe=91% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P3/- #2 dia=20011 acomp=fire+poison: plata t=450s pts=5779 jefe=98% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P3/- #3 dia=20014 acomp=poison+fire: plata t=450s pts=5482 jefe=89% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P3/- #4 dia=20022 acomp=ice+fire: ORO t=450s pts=7466 jefe=100% min=41 blk=28% firma=1 errs=0
+carmesi/tundra/P3/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=5673 jefe=95% min=0 blk=27% firma=0 errs=0
+carmesi/tundra/P4/- #0 dia=20005 acomp=poison+fire: plata t=450s pts=6629 jefe=95% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P4/- #1 dia=20010 acomp=poison+fire: plata t=450s pts=6582 jefe=93% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P4/- #2 dia=20011 acomp=fire+poison: ORO t=450s pts=8504 jefe=100% min=40 blk=28% firma=0 errs=0
+carmesi/tundra/P4/- #3 dia=20014 acomp=poison+fire: plata t=450s pts=5973 jefe=76% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P4/- #4 dia=20022 acomp=ice+fire: ORO t=450s pts=8502 jefe=100% min=34 blk=28% firma=1 errs=0
+carmesi/tundra/P4/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=6405 jefe=96% min=0 blk=27% firma=0 errs=0
+carmesi/tundra/P5/- #1 dia=20010 acomp=poison+fire: plata t=450s pts=7371 jefe=91% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P5/- #0 dia=20005 acomp=poison+fire: ORO t=450s pts=9682 jefe=100% min=43 blk=28% firma=0 errs=0
+carmesi/tundra/P5/- #2 dia=20011 acomp=fire+poison: plata t=450s pts=6865 jefe=74% min=0 blk=28% firma=0 errs=0
+carmesi/tundra/P5/- #3 dia=20014 acomp=poison+fire: ORO t=450s pts=10161 jefe=100% min=52 blk=28% firma=0 errs=0
+carmesi/tundra/P5/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=6795 jefe=64% min=0 blk=28% firma=1 errs=0
+carmesi/tundra/P5/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=7132 jefe=82% min=0 blk=27% firma=0 errs=0
+carmesi/panal/P1/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=5631 jefe=100% min=70 blk=32% firma=0 errs=0
+carmesi/panal/P1/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=5602 jefe=100% min=97 blk=32% firma=0 errs=0
+carmesi/panal/P1/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=5667 jefe=100% min=100 blk=30% firma=0 errs=0
+carmesi/panal/P1/- #3 dia=20012 acomp=poison+fire: ORO t=450s pts=5719 jefe=100% min=90 blk=32% firma=0 errs=0
+carmesi/panal/P1/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=5366 jefe=100% min=35 blk=32% firma=1 errs=0
+carmesi/panal/P1/- #5 dia=20017 acomp=poison+fire: ORO t=450s pts=5344 jefe=100% min=43 blk=32% firma=0 errs=0
+carmesi/panal/P2/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=6463 jefe=100% min=59 blk=32% firma=0 errs=0
+carmesi/panal/P2/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=6652 jefe=100% min=71 blk=32% firma=0 errs=0
+carmesi/panal/P2/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=6869 jefe=100% min=100 blk=32% firma=0 errs=0
+carmesi/panal/P2/- #3 dia=20012 acomp=poison+fire: plata t=450s pts=4139 jefe=48% min=0 blk=32% firma=0 errs=0
+carmesi/panal/P2/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=6668 jefe=100% min=56 blk=32% firma=0 errs=0
+carmesi/panal/P2/- #5 dia=20017 acomp=poison+fire: ORO t=450s pts=6836 jefe=100% min=69 blk=32% firma=0 errs=0
+carmesi/panal/P3/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=7619 jefe=100% min=58 blk=32% firma=0 errs=0
+carmesi/panal/P3/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=7868 jefe=100% min=97 blk=32% firma=0 errs=0
+carmesi/panal/P3/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=7965 jefe=100% min=100 blk=31% firma=0 errs=0
+carmesi/panal/P3/- #3 dia=20012 acomp=poison+fire: plata t=450s pts=4897 jefe=52% min=0 blk=32% firma=0 errs=0
+carmesi/panal/P3/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=7637 jefe=100% min=49 blk=32% firma=1 errs=0
+carmesi/panal/P3/- #5 dia=20017 acomp=poison+fire: plata t=450s pts=5706 jefe=94% min=0 blk=32% firma=0 errs=0
+carmesi/panal/P4/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=8685 jefe=100% min=37 blk=32% firma=1 errs=0
+carmesi/panal/P4/- #1 dia=20007 acomp=steel+fire: ORO t=450s pts=9064 jefe=100% min=97 blk=32% firma=0 errs=0
+carmesi/panal/P4/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=9093 jefe=100% min=91 blk=32% firma=0 errs=0
+carmesi/panal/P4/- #3 dia=20012 acomp=poison+fire: bronce t=450s pts=5021 jefe=42% min=0 blk=32% firma=3 errs=0
+carmesi/panal/P4/- #4 dia=20015 acomp=fire+ice: plata t=450s pts=6656 jefe=90% min=0 blk=32% firma=1 errs=0
+carmesi/panal/P4/- #5 dia=20017 acomp=poison+fire: plata t=450s pts=6709 jefe=97% min=0 blk=32% firma=0 errs=0
+carmesi/panal/P5/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=9734 jefe=100% min=53 blk=32% firma=0 errs=0
+carmesi/panal/P5/- #1 dia=20007 acomp=steel+fire: plata t=450s pts=7092 jefe=84% min=0 blk=32% firma=0 errs=0
+carmesi/panal/P5/- #3 dia=20012 acomp=poison+fire: bronce t=450s pts=4941 jefe=14% min=0 blk=32% firma=0 errs=0
+carmesi/panal/P5/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=10377 jefe=100% min=100 blk=32% firma=0 errs=0
+carmesi/panal/P5/- #5 dia=20017 acomp=poison+fire: bronce t=450s pts=5594 jefe=42% min=0 blk=32% firma=0 errs=0
+carmesi/panal/P5/- #4 dia=20015 acomp=fire+ice: bronce t=450s pts=5164 jefe=28% min=0 blk=32% firma=1 errs=0
+lana/bosque/P1/- #1 dia=20006 acomp=fire+ice: part t=449s pts=2476 jefe=0% min=0 blk=14% firma=1 errs=0
+lana/bosque/P1/- #0 dia=20001 acomp=fire+ice: ORO t=450s pts=5229 jefe=100% min=23 blk=28% firma=8 errs=0
+lana/bosque/P1/- #2 dia=20008 acomp=fire+poison: part t=426s pts=2373 jefe=0% min=0 blk=18% firma=0 errs=0
+lana/bosque/P1/- #3 dia=20019 acomp=fire+ice: plata t=450s pts=4010 jefe=97% min=0 blk=28% firma=6 errs=0
+lana/bosque/P1/- #4 dia=20020 acomp=fire+ice: part t=394s pts=2198 jefe=0% min=0 blk=14% firma=0 errs=0
+lana/bosque/P1/- #5 dia=20030 acomp=fire+lightning: part t=406s pts=2241 jefe=0% min=0 blk=16% firma=0 errs=0
+lana/bosque/P2/- #1 dia=20006 acomp=fire+ice: part t=449s pts=2971 jefe=0% min=0 blk=14% firma=1 errs=0
+lana/bosque/P2/- #2 dia=20008 acomp=fire+poison: part t=426s pts=2848 jefe=0% min=0 blk=18% firma=0 errs=0
+lana/bosque/P2/- #0 dia=20001 acomp=fire+ice: ORO t=450s pts=6404 jefe=100% min=36 blk=32% firma=14 errs=0
+lana/bosque/P2/- #3 dia=20019 acomp=fire+ice: ORO t=450s pts=6197 jefe=100% min=22 blk=30% firma=8 errs=0
+lana/bosque/P2/- #4 dia=20020 acomp=fire+ice: part t=394s pts=2638 jefe=0% min=0 blk=14% firma=0 errs=0
+lana/bosque/P2/- #5 dia=20030 acomp=fire+lightning: part t=406s pts=2689 jefe=0% min=0 blk=16% firma=0 errs=0
+lana/bosque/P3/- #1 dia=20006 acomp=fire+ice: part t=449s pts=3466 jefe=0% min=0 blk=14% firma=1 errs=0
+lana/bosque/P3/- #0 dia=20001 acomp=fire+ice: plata t=450s pts=5638 jefe=94% min=0 blk=32% firma=13 errs=0
+lana/bosque/P3/- #2 dia=20008 acomp=fire+poison: part t=426s pts=3322 jefe=0% min=0 blk=18% firma=0 errs=0
+lana/bosque/P3/- #4 dia=20020 acomp=fire+ice: part t=394s pts=3077 jefe=0% min=0 blk=14% firma=0 errs=0
+lana/bosque/P3/- #5 dia=20030 acomp=fire+lightning: part t=406s pts=3137 jefe=0% min=0 blk=16% firma=0 errs=0
+lana/bosque/P3/- #3 dia=20019 acomp=fire+ice: plata t=450s pts=5606 jefe=95% min=0 blk=26% firma=12 errs=0
+lana/bosque/P4/- #1 dia=20006 acomp=fire+ice: part t=449s pts=3962 jefe=0% min=0 blk=14% firma=1 errs=0
+lana/bosque/P4/- #0 dia=20001 acomp=fire+ice: plata t=450s pts=6549 jefe=95% min=0 blk=40% firma=11 errs=0
+lana/bosque/P4/- #2 dia=20008 acomp=fire+poison: part t=426s pts=3797 jefe=0% min=0 blk=18% firma=0 errs=0
+lana/bosque/P4/- #3 dia=20019 acomp=fire+ice: plata t=450s pts=6477 jefe=99% min=0 blk=35% firma=8 errs=0
+lana/bosque/P4/- #4 dia=20020 acomp=fire+ice: part t=394s pts=3517 jefe=0% min=0 blk=14% firma=0 errs=0
+lana/bosque/P4/- #5 dia=20030 acomp=fire+lightning: part t=406s pts=3586 jefe=0% min=0 blk=16% firma=0 errs=0
+lana/bosque/P5/- #1 dia=20006 acomp=fire+ice: part t=449s pts=4457 jefe=0% min=0 blk=14% firma=1 errs=0
+lana/bosque/P5/- #0 dia=20001 acomp=fire+ice: ORO t=450s pts=9679 jefe=100% min=4 blk=36% firma=10 errs=0
+lana/bosque/P5/- #2 dia=20008 acomp=fire+poison: part t=426s pts=4271 jefe=0% min=0 blk=18% firma=0 errs=0
+lana/bosque/P5/- #4 dia=20020 acomp=fire+ice: part t=394s pts=3956 jefe=0% min=0 blk=14% firma=0 errs=0
+lana/bosque/P5/- #3 dia=20019 acomp=fire+ice: plata t=450s pts=6827 jefe=71% min=0 blk=33% firma=12 errs=0
+lana/bosque/P5/- #5 dia=20030 acomp=fire+lightning: part t=406s pts=4034 jefe=0% min=0 blk=16% firma=0 errs=0
+lana/cripta/P1/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=5460 jefe=100% min=76 blk=41% firma=5 errs=0
+lana/cripta/P1/- #0 dia=20004 acomp=lightning+ice: ORO t=450s pts=5511 jefe=100% min=72 blk=44% firma=0 errs=0
+lana/cripta/P1/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=5450 jefe=100% min=78 blk=36% firma=17 errs=0
+lana/cripta/P1/- #3 dia=20024 acomp=poison+ice: ORO t=450s pts=5525 jefe=100% min=92 blk=44% firma=8 errs=0
+lana/cripta/P1/- #4 dia=20027 acomp=ice+poison: ORO t=450s pts=5534 jefe=100% min=86 blk=42% firma=9 errs=0
+lana/cripta/P1/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=5361 jefe=100% min=41 blk=42% firma=1 errs=0
+lana/cripta/P2/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=6638 jefe=100% min=94 blk=30% firma=9 errs=0
+lana/cripta/P2/- #0 dia=20004 acomp=lightning+ice: ORO t=450s pts=6719 jefe=100% min=82 blk=40% firma=0 errs=0
+lana/cripta/P2/- #3 dia=20024 acomp=poison+ice: ORO t=450s pts=6512 jefe=100% min=92 blk=41% firma=10 errs=0
+lana/cripta/P2/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=6430 jefe=100% min=65 blk=38% firma=15 errs=0
+lana/cripta/P2/- #4 dia=20027 acomp=ice+poison: ORO t=450s pts=6444 jefe=100% min=85 blk=40% firma=10 errs=0
+lana/cripta/P2/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=6541 jefe=100% min=42 blk=39% firma=1 errs=0
+lana/cripta/P3/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=7666 jefe=100% min=89 blk=36% firma=6 errs=0
+lana/cripta/P3/- #0 dia=20004 acomp=lightning+ice: ORO t=450s pts=7518 jefe=100% min=39 blk=42% firma=0 errs=0
+lana/cripta/P3/- #3 dia=20024 acomp=poison+ice: ORO t=450s pts=7753 jefe=100% min=90 blk=43% firma=8 errs=0
+lana/cripta/P3/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=7501 jefe=100% min=35 blk=37% firma=19 errs=0
+lana/cripta/P3/- #4 dia=20027 acomp=ice+poison: ORO t=450s pts=7594 jefe=100% min=95 blk=43% firma=10 errs=0
+lana/cripta/P3/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=7486 jefe=100% min=30 blk=41% firma=1 errs=0
+lana/cripta/P4/- #0 dia=20004 acomp=lightning+ice: plata t=450s pts=6250 jefe=79% min=0 blk=36% firma=13 errs=0
+lana/cripta/P4/- #1 dia=20016 acomp=lightning+fire: plata t=450s pts=6397 jefe=97% min=0 blk=34% firma=9 errs=0
+lana/cripta/P4/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=8574 jefe=100% min=61 blk=39% firma=22 errs=0
+lana/cripta/P4/- #3 dia=20024 acomp=poison+ice: ORO t=450s pts=8346 jefe=100% min=53 blk=43% firma=9 errs=0
+lana/cripta/P4/- #4 dia=20027 acomp=ice+poison: ORO t=450s pts=8795 jefe=100% min=81 blk=47% firma=12 errs=0
+lana/cripta/P4/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=8549 jefe=100% min=22 blk=37% firma=1 errs=0
+lana/cripta/P5/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=9250 jefe=100% min=19 blk=39% firma=11 errs=0
+lana/cripta/P5/- #0 dia=20004 acomp=lightning+ice: plata t=450s pts=7524 jefe=94% min=0 blk=38% firma=12 errs=0
+lana/cripta/P5/- #2 dia=20021 acomp=lightning+ice: plata t=450s pts=7092 jefe=88% min=0 blk=36% firma=19 errs=0
+lana/cripta/P5/- #3 dia=20024 acomp=poison+ice: ORO t=450s pts=9986 jefe=100% min=88 blk=40% firma=10 errs=0
+lana/cripta/P5/- #4 dia=20027 acomp=ice+poison: ORO t=450s pts=9806 jefe=100% min=60 blk=39% firma=12 errs=0
+lana/cripta/P5/- #5 dia=20037 acomp=fire+ice: plata t=450s pts=7295 jefe=86% min=0 blk=43% firma=1 errs=0
+lana/asfodelo/P1/- #0 dia=20003 acomp=poison+ice: ORO t=450s pts=5521 jefe=100% min=66 blk=36% firma=17 errs=0
+lana/asfodelo/P1/- #1 dia=20013 acomp=poison+lightning: ORO t=450s pts=5702 jefe=100% min=24 blk=37% firma=19 errs=0
+lana/asfodelo/P1/- #2 dia=20026 acomp=ice+lightning: ORO t=450s pts=5558 jefe=100% min=10 blk=38% firma=16 errs=0
+lana/asfodelo/P1/- #3 dia=20032 acomp=fire+poison: ORO t=450s pts=5718 jefe=100% min=74 blk=39% firma=10 errs=0
+lana/asfodelo/P1/- #4 dia=20036 acomp=poison+fire: ORO t=450s pts=5201 jefe=100% min=23 blk=36% firma=3 errs=0
+lana/asfodelo/P1/- #5 dia=20039 acomp=lightning+fire: ORO t=450s pts=5436 jefe=100% min=20 blk=40% firma=21 errs=0
+lana/asfodelo/P2/- #0 dia=20003 acomp=poison+ice: ORO t=450s pts=6658 jefe=100% min=66 blk=36% firma=18 errs=0
+lana/asfodelo/P2/- #2 dia=20026 acomp=ice+lightning: ORO t=450s pts=6547 jefe=100% min=10 blk=36% firma=15 errs=0
+lana/asfodelo/P2/- #1 dia=20013 acomp=poison+lightning: ORO t=450s pts=6762 jefe=100% min=24 blk=37% firma=21 errs=0
+lana/asfodelo/P2/- #3 dia=20032 acomp=fire+poison: ORO t=450s pts=6860 jefe=100% min=74 blk=36% firma=11 errs=0
+lana/asfodelo/P2/- #4 dia=20036 acomp=poison+fire: ORO t=450s pts=6355 jefe=100% min=17 blk=37% firma=3 errs=0
+lana/asfodelo/P2/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=3541 jefe=20% min=0 blk=34% firma=10 errs=0
+lana/asfodelo/P3/- #0 dia=20003 acomp=poison+ice: ORO t=450s pts=8439 jefe=100% min=66 blk=36% firma=18 errs=0
+lana/asfodelo/P3/- #1 dia=20013 acomp=poison+lightning: ORO t=450s pts=7987 jefe=100% min=24 blk=37% firma=22 errs=0
+lana/asfodelo/P3/- #3 dia=20032 acomp=fire+poison: ORO t=450s pts=7988 jefe=100% min=76 blk=39% firma=11 errs=0
+lana/asfodelo/P3/- #2 dia=20026 acomp=ice+lightning: ORO t=450s pts=7662 jefe=100% min=10 blk=39% firma=19 errs=0
+lana/asfodelo/P3/- #4 dia=20036 acomp=poison+fire: ORO t=450s pts=7375 jefe=100% min=20 blk=36% firma=3 errs=0
+lana/asfodelo/P3/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=4326 jefe=29% min=0 blk=35% firma=13 errs=0
+lana/asfodelo/P4/- #1 dia=20013 acomp=poison+lightning: plata t=450s pts=5798 jefe=65% min=0 blk=37% firma=15 errs=0
+lana/asfodelo/P4/- #0 dia=20003 acomp=poison+ice: plata t=450s pts=6086 jefe=85% min=0 blk=35% firma=18 errs=0
+lana/asfodelo/P4/- #2 dia=20026 acomp=ice+lightning: plata t=450s pts=6608 jefe=91% min=0 blk=38% firma=22 errs=0
+lana/asfodelo/P4/- #3 dia=20032 acomp=fire+poison: ORO t=450s pts=9147 jefe=100% min=18 blk=39% firma=14 errs=0
+lana/asfodelo/P4/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=4702 jefe=18% min=0 blk=34% firma=11 errs=0
+lana/asfodelo/P4/- #4 dia=20036 acomp=poison+fire: plata t=450s pts=4850 jefe=30% min=0 blk=36% firma=3 errs=0
+lana/asfodelo/P5/- #0 dia=20003 acomp=poison+ice: plata t=450s pts=6608 jefe=68% min=0 blk=35% firma=17 errs=0
+lana/asfodelo/P5/- #1 dia=20013 acomp=poison+lightning: plata t=450s pts=6223 jefe=49% min=0 blk=36% firma=13 errs=0
+lana/asfodelo/P5/- #3 dia=20032 acomp=fire+poison: plata t=450s pts=5614 jefe=30% min=0 blk=37% firma=5 errs=0
+lana/asfodelo/P5/- #2 dia=20026 acomp=ice+lightning: plata t=450s pts=7394 jefe=84% min=0 blk=41% firma=23 errs=0
+lana/asfodelo/P5/- #4 dia=20036 acomp=poison+fire: plata t=450s pts=5375 jefe=27% min=0 blk=36% firma=3 errs=0
+lana/asfodelo/P5/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=5270 jefe=16% min=0 blk=34% firma=11 errs=0
+lana/tundra/P1/- #0 dia=20005 acomp=lightning+fire: ORO t=450s pts=5251 jefe=100% min=36 blk=46% firma=5 errs=0
+lana/tundra/P1/- #1 dia=20010 acomp=lightning+fire: ORO t=450s pts=5355 jefe=100% min=40 blk=45% firma=16 errs=0
+lana/tundra/P1/- #2 dia=20011 acomp=fire+lightning: ORO t=450s pts=5355 jefe=100% min=42 blk=44% firma=13 errs=0
+lana/tundra/P1/- #3 dia=20014 acomp=lightning+fire: ORO t=450s pts=5632 jefe=100% min=57 blk=51% firma=28 errs=0
+lana/tundra/P1/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=4186 jefe=99% min=0 blk=39% firma=20 errs=0
+lana/tundra/P1/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=5629 jefe=100% min=54 blk=40% firma=11 errs=0
+lana/tundra/P2/- #0 dia=20005 acomp=lightning+fire: plata t=450s pts=4766 jefe=89% min=0 blk=43% firma=5 errs=0
+lana/tundra/P2/- #1 dia=20010 acomp=lightning+fire: ORO t=450s pts=6317 jefe=100% min=32 blk=46% firma=17 errs=0
+lana/tundra/P2/- #2 dia=20011 acomp=fire+lightning: plata t=450s pts=4830 jefe=90% min=0 blk=42% firma=15 errs=0
+lana/tundra/P2/- #3 dia=20014 acomp=lightning+fire: plata t=450s pts=4949 jefe=86% min=0 blk=43% firma=29 errs=0
+lana/tundra/P2/- #4 dia=20022 acomp=ice+fire: ORO t=450s pts=6486 jefe=100% min=40 blk=49% firma=26 errs=0
+lana/tundra/P2/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=6787 jefe=100% min=54 blk=39% firma=12 errs=0
+lana/tundra/P3/- #0 dia=20005 acomp=lightning+fire: plata t=450s pts=4613 jefe=45% min=0 blk=34% firma=5 errs=0
+lana/tundra/P3/- #1 dia=20010 acomp=lightning+fire: ORO t=450s pts=7249 jefe=100% min=30 blk=46% firma=23 errs=0
+lana/tundra/P3/- #2 dia=20011 acomp=fire+lightning: ORO t=450s pts=7613 jefe=100% min=62 blk=41% firma=16 errs=0
+lana/tundra/P3/- #3 dia=20014 acomp=lightning+fire: plata t=450s pts=5804 jefe=88% min=0 blk=48% firma=36 errs=0
+lana/tundra/P3/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=5776 jefe=86% min=0 blk=42% firma=24 errs=0
+lana/tundra/P3/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=8148 jefe=100% min=54 blk=41% firma=15 errs=0
+lana/tundra/P4/- #0 dia=20005 acomp=lightning+fire: plata t=450s pts=6171 jefe=89% min=0 blk=53% firma=5 errs=0
+lana/tundra/P4/- #1 dia=20010 acomp=lightning+fire: plata t=450s pts=6149 jefe=78% min=0 blk=49% firma=21 errs=0
+lana/tundra/P4/- #2 dia=20011 acomp=fire+lightning: ORO t=450s pts=8850 jefe=100% min=60 blk=47% firma=22 errs=0
+lana/tundra/P4/- #3 dia=20014 acomp=lightning+fire: ORO t=450s pts=8742 jefe=100% min=29 blk=48% firma=37 errs=0
+lana/tundra/P4/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=6598 jefe=83% min=0 blk=39% firma=30 errs=0
+lana/tundra/P4/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=9395 jefe=100% min=54 blk=43% firma=14 errs=0
+lana/tundra/P5/- #0 dia=20005 acomp=lightning+fire: plata t=450s pts=5864 jefe=40% min=0 blk=48% firma=5 errs=0
+lana/tundra/P5/- #2 dia=20011 acomp=fire+lightning: plata t=450s pts=6583 jefe=66% min=0 blk=44% firma=19 errs=0
+lana/tundra/P5/- #1 dia=20010 acomp=lightning+fire: ORO t=450s pts=9977 jefe=100% min=59 blk=34% firma=23 errs=0
+lana/tundra/P5/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=7121 jefe=68% min=0 blk=38% firma=27 errs=0
+lana/tundra/P5/- #3 dia=20014 acomp=lightning+fire: ORO t=450s pts=9895 jefe=100% min=25 blk=52% firma=39 errs=0
+lana/panal/P1/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=5631 jefe=100% min=74 blk=63% firma=9 errs=0
+lana/tundra/P5/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=10278 jefe=100% min=49 blk=44% firma=19 errs=0
+lana/panal/P1/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=5266 jefe=100% min=43 blk=59% firma=12 errs=0
+lana/panal/P1/- #1 dia=20007 acomp=poison+fire: ORO t=450s pts=5169 jefe=100% min=4 blk=54% firma=16 errs=0
+lana/panal/P1/- #3 dia=20012 acomp=lightning+fire: ORO t=450s pts=5299 jefe=100% min=42 blk=60% firma=12 errs=0
+lana/panal/P1/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=5386 jefe=100% min=54 blk=51% firma=13 errs=0
+lana/panal/P1/- #5 dia=20017 acomp=lightning+fire: ORO t=450s pts=5250 jefe=100% min=44 blk=48% firma=4 errs=0
+lana/panal/P2/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=6368 jefe=100% min=49 blk=52% firma=12 errs=0
+lana/panal/P2/- #1 dia=20007 acomp=poison+fire: plata t=450s pts=4818 jefe=85% min=0 blk=50% firma=20 errs=0
+lana/panal/P2/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=6488 jefe=100% min=63 blk=63% firma=14 errs=0
+lana/panal/P2/- #3 dia=20012 acomp=lightning+fire: ORO t=450s pts=6554 jefe=100% min=43 blk=50% firma=15 errs=0
+lana/panal/P2/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=6479 jefe=100% min=41 blk=50% firma=15 errs=0
+lana/panal/P2/- #5 dia=20017 acomp=lightning+fire: ORO t=450s pts=6635 jefe=100% min=55 blk=51% firma=4 errs=0
+lana/panal/P3/- #1 dia=20007 acomp=poison+fire: bronce t=450s pts=4187 jefe=37% min=0 blk=48% firma=15 errs=0
+lana/panal/P3/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=7498 jefe=100% min=53 blk=56% firma=13 errs=0
+lana/panal/P3/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=7168 jefe=100% min=1 blk=55% firma=16 errs=0
+lana/panal/P3/- #3 dia=20012 acomp=lightning+fire: plata t=450s pts=5531 jefe=85% min=0 blk=48% firma=14 errs=0
+lana/panal/P3/- #5 dia=20017 acomp=lightning+fire: plata t=450s pts=5503 jefe=87% min=0 blk=44% firma=4 errs=0
+lana/panal/P3/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=7462 jefe=100% min=58 blk=46% firma=16 errs=0
+lana/panal/P4/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=8397 jefe=100% min=22 blk=49% firma=19 errs=0
+lana/panal/P4/- #1 dia=20007 acomp=poison+fire: bronce t=450s pts=4827 jefe=38% min=0 blk=52% firma=17 errs=0
+lana/panal/P4/- #3 dia=20012 acomp=lightning+fire: plata t=450s pts=6178 jefe=76% min=0 blk=48% firma=14 errs=0
+lana/panal/P4/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=8544 jefe=100% min=41 blk=56% firma=19 errs=0
+lana/panal/P4/- #4 dia=20015 acomp=fire+ice: plata t=450s pts=6338 jefe=93% min=0 blk=50% firma=20 errs=0
+lana/panal/P4/- #5 dia=20017 acomp=lightning+fire: plata t=450s pts=6491 jefe=100% min=0 blk=52% firma=4 errs=0
+lana/panal/P5/- #0 dia=20002 acomp=ice+fire: plata t=450s pts=7236 jefe=94% min=0 blk=43% firma=16 errs=0
+lana/panal/P5/- #1 dia=20007 acomp=poison+fire: bronce t=450s pts=5265 jefe=29% min=0 blk=52% firma=17 errs=0
+lana/panal/P5/- #3 dia=20012 acomp=lightning+fire: plata t=450s pts=6356 jefe=59% min=0 blk=42% firma=14 errs=0
+lana/panal/P5/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=9994 jefe=100% min=59 blk=52% firma=24 errs=0
+lana/panal/P5/- #4 dia=20015 acomp=fire+ice: plata t=450s pts=6757 jefe=68% min=0 blk=46% firma=19 errs=0
+lana/panal/P5/- #5 dia=20017 acomp=lightning+fire: plata t=450s pts=5555 jefe=53% min=0 blk=44% firma=4 errs=0
+tempestad/bosque/P1/- #0 dia=20001 acomp=steel+poison: part t=384s pts=2156 jefe=0% min=0 blk=11% firma=29 errs=0
+tempestad/bosque/P1/- #1 dia=20006 acomp=steel+poison: ORO t=450s pts=5534 jefe=100% min=26 blk=9% firma=44 errs=0
+tempestad/bosque/P1/- #3 dia=20019 acomp=steel+poison: part t=311s pts=1522 jefe=0% min=0 blk=9% firma=22 errs=0
+tempestad/bosque/P1/- #2 dia=20008 acomp=poison+steel: part t=399s pts=2207 jefe=0% min=0 blk=10% firma=25 errs=0
+tempestad/bosque/P1/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=5533 jefe=100% min=6 blk=11% firma=0 errs=0
+tempestad/bosque/P2/- #0 dia=20001 acomp=steel+poison: part t=384s pts=2587 jefe=0% min=0 blk=11% firma=29 errs=0
+tempestad/bosque/P1/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=3965 jefe=90% min=0 blk=13% firma=72 errs=0
+tempestad/bosque/P2/- #1 dia=20006 acomp=steel+poison: ORO t=450s pts=6287 jefe=100% min=26 blk=11% firma=46 errs=0
+tempestad/bosque/P2/- #2 dia=20008 acomp=poison+steel: part t=399s pts=2648 jefe=0% min=0 blk=10% firma=25 errs=0
+tempestad/bosque/P2/- #3 dia=20019 acomp=steel+poison: part t=311s pts=1826 jefe=0% min=0 blk=9% firma=22 errs=0
+tempestad/bosque/P3/- #0 dia=20001 acomp=steel+poison: part t=384s pts=3018 jefe=0% min=0 blk=11% firma=29 errs=0
+tempestad/bosque/P2/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=6578 jefe=100% min=6 blk=11% firma=12 errs=0
+tempestad/bosque/P2/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=4746 jefe=93% min=0 blk=12% firma=64 errs=0
+tempestad/bosque/P3/- #1 dia=20006 acomp=steel+poison: ORO t=450s pts=7683 jefe=100% min=26 blk=10% firma=49 errs=0
+tempestad/bosque/P3/- #2 dia=20008 acomp=poison+steel: part t=399s pts=3090 jefe=0% min=0 blk=10% firma=25 errs=0
+tempestad/bosque/P3/- #3 dia=20019 acomp=steel+poison: part t=311s pts=2131 jefe=0% min=0 blk=9% firma=22 errs=0
+tempestad/bosque/P4/- #0 dia=20001 acomp=steel+poison: part t=384s pts=3450 jefe=0% min=0 blk=11% firma=29 errs=0
+tempestad/bosque/P3/- #4 dia=20020 acomp=steel+poison: plata t=450s pts=5440 jefe=85% min=0 blk=12% firma=0 errs=0
+tempestad/bosque/P3/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=5366 jefe=81% min=0 blk=12% firma=62 errs=0
+tempestad/bosque/P4/- #1 dia=20006 acomp=steel+poison: ORO t=450s pts=8245 jefe=100% min=13 blk=11% firma=51 errs=0
+tempestad/bosque/P4/- #2 dia=20008 acomp=poison+steel: part t=399s pts=3531 jefe=0% min=0 blk=10% firma=25 errs=0
+tempestad/bosque/P4/- #3 dia=20019 acomp=steel+poison: part t=311s pts=2435 jefe=0% min=0 blk=9% firma=22 errs=0
+tempestad/bosque/P5/- #0 dia=20001 acomp=steel+poison: part t=384s pts=3881 jefe=0% min=0 blk=11% firma=29 errs=0
+tempestad/bosque/P4/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=8659 jefe=100% min=6 blk=11% firma=0 errs=0
+tempestad/bosque/P4/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=5978 jefe=68% min=0 blk=12% firma=62 errs=0
+tempestad/bosque/P5/- #1 dia=20006 acomp=steel+poison: ORO t=450s pts=9252 jefe=100% min=17 blk=12% firma=53 errs=0
+tempestad/bosque/P5/- #2 dia=20008 acomp=poison+steel: part t=399s pts=3973 jefe=0% min=0 blk=10% firma=25 errs=0
+tempestad/bosque/P5/- #3 dia=20019 acomp=steel+poison: part t=311s pts=2740 jefe=0% min=0 blk=9% firma=22 errs=0
+tempestad/bosque/P5/- #4 dia=20020 acomp=steel+poison: plata t=450s pts=7090 jefe=89% min=0 blk=12% firma=0 errs=0
+tempestad/bosque/P5/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=6653 jefe=64% min=0 blk=12% firma=63 errs=0
+tempestad/cripta/P1/- #0 dia=20004 acomp=ice+poison: ORO t=450s pts=5077 jefe=100% min=46 blk=20% firma=36 errs=0
+tempestad/cripta/P1/- #1 dia=20016 acomp=steel+ice: ORO t=450s pts=5602 jefe=100% min=100 blk=20% firma=45 errs=0
+tempestad/cripta/P1/- #2 dia=20021 acomp=ice+poison: ORO t=450s pts=5314 jefe=100% min=72 blk=20% firma=47 errs=0
+tempestad/cripta/P1/- #3 dia=20024 acomp=ice+poison: ORO t=450s pts=5309 jefe=100% min=58 blk=20% firma=0 errs=0
+tempestad/cripta/P1/- #5 dia=20037 acomp=ice+poison: ORO t=450s pts=5286 jefe=100% min=49 blk=19% firma=37 errs=0
+tempestad/cripta/P1/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=5382 jefe=100% min=73 blk=20% firma=35 errs=0
+tempestad/cripta/P2/- #0 dia=20004 acomp=ice+poison: ORO t=450s pts=6456 jefe=100% min=61 blk=20% firma=36 errs=0
+tempestad/cripta/P2/- #1 dia=20016 acomp=steel+ice: ORO t=450s pts=6185 jefe=100% min=58 blk=20% firma=46 errs=0
+tempestad/cripta/P2/- #2 dia=20021 acomp=ice+poison: ORO t=450s pts=6221 jefe=100% min=56 blk=19% firma=47 errs=0
+tempestad/cripta/P2/- #3 dia=20024 acomp=ice+poison: ORO t=450s pts=6670 jefe=100% min=56 blk=20% firma=0 errs=0
+tempestad/cripta/P2/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=6636 jefe=100% min=74 blk=20% firma=36 errs=0
+tempestad/cripta/P2/- #5 dia=20037 acomp=ice+poison: ORO t=450s pts=6124 jefe=100% min=12 blk=20% firma=37 errs=0
+tempestad/cripta/P3/- #0 dia=20004 acomp=ice+poison: ORO t=450s pts=7109 jefe=100% min=45 blk=20% firma=36 errs=0
+tempestad/cripta/P3/- #1 dia=20016 acomp=steel+ice: ORO t=450s pts=7839 jefe=100% min=100 blk=20% firma=47 errs=0
+tempestad/cripta/P3/- #2 dia=20021 acomp=ice+poison: ORO t=450s pts=7792 jefe=100% min=68 blk=18% firma=47 errs=0
+tempestad/cripta/P3/- #3 dia=20024 acomp=ice+poison: ORO t=450s pts=7665 jefe=100% min=75 blk=20% firma=0 errs=0
+tempestad/cripta/P3/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=7076 jefe=100% min=22 blk=20% firma=36 errs=0
+tempestad/cripta/P4/- #0 dia=20004 acomp=ice+poison: plata t=450s pts=4762 jefe=32% min=0 blk=20% firma=36 errs=0
+tempestad/cripta/P3/- #5 dia=20037 acomp=ice+poison: ORO t=450s pts=7598 jefe=100% min=57 blk=20% firma=37 errs=0
+tempestad/cripta/P4/- #1 dia=20016 acomp=steel+ice: plata t=450s pts=6187 jefe=100% min=0 blk=20% firma=51 errs=0
+tempestad/cripta/P4/- #2 dia=20021 acomp=ice+poison: plata t=450s pts=6422 jefe=97% min=0 blk=19% firma=51 errs=0
+tempestad/cripta/P4/- #3 dia=20024 acomp=ice+poison: plata t=450s pts=6414 jefe=98% min=0 blk=20% firma=0 errs=0
+tempestad/cripta/P4/- #4 dia=20027 acomp=ice+steel: bronce t=450s pts=4448 jefe=27% min=0 blk=20% firma=26 errs=0
+tempestad/cripta/P4/- #5 dia=20037 acomp=ice+poison: plata t=450s pts=5966 jefe=81% min=0 blk=20% firma=37 errs=0
+tempestad/cripta/P5/- #0 dia=20004 acomp=ice+poison: plata t=450s pts=6703 jefe=83% min=0 blk=20% firma=36 errs=0
+tempestad/cripta/P5/- #2 dia=20021 acomp=ice+poison: plata t=450s pts=7274 jefe=97% min=0 blk=20% firma=54 errs=0
+tempestad/cripta/P5/- #1 dia=20016 acomp=steel+ice: plata t=450s pts=6161 jefe=69% min=0 blk=20% firma=46 errs=0
+tempestad/cripta/P5/- #4 dia=20027 acomp=ice+steel: plata t=450s pts=6799 jefe=88% min=0 blk=20% firma=42 errs=0
+tempestad/cripta/P5/- #3 dia=20024 acomp=ice+poison: plata t=450s pts=7236 jefe=97% min=0 blk=20% firma=0 errs=0
+tempestad/cripta/P5/- #5 dia=20037 acomp=ice+poison: plata t=450s pts=6318 jefe=61% min=0 blk=20% firma=37 errs=0
+tempestad/asfodelo/P1/- #0 dia=20003 acomp=steel+poison: ORO t=450s pts=5201 jefe=100% min=12 blk=22% firma=55 errs=0
+tempestad/asfodelo/P1/- #2 dia=20026 acomp=poison+blood: plata t=450s pts=3950 jefe=85% min=0 blk=22% firma=58 errs=0
+tempestad/asfodelo/P1/- #3 dia=20032 acomp=blood+steel: part t=413s pts=2385 jefe=0% min=0 blk=20% firma=22 errs=0
+tempestad/asfodelo/P1/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=5423 jefe=100% min=45 blk=20% firma=66 errs=0
+tempestad/asfodelo/P1/- #4 dia=20036 acomp=blood+ice: part t=404s pts=2339 jefe=0% min=0 blk=19% firma=4 errs=0
+tempestad/asfodelo/P2/- #0 dia=20003 acomp=steel+poison: ORO t=450s pts=6604 jefe=100% min=35 blk=21% firma=56 errs=0
+tempestad/asfodelo/P2/- #2 dia=20026 acomp=poison+blood: plata t=450s pts=3600 jefe=29% min=0 blk=22% firma=47 errs=0
+tempestad/asfodelo/P2/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=6577 jefe=100% min=46 blk=20% firma=61 errs=0
+tempestad/asfodelo/P1/- #5 dia=20039 acomp=blood+ice: ORO t=450s pts=6044 jefe=100% min=72 blk=22% firma=44 errs=0
+tempestad/asfodelo/P2/- #3 dia=20032 acomp=blood+steel: part t=413s pts=2862 jefe=0% min=0 blk=20% firma=22 errs=0
+tempestad/asfodelo/P2/- #4 dia=20036 acomp=blood+ice: part t=404s pts=2807 jefe=0% min=0 blk=19% firma=4 errs=0
+tempestad/asfodelo/P3/- #0 dia=20003 acomp=steel+poison: plata t=450s pts=4285 jefe=29% min=0 blk=21% firma=45 errs=0
+tempestad/asfodelo/P2/- #5 dia=20039 acomp=blood+ice: ORO t=450s pts=7226 jefe=100% min=80 blk=22% firma=49 errs=0
+tempestad/asfodelo/P3/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=7683 jefe=100% min=33 blk=21% firma=67 errs=0
+tempestad/asfodelo/P3/- #2 dia=20026 acomp=poison+blood: plata t=450s pts=4469 jefe=47% min=0 blk=22% firma=51 errs=0
+tempestad/asfodelo/P3/- #3 dia=20032 acomp=blood+steel: part t=413s pts=3339 jefe=0% min=0 blk=20% firma=22 errs=0
+tempestad/asfodelo/P3/- #4 dia=20036 acomp=blood+ice: part t=404s pts=3275 jefe=0% min=0 blk=19% firma=4 errs=0
+tempestad/asfodelo/P4/- #0 dia=20003 acomp=steel+poison: bronce t=450s pts=4429 jefe=17% min=0 blk=21% firma=43 errs=0
+tempestad/asfodelo/P4/- #1 dia=20013 acomp=steel+blood: bronce t=450s pts=4386 jefe=14% min=0 blk=21% firma=42 errs=0
+tempestad/asfodelo/P4/- #2 dia=20026 acomp=poison+blood: bronce t=450s pts=4339 jefe=15% min=0 blk=22% firma=46 errs=0
+tempestad/asfodelo/P3/- #5 dia=20039 acomp=blood+ice: ORO t=450s pts=7851 jefe=100% min=1 blk=23% firma=72 errs=0
+tempestad/asfodelo/P4/- #3 dia=20032 acomp=blood+steel: part t=413s pts=3816 jefe=0% min=0 blk=20% firma=22 errs=0
+tempestad/asfodelo/P4/- #4 dia=20036 acomp=blood+ice: part t=404s pts=3742 jefe=0% min=0 blk=19% firma=4 errs=0
+tempestad/asfodelo/P5/- #0 dia=20003 acomp=steel+poison: bronce t=450s pts=4946 jefe=14% min=0 blk=21% firma=43 errs=0
+tempestad/asfodelo/P4/- #5 dia=20039 acomp=blood+ice: plata t=450s pts=5741 jefe=47% min=0 blk=23% firma=34 errs=0
+tempestad/asfodelo/P5/- #1 dia=20013 acomp=steel+blood: bronce t=450s pts=4898 jefe=12% min=0 blk=21% firma=42 errs=0
+tempestad/asfodelo/P5/- #2 dia=20026 acomp=poison+blood: bronce t=450s pts=4822 jefe=13% min=0 blk=22% firma=45 errs=0
+tempestad/asfodelo/P5/- #3 dia=20032 acomp=blood+steel: part t=413s pts=4293 jefe=0% min=0 blk=20% firma=22 errs=0
+tempestad/asfodelo/P5/- #4 dia=20036 acomp=blood+ice: part t=404s pts=4210 jefe=0% min=0 blk=19% firma=4 errs=0
+tempestad/asfodelo/P5/- #5 dia=20039 acomp=blood+ice: plata t=450s pts=5821 jefe=31% min=0 blk=23% firma=28 errs=0
+tempestad/tundra/P1/- #0 dia=20005 acomp=blood+poison: ORO t=450s pts=5626 jefe=100% min=84 blk=29% firma=38 errs=0
+tempestad/tundra/P1/- #1 dia=20010 acomp=blood+steel: ORO t=450s pts=5132 jefe=100% min=19 blk=29% firma=45 errs=0
+tempestad/tundra/P1/- #2 dia=20011 acomp=ice+blood: ORO t=450s pts=5165 jefe=100% min=4 blk=29% firma=54 errs=0
+tempestad/tundra/P1/- #3 dia=20014 acomp=blood+steel: plata t=450s pts=3808 jefe=61% min=0 blk=29% firma=78 errs=0
+tempestad/tundra/P1/- #4 dia=20022 acomp=poison+blood: plata t=450s pts=3993 jefe=92% min=0 blk=28% firma=45 errs=0
+tempestad/tundra/P1/- #5 dia=20025 acomp=poison+blood: ORO t=450s pts=5228 jefe=100% min=19 blk=29% firma=83 errs=0
+tempestad/tundra/P2/- #0 dia=20005 acomp=blood+poison: ORO t=450s pts=6430 jefe=100% min=15 blk=29% firma=34 errs=0
+tempestad/tundra/P2/- #1 dia=20010 acomp=blood+steel: plata t=450s pts=4762 jefe=87% min=0 blk=29% firma=45 errs=0
+tempestad/tundra/P2/- #2 dia=20011 acomp=ice+blood: plata t=450s pts=4031 jefe=42% min=0 blk=29% firma=38 errs=0
+tempestad/tundra/P2/- #3 dia=20014 acomp=blood+steel: plata t=450s pts=4196 jefe=51% min=0 blk=28% firma=78 errs=0
+tempestad/tundra/P2/- #4 dia=20022 acomp=poison+blood: plata t=450s pts=4598 jefe=72% min=0 blk=29% firma=41 errs=0
+tempestad/tundra/P2/- #5 dia=20025 acomp=poison+blood: plata t=450s pts=3814 jefe=41% min=0 blk=29% firma=71 errs=0
+tempestad/tundra/P3/- #0 dia=20005 acomp=blood+poison: ORO t=450s pts=7815 jefe=100% min=12 blk=29% firma=54 errs=0
+tempestad/tundra/P3/- #1 dia=20010 acomp=blood+steel: ORO t=450s pts=7790 jefe=100% min=49 blk=28% firma=45 errs=0
+tempestad/tundra/P3/- #3 dia=20014 acomp=blood+steel: plata t=450s pts=4266 jefe=27% min=0 blk=29% firma=63 errs=0
+tempestad/tundra/P3/- #2 dia=20011 acomp=ice+blood: plata t=450s pts=5194 jefe=67% min=0 blk=29% firma=57 errs=0
+tempestad/tundra/P3/- #5 dia=20025 acomp=poison+blood: plata t=450s pts=4318 jefe=34% min=0 blk=29% firma=65 errs=0
+tempestad/tundra/P3/- #4 dia=20022 acomp=poison+blood: plata t=450s pts=5774 jefe=95% min=0 blk=28% firma=56 errs=0
+tempestad/tundra/P4/- #0 dia=20005 acomp=blood+poison: plata t=450s pts=5878 jefe=67% min=0 blk=29% firma=37 errs=0
+tempestad/tundra/P4/- #1 dia=20010 acomp=blood+steel: ORO t=450s pts=8395 jefe=100% min=2 blk=29% firma=45 errs=0
+tempestad/tundra/P4/- #2 dia=20011 acomp=ice+blood: plata t=450s pts=4810 jefe=28% min=0 blk=28% firma=29 errs=0
+tempestad/tundra/P4/- #3 dia=20014 acomp=blood+steel: bronce t=450s pts=4336 jefe=13% min=0 blk=29% firma=54 errs=0
+tempestad/tundra/P4/- #4 dia=20022 acomp=poison+blood: plata t=450s pts=5890 jefe=65% min=0 blk=29% firma=45 errs=0
+tempestad/tundra/P4/- #5 dia=20025 acomp=poison+blood: bronce t=450s pts=4347 jefe=18% min=0 blk=28% firma=55 errs=0
+tempestad/tundra/P5/- #0 dia=20005 acomp=blood+poison: plata t=450s pts=6041 jefe=44% min=0 blk=29% firma=27 errs=0
+tempestad/tundra/P5/- #1 dia=20010 acomp=blood+steel: plata t=450s pts=7076 jefe=77% min=0 blk=29% firma=45 errs=0
+tempestad/tundra/P5/- #3 dia=20014 acomp=blood+steel: bronce t=450s pts=4842 jefe=11% min=0 blk=29% firma=54 errs=0
+tempestad/tundra/P5/- #2 dia=20011 acomp=ice+blood: plata t=450s pts=6532 jefe=57% min=0 blk=29% firma=48 errs=0
+tempestad/tundra/P5/- #4 dia=20022 acomp=poison+blood: plata t=450s pts=6325 jefe=51% min=0 blk=28% firma=43 errs=0
+tempestad/tundra/P5/- #5 dia=20025 acomp=poison+blood: bronce t=450s pts=4855 jefe=15% min=0 blk=28% firma=55 errs=0
+tempestad/panal/P1/- #0 dia=20002 acomp=ice+steel: ORO t=450s pts=5197 jefe=100% min=28 blk=31% firma=60 errs=0
+tempestad/panal/P1/- #1 dia=20007 acomp=steel+ice: ORO t=450s pts=5335 jefe=100% min=34 blk=34% firma=54 errs=0
+tempestad/panal/P1/- #2 dia=20009 acomp=ice+poison: ORO t=450s pts=5247 jefe=100% min=34 blk=33% firma=21 errs=0
+tempestad/panal/P1/- #3 dia=20012 acomp=blood+ice: ORO t=450s pts=5493 jefe=100% min=74 blk=33% firma=73 errs=0
+tempestad/panal/P1/- #4 dia=20015 acomp=ice+poison: ORO t=450s pts=5624 jefe=100% min=64 blk=30% firma=56 errs=0
+tempestad/panal/P1/- #5 dia=20017 acomp=blood+ice: ORO t=450s pts=5570 jefe=100% min=47 blk=33% firma=68 errs=0
+tempestad/panal/P2/- #0 dia=20002 acomp=ice+steel: ORO t=450s pts=6739 jefe=100% min=86 blk=31% firma=62 errs=0
+tempestad/panal/P2/- #1 dia=20007 acomp=steel+ice: ORO t=450s pts=6186 jefe=100% min=8 blk=33% firma=56 errs=0
+tempestad/panal/P2/- #2 dia=20009 acomp=ice+poison: ORO t=450s pts=6620 jefe=100% min=0 blk=33% firma=41 errs=0
+tempestad/panal/P2/- #3 dia=20012 acomp=blood+ice: ORO t=450s pts=6772 jefe=100% min=79 blk=32% firma=81 errs=0
+tempestad/panal/P2/- #4 dia=20015 acomp=ice+poison: ORO t=450s pts=6535 jefe=100% min=70 blk=33% firma=58 errs=0
+tempestad/panal/P2/- #5 dia=20017 acomp=blood+ice: ORO t=450s pts=6511 jefe=100% min=54 blk=33% firma=69 errs=0
+tempestad/panal/P3/- #0 dia=20002 acomp=ice+steel: plata t=450s pts=5597 jefe=96% min=0 blk=33% firma=66 errs=0
+tempestad/panal/P3/- #1 dia=20007 acomp=steel+ice: ORO t=450s pts=7174 jefe=100% min=7 blk=32% firma=60 errs=0
+tempestad/panal/P3/- #2 dia=20009 acomp=ice+poison: plata t=450s pts=5450 jefe=76% min=0 blk=32% firma=37 errs=0
+tempestad/panal/P3/- #3 dia=20012 acomp=blood+ice: ORO t=450s pts=7899 jefe=100% min=79 blk=33% firma=83 errs=0
+tempestad/panal/P3/- #4 dia=20015 acomp=ice+poison: ORO t=450s pts=7690 jefe=100% min=55 blk=30% firma=60 errs=0
+tempestad/panal/P3/- #5 dia=20017 acomp=blood+ice: ORO t=450s pts=7542 jefe=100% min=14 blk=33% firma=42 errs=0
+tempestad/panal/P4/- #0 dia=20002 acomp=ice+steel: plata t=450s pts=6398 jefe=88% min=0 blk=33% firma=75 errs=0
+tempestad/panal/P4/- #1 dia=20007 acomp=steel+ice: ORO t=450s pts=8466 jefe=100% min=38 blk=33% firma=67 errs=0
+tempestad/panal/P4/- #2 dia=20009 acomp=ice+poison: ORO t=450s pts=8797 jefe=100% min=54 blk=33% firma=52 errs=0
+tempestad/panal/P4/- #4 dia=20015 acomp=ice+poison: ORO t=450s pts=8960 jefe=100% min=55 blk=33% firma=68 errs=0
+tempestad/panal/P4/- #3 dia=20012 acomp=blood+ice: ORO t=450s pts=9066 jefe=100% min=79 blk=33% firma=88 errs=0
+tempestad/panal/P4/- #5 dia=20017 acomp=blood+ice: plata t=450s pts=6155 jefe=64% min=0 blk=33% firma=42 errs=0
+tempestad/panal/P5/- #0 dia=20002 acomp=ice+steel: plata t=450s pts=7186 jefe=90% min=0 blk=33% firma=72 errs=0
+tempestad/panal/P5/- #1 dia=20007 acomp=steel+ice: plata t=450s pts=6935 jefe=70% min=0 blk=34% firma=63 errs=0
+tempestad/panal/P5/- #2 dia=20009 acomp=ice+poison: plata t=450s pts=6448 jefe=59% min=0 blk=33% firma=28 errs=0
+tempestad/panal/P5/- #3 dia=20012 acomp=blood+ice: ORO t=450s pts=10462 jefe=100% min=79 blk=33% firma=109 errs=0
+tempestad/panal/P5/- #4 dia=20015 acomp=ice+poison: plata t=450s pts=7133 jefe=88% min=0 blk=33% firma=66 errs=0
+alquimia/bosque/P1/- #0 dia=20001 acomp=steel+ice: ORO t=450s pts=5282 jefe=100% min=42 blk=20% firma=11 errs=0
+tempestad/panal/P5/- #5 dia=20017 acomp=blood+ice: plata t=450s pts=7562 jefe=91% min=0 blk=32% firma=42 errs=0
+alquimia/bosque/P1/- #1 dia=20006 acomp=steel+ice: ORO t=450s pts=5227 jefe=100% min=27 blk=25% firma=0 errs=0
+alquimia/bosque/P1/- #2 dia=20008 acomp=ice+steel: ORO t=450s pts=5607 jefe=100% min=59 blk=21% firma=46 errs=0
+alquimia/bosque/P1/- #3 dia=20019 acomp=steel+ice: part t=401s pts=2221 jefe=0% min=0 blk=24% firma=7 errs=0
+alquimia/bosque/P1/- #4 dia=20020 acomp=steel+ice: ORO t=450s pts=5442 jefe=100% min=38 blk=22% firma=0 errs=0
+alquimia/bosque/P1/- #5 dia=20030 acomp=steel+lightning: part t=414s pts=2300 jefe=0% min=0 blk=30% firma=0 errs=0
+alquimia/bosque/P2/- #1 dia=20006 acomp=steel+ice: ORO t=450s pts=6634 jefe=100% min=52 blk=27% firma=2 errs=0
+alquimia/bosque/P2/- #0 dia=20001 acomp=steel+ice: ORO t=450s pts=6514 jefe=100% min=56 blk=20% firma=11 errs=0
+alquimia/bosque/P2/- #3 dia=20019 acomp=steel+ice: part t=401s pts=2665 jefe=0% min=0 blk=24% firma=7 errs=0
+alquimia/bosque/P2/- #2 dia=20008 acomp=ice+steel: ORO t=450s pts=6966 jefe=100% min=59 blk=23% firma=47 errs=0
+alquimia/bosque/P2/- #5 dia=20030 acomp=steel+lightning: part t=414s pts=2760 jefe=0% min=0 blk=30% firma=0 errs=0
+alquimia/bosque/P2/- #4 dia=20020 acomp=steel+ice: ORO t=450s pts=6476 jefe=100% min=38 blk=22% firma=0 errs=0
+alquimia/bosque/P3/- #0 dia=20001 acomp=steel+ice: ORO t=450s pts=7599 jefe=100% min=55 blk=16% firma=11 errs=0
+alquimia/bosque/P3/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=5662 jefe=96% min=0 blk=22% firma=0 errs=0
+alquimia/bosque/P3/- #3 dia=20019 acomp=steel+ice: part t=401s pts=3109 jefe=0% min=0 blk=24% firma=7 errs=0
+alquimia/bosque/P3/- #2 dia=20008 acomp=ice+steel: ORO t=450s pts=7449 jefe=100% min=44 blk=18% firma=56 errs=0
+alquimia/bosque/P3/- #5 dia=20030 acomp=steel+lightning: part t=414s pts=3220 jefe=0% min=0 blk=30% firma=0 errs=0
+alquimia/bosque/P3/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=5614 jefe=94% min=0 blk=20% firma=0 errs=0
+alquimia/bosque/P4/- #0 dia=20001 acomp=steel+ice: plata t=450s pts=6339 jefe=85% min=0 blk=15% firma=11 errs=0
+alquimia/bosque/P4/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=5627 jefe=61% min=0 blk=26% firma=0 errs=0
+alquimia/bosque/P4/- #3 dia=20019 acomp=steel+ice: part t=401s pts=3554 jefe=0% min=0 blk=24% firma=7 errs=0
+alquimia/bosque/P4/- #2 dia=20008 acomp=ice+steel: ORO t=450s pts=8714 jefe=100% min=59 blk=19% firma=60 errs=0
+alquimia/bosque/P4/- #5 dia=20030 acomp=steel+lightning: part t=414s pts=3680 jefe=0% min=0 blk=30% firma=0 errs=0
+alquimia/bosque/P4/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=6499 jefe=96% min=0 blk=18% firma=0 errs=0
+alquimia/bosque/P5/- #0 dia=20001 acomp=steel+ice: ORO t=450s pts=9509 jefe=100% min=24 blk=14% firma=11 errs=0
+alquimia/bosque/P5/- #1 dia=20006 acomp=steel+ice: plata t=450s pts=7139 jefe=86% min=0 blk=22% firma=0 errs=0
+alquimia/bosque/P5/- #2 dia=20008 acomp=ice+steel: plata t=450s pts=7097 jefe=84% min=0 blk=17% firma=59 errs=0
+alquimia/bosque/P5/- #3 dia=20019 acomp=steel+ice: part t=401s pts=3998 jefe=0% min=0 blk=24% firma=7 errs=0
+alquimia/bosque/P5/- #5 dia=20030 acomp=steel+lightning: part t=414s pts=4140 jefe=0% min=0 blk=30% firma=0 errs=0
+alquimia/bosque/P5/- #4 dia=20020 acomp=steel+ice: plata t=450s pts=7439 jefe=99% min=0 blk=16% firma=0 errs=0
+alquimia/cripta/P1/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=5258 jefe=100% min=24 blk=18% firma=0 errs=0
+alquimia/cripta/P1/- #0 dia=20004 acomp=lightning+ice: plata t=450s pts=3900 jefe=99% min=0 blk=18% firma=14 errs=0
+alquimia/cripta/P1/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=5424 jefe=100% min=83 blk=19% firma=41 errs=0
+alquimia/cripta/P1/- #3 dia=20024 acomp=steel+ice: ORO t=450s pts=5515 jefe=100% min=90 blk=19% firma=0 errs=0
+alquimia/cripta/P1/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=5285 jefe=100% min=44 blk=19% firma=0 errs=0
+alquimia/cripta/P1/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=5563 jefe=100% min=96 blk=18% firma=22 errs=0
+alquimia/cripta/P2/- #0 dia=20004 acomp=lightning+ice: plata t=450s pts=4213 jefe=73% min=0 blk=18% firma=14 errs=0
+alquimia/cripta/P2/- #1 dia=20016 acomp=lightning+fire: ORO t=450s pts=6205 jefe=100% min=10 blk=18% firma=0 errs=0
+alquimia/cripta/P2/- #3 dia=20024 acomp=steel+ice: ORO t=450s pts=6570 jefe=100% min=70 blk=19% firma=0 errs=0
+alquimia/cripta/P2/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=6091 jefe=100% min=36 blk=19% firma=42 errs=0
+alquimia/cripta/P2/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=6426 jefe=100% min=57 blk=18% firma=4 errs=0
+alquimia/cripta/P2/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=6494 jefe=100% min=96 blk=18% firma=22 errs=0
+alquimia/cripta/P3/- #0 dia=20004 acomp=lightning+ice: plata t=450s pts=5400 jefe=79% min=0 blk=19% firma=14 errs=0
+alquimia/cripta/P3/- #1 dia=20016 acomp=lightning+fire: plata t=450s pts=5740 jefe=98% min=0 blk=19% firma=0 errs=0
+alquimia/cripta/P3/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=7724 jefe=100% min=82 blk=20% firma=44 errs=0
+alquimia/cripta/P3/- #3 dia=20024 acomp=steel+ice: ORO t=450s pts=7648 jefe=100% min=83 blk=20% firma=4 errs=0
+alquimia/cripta/P3/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=7704 jefe=100% min=67 blk=19% firma=10 errs=0
+alquimia/cripta/P3/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=7302 jefe=100% min=39 blk=18% firma=24 errs=0
+alquimia/cripta/P4/- #0 dia=20004 acomp=lightning+ice: bronce t=450s pts=4621 jefe=34% min=0 blk=18% firma=14 errs=0
+alquimia/cripta/P4/- #1 dia=20016 acomp=lightning+fire: plata t=450s pts=6141 jefe=77% min=0 blk=19% firma=0 errs=0
+alquimia/cripta/P4/- #3 dia=20024 acomp=steel+ice: plata t=450s pts=6461 jefe=99% min=0 blk=18% firma=0 errs=0
+alquimia/cripta/P4/- #2 dia=20021 acomp=lightning+ice: ORO t=450s pts=7939 jefe=100% min=9 blk=19% firma=49 errs=0
+alquimia/cripta/P4/- #4 dia=20027 acomp=ice+steel: ORO t=450s pts=8450 jefe=100% min=39 blk=19% firma=0 errs=0
+alquimia/cripta/P4/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=8794 jefe=100% min=89 blk=18% firma=26 errs=0
+alquimia/cripta/P5/- #0 dia=20004 acomp=lightning+ice: bronce t=450s pts=5108 jefe=29% min=0 blk=18% firma=14 errs=0
+alquimia/cripta/P5/- #1 dia=20016 acomp=lightning+fire: plata t=450s pts=7011 jefe=83% min=0 blk=20% firma=0 errs=0
+alquimia/cripta/P5/- #2 dia=20021 acomp=lightning+ice: plata t=450s pts=6494 jefe=85% min=0 blk=19% firma=48 errs=0
+alquimia/cripta/P5/- #4 dia=20027 acomp=ice+steel: plata t=450s pts=6887 jefe=87% min=0 blk=18% firma=0 errs=0
+alquimia/cripta/P5/- #3 dia=20024 acomp=steel+ice: plata t=450s pts=7346 jefe=97% min=0 blk=19% firma=12 errs=0
+alquimia/cripta/P5/- #5 dia=20037 acomp=fire+ice: ORO t=450s pts=9392 jefe=100% min=41 blk=18% firma=29 errs=0
+alquimia/asfodelo/P1/- #0 dia=20003 acomp=lightning+ice: plata t=450s pts=3617 jefe=68% min=0 blk=21% firma=36 errs=0
+alquimia/asfodelo/P1/- #1 dia=20013 acomp=steel+lightning: ORO t=450s pts=5576 jefe=100% min=48 blk=21% firma=14 errs=0
+alquimia/asfodelo/P1/- #2 dia=20026 acomp=ice+lightning: plata t=450s pts=3574 jefe=64% min=0 blk=21% firma=24 errs=0
+alquimia/asfodelo/P1/- #3 dia=20032 acomp=lightning+steel: ORO t=450s pts=5308 jefe=100% min=51 blk=21% firma=30 errs=0
+alquimia/asfodelo/P1/- #4 dia=20036 acomp=lightning+fire: plata t=450s pts=4027 jefe=79% min=0 blk=21% firma=16 errs=0
+alquimia/asfodelo/P1/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=4019 jefe=82% min=0 blk=21% firma=9 errs=0
+alquimia/asfodelo/P2/- #0 dia=20003 acomp=lightning+ice: plata t=450s pts=5088 jefe=99% min=0 blk=21% firma=42 errs=0
+alquimia/asfodelo/P2/- #1 dia=20013 acomp=steel+lightning: plata t=450s pts=4643 jefe=95% min=0 blk=21% firma=14 errs=0
+alquimia/asfodelo/P2/- #3 dia=20032 acomp=lightning+steel: ORO t=450s pts=6252 jefe=100% min=34 blk=21% firma=32 errs=0
+alquimia/asfodelo/P2/- #2 dia=20026 acomp=ice+lightning: ORO t=450s pts=6374 jefe=100% min=20 blk=21% firma=36 errs=0
+alquimia/asfodelo/P2/- #4 dia=20036 acomp=lightning+fire: plata t=450s pts=3523 jefe=15% min=0 blk=21% firma=16 errs=0
+alquimia/asfodelo/P2/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=4168 jefe=48% min=0 blk=21% firma=9 errs=0
+alquimia/asfodelo/P3/- #1 dia=20013 acomp=steel+lightning: ORO t=450s pts=7692 jefe=100% min=4 blk=21% firma=14 errs=0
+alquimia/asfodelo/P3/- #0 dia=20003 acomp=lightning+ice: plata t=450s pts=4606 jefe=40% min=0 blk=21% firma=15 errs=0
+alquimia/asfodelo/P3/- #2 dia=20026 acomp=ice+lightning: plata t=450s pts=5951 jefe=94% min=0 blk=21% firma=33 errs=0
+alquimia/asfodelo/P3/- #3 dia=20032 acomp=lightning+steel: plata t=450s pts=4775 jefe=59% min=0 blk=21% firma=24 errs=0
+alquimia/asfodelo/P3/- #4 dia=20036 acomp=lightning+fire: plata t=450s pts=4353 jefe=27% min=0 blk=21% firma=16 errs=0
+alquimia/asfodelo/P3/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=4757 jefe=53% min=0 blk=21% firma=9 errs=0
+alquimia/asfodelo/P4/- #0 dia=20003 acomp=lightning+ice: plata t=450s pts=5245 jefe=38% min=0 blk=21% firma=15 errs=0
+alquimia/asfodelo/P4/- #1 dia=20013 acomp=steel+lightning: plata t=450s pts=5829 jefe=69% min=0 blk=21% firma=14 errs=0
+alquimia/asfodelo/P4/- #2 dia=20026 acomp=ice+lightning: plata t=450s pts=5530 jefe=47% min=0 blk=21% firma=27 errs=0
+alquimia/asfodelo/P4/- #3 dia=20032 acomp=lightning+steel: plata t=450s pts=5565 jefe=63% min=0 blk=21% firma=27 errs=0
+alquimia/asfodelo/P4/- #4 dia=20036 acomp=lightning+fire: plata t=450s pts=4934 jefe=25% min=0 blk=21% firma=16 errs=0
+alquimia/asfodelo/P4/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=5182 jefe=39% min=0 blk=20% firma=9 errs=0
+alquimia/asfodelo/P5/- #1 dia=20013 acomp=steel+lightning: plata t=450s pts=5557 jefe=27% min=0 blk=20% firma=14 errs=0
+alquimia/asfodelo/P5/- #0 dia=20003 acomp=lightning+ice: plata t=450s pts=5760 jefe=32% min=0 blk=21% firma=15 errs=0
+alquimia/asfodelo/P5/- #2 dia=20026 acomp=ice+lightning: plata t=450s pts=6282 jefe=50% min=0 blk=21% firma=29 errs=0
+alquimia/asfodelo/P5/- #3 dia=20032 acomp=lightning+steel: plata t=450s pts=5425 jefe=24% min=0 blk=21% firma=18 errs=0
+alquimia/asfodelo/P5/- #4 dia=20036 acomp=lightning+fire: plata t=450s pts=5494 jefe=21% min=0 blk=21% firma=16 errs=0
+alquimia/asfodelo/P5/- #5 dia=20039 acomp=lightning+fire: plata t=450s pts=5503 jefe=25% min=0 blk=20% firma=9 errs=0
+alquimia/tundra/P1/- #0 dia=20005 acomp=lightning+fire: ORO t=450s pts=5602 jefe=100% min=80 blk=27% firma=49 errs=0
+alquimia/tundra/P1/- #1 dia=20010 acomp=lightning+fire: ORO t=450s pts=5106 jefe=100% min=6 blk=27% firma=45 errs=0
+alquimia/tundra/P1/- #2 dia=20011 acomp=fire+lightning: ORO t=450s pts=5609 jefe=100% min=36 blk=27% firma=48 errs=0
+alquimia/tundra/P1/- #3 dia=20014 acomp=lightning+fire: plata t=450s pts=3800 jefe=87% min=0 blk=26% firma=0 errs=0
+alquimia/tundra/P1/- #4 dia=20022 acomp=ice+fire: ORO t=450s pts=5338 jefe=100% min=44 blk=25% firma=50 errs=0
+alquimia/tundra/P1/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=5677 jefe=100% min=56 blk=27% firma=26 errs=0
+alquimia/tundra/P2/- #1 dia=20010 acomp=lightning+fire: plata t=450s pts=4061 jefe=49% min=0 blk=27% firma=37 errs=0
+alquimia/tundra/P2/- #0 dia=20005 acomp=lightning+fire: ORO t=450s pts=6162 jefe=100% min=40 blk=27% firma=47 errs=0
+alquimia/tundra/P2/- #2 dia=20011 acomp=fire+lightning: ORO t=450s pts=6410 jefe=100% min=14 blk=27% firma=48 errs=0
+alquimia/tundra/P2/- #3 dia=20014 acomp=lightning+fire: plata t=450s pts=4406 jefe=73% min=0 blk=26% firma=0 errs=0
+alquimia/tundra/P2/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=4585 jefe=75% min=0 blk=26% firma=45 errs=0
+alquimia/tundra/P2/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=4404 jefe=68% min=0 blk=27% firma=26 errs=0
+alquimia/tundra/P3/- #1 dia=20010 acomp=lightning+fire: plata t=450s pts=4945 jefe=61% min=0 blk=27% firma=41 errs=0
+alquimia/tundra/P3/- #0 dia=20005 acomp=lightning+fire: ORO t=450s pts=7899 jefe=100% min=58 blk=27% firma=47 errs=0
+alquimia/tundra/P3/- #2 dia=20011 acomp=fire+lightning: plata t=450s pts=4924 jefe=61% min=0 blk=27% firma=39 errs=0
+alquimia/tundra/P3/- #3 dia=20014 acomp=lightning+fire: plata t=450s pts=5330 jefe=83% min=0 blk=27% firma=4 errs=0
+alquimia/tundra/P3/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=5296 jefe=81% min=0 blk=26% firma=51 errs=0
+alquimia/tundra/P3/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=5606 jefe=81% min=0 blk=27% firma=26 errs=0
+alquimia/tundra/P4/- #0 dia=20005 acomp=lightning+fire: plata t=450s pts=6158 jefe=89% min=0 blk=27% firma=54 errs=0
+alquimia/tundra/P4/- #1 dia=20010 acomp=lightning+fire: plata t=450s pts=5571 jefe=56% min=0 blk=27% firma=43 errs=0
+alquimia/tundra/P4/- #2 dia=20011 acomp=fire+lightning: plata t=450s pts=5099 jefe=45% min=0 blk=27% firma=35 errs=0
+alquimia/tundra/P4/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=5619 jefe=60% min=0 blk=26% firma=47 errs=0
+alquimia/tundra/P4/- #3 dia=20014 acomp=lightning+fire: ORO t=450s pts=8222 jefe=100% min=1 blk=26% firma=0 errs=0
+alquimia/tundra/P4/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=5224 jefe=46% min=0 blk=27% firma=26 errs=0
+alquimia/tundra/P5/- #0 dia=20005 acomp=lightning+fire: bronce t=450s pts=5150 jefe=32% min=0 blk=27% firma=36 errs=0
+alquimia/tundra/P5/- #1 dia=20010 acomp=lightning+fire: plata t=450s pts=5479 jefe=31% min=0 blk=27% firma=35 errs=0
+alquimia/tundra/P5/- #2 dia=20011 acomp=fire+lightning: plata t=450s pts=6584 jefe=69% min=0 blk=27% firma=46 errs=0
+alquimia/tundra/P5/- #3 dia=20014 acomp=lightning+fire: plata t=450s pts=6165 jefe=48% min=0 blk=26% firma=0 errs=0
+alquimia/tundra/P5/- #4 dia=20022 acomp=ice+fire: plata t=450s pts=5639 jefe=40% min=0 blk=26% firma=42 errs=0
+alquimia/tundra/P5/- #5 dia=20025 acomp=ice+fire: plata t=450s pts=5672 jefe=35% min=0 blk=27% firma=26 errs=0
+alquimia/panal/P1/- #0 dia=20002 acomp=ice+fire: bronce t=450s pts=3105 jefe=47% min=0 blk=30% firma=28 errs=0
+alquimia/panal/P1/- #1 dia=20007 acomp=steel+fire: plata t=450s pts=3984 jefe=92% min=0 blk=31% firma=45 errs=0
+alquimia/panal/P1/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=5350 jefe=100% min=53 blk=31% firma=40 errs=0
+alquimia/panal/P1/- #3 dia=20012 acomp=lightning+fire: plata t=450s pts=3832 jefe=67% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P1/- #5 dia=20017 acomp=lightning+fire: plata t=450s pts=3619 jefe=62% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P1/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=5373 jefe=100% min=62 blk=31% firma=55 errs=0
+alquimia/panal/P2/- #0 dia=20002 acomp=ice+fire: bronce t=450s pts=3665 jefe=45% min=0 blk=31% firma=24 errs=0
+alquimia/panal/P2/- #1 dia=20007 acomp=steel+fire: bronce t=450s pts=3596 jefe=39% min=0 blk=31% firma=40 errs=0
+alquimia/panal/P2/- #3 dia=20012 acomp=lightning+fire: plata t=450s pts=4314 jefe=52% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P2/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=6262 jefe=100% min=13 blk=30% firma=47 errs=0
+alquimia/panal/P2/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=6416 jefe=100% min=46 blk=31% firma=44 errs=0
+alquimia/panal/P2/- #5 dia=20017 acomp=lightning+fire: plata t=450s pts=4476 jefe=67% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P3/- #0 dia=20002 acomp=ice+fire: bronce t=450s pts=4106 jefe=33% min=0 blk=31% firma=23 errs=0
+alquimia/panal/P3/- #1 dia=20007 acomp=steel+fire: bronce t=450s pts=4322 jefe=46% min=0 blk=31% firma=30 errs=0
+alquimia/panal/P3/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=8036 jefe=100% min=55 blk=31% firma=48 errs=0
+alquimia/panal/P3/- #3 dia=20012 acomp=lightning+fire: plata t=450s pts=4234 jefe=33% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P3/- #5 dia=20017 acomp=lightning+fire: plata t=450s pts=4864 jefe=44% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P3/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=7417 jefe=100% min=51 blk=31% firma=54 errs=0
+alquimia/panal/P4/- #0 dia=20002 acomp=ice+fire: bronce t=450s pts=4405 jefe=19% min=0 blk=31% firma=20 errs=0
+alquimia/panal/P4/- #1 dia=20007 acomp=steel+fire: bronce t=450s pts=4586 jefe=30% min=0 blk=31% firma=30 errs=0
+alquimia/panal/P4/- #3 dia=20012 acomp=lightning+fire: bronce t=450s pts=4421 jefe=24% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P4/- #5 dia=20017 acomp=lightning+fire: bronce t=450s pts=4656 jefe=33% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P4/- #2 dia=20009 acomp=fire+ice: bronce t=450s pts=5098 jefe=48% min=0 blk=31% firma=45 errs=0
+alquimia/panal/P4/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=8432 jefe=100% min=14 blk=31% firma=60 errs=0
+alquimia/panal/P5/- #0 dia=20002 acomp=ice+fire: bronce t=450s pts=5031 jefe=21% min=0 blk=31% firma=23 errs=0
+alquimia/panal/P5/- #1 dia=20007 acomp=steel+fire: bronce t=450s pts=5051 jefe=24% min=0 blk=31% firma=30 errs=0
+alquimia/panal/P5/- #3 dia=20012 acomp=lightning+fire: bronce t=450s pts=4883 jefe=19% min=0 blk=31% firma=12 errs=0
+alquimia/panal/P5/- #2 dia=20009 acomp=fire+ice: bronce t=450s pts=5296 jefe=33% min=0 blk=31% firma=35 errs=0
+alquimia/panal/P5/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=9738 jefe=100% min=30 blk=31% firma=62 errs=0
+alquimia/panal/P5/- #5 dia=20017 acomp=lightning+fire: bronce t=450s pts=5094 jefe=26% min=0 blk=31% firma=12 errs=0
+hogar/bosque/P1/- #1 dia=20006 acomp=steel+poison: ORO t=450s pts=5469 jefe=100% min=27 blk=9% firma=37 errs=0
+hogar/bosque/P1/- #0 dia=20001 acomp=steel+poison: ORO t=450s pts=5539 jefe=100% min=54 blk=9% firma=40 errs=0
+hogar/bosque/P1/- #2 dia=20008 acomp=poison+steel: part t=362s pts=1775 jefe=0% min=0 blk=9% firma=0 errs=0
+hogar/bosque/P1/- #3 dia=20019 acomp=steel+poison: part t=340s pts=1649 jefe=0% min=0 blk=9% firma=17 errs=0
+hogar/bosque/P1/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=5537 jefe=100% min=30 blk=9% firma=34 errs=0
+hogar/bosque/P1/- #5 dia=20030 acomp=steel+blood: ORO t=450s pts=5170 jefe=100% min=25 blk=9% firma=0 errs=0
+hogar/bosque/P2/- #0 dia=20001 acomp=steel+poison: ORO t=450s pts=6280 jefe=100% min=39 blk=9% firma=43 errs=0
+hogar/bosque/P2/- #2 dia=20008 acomp=poison+steel: part t=362s pts=2130 jefe=0% min=0 blk=9% firma=0 errs=0
+hogar/bosque/P2/- #1 dia=20006 acomp=steel+poison: ORO t=450s pts=6194 jefe=100% min=17 blk=9% firma=43 errs=0
+hogar/bosque/P2/- #3 dia=20019 acomp=steel+poison: part t=340s pts=1979 jefe=0% min=0 blk=9% firma=17 errs=0
+hogar/bosque/P2/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=6461 jefe=100% min=30 blk=9% firma=38 errs=0
+hogar/bosque/P2/- #5 dia=20030 acomp=steel+blood: ORO t=450s pts=6096 jefe=100% min=8 blk=9% firma=0 errs=0
+hogar/bosque/P3/- #0 dia=20001 acomp=steel+poison: ORO t=450s pts=7287 jefe=100% min=18 blk=9% firma=45 errs=0
+hogar/bosque/P3/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=5645 jefe=97% min=0 blk=9% firma=44 errs=0
+hogar/bosque/P3/- #2 dia=20008 acomp=poison+steel: part t=362s pts=2485 jefe=0% min=0 blk=9% firma=0 errs=0
+hogar/bosque/P3/- #3 dia=20019 acomp=steel+poison: part t=340s pts=2309 jefe=0% min=0 blk=9% firma=17 errs=0
+hogar/bosque/P3/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=7482 jefe=100% min=30 blk=9% firma=42 errs=0
+hogar/bosque/P3/- #5 dia=20030 acomp=steel+blood: ORO t=450s pts=7311 jefe=100% min=33 blk=9% firma=0 errs=0
+hogar/bosque/P4/- #0 dia=20001 acomp=steel+poison: ORO t=450s pts=8219 jefe=100% min=2 blk=9% firma=47 errs=0
+hogar/bosque/P4/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=6438 jefe=93% min=0 blk=9% firma=47 errs=0
+hogar/bosque/P4/- #2 dia=20008 acomp=poison+steel: part t=362s pts=2840 jefe=0% min=0 blk=9% firma=0 errs=0
+hogar/bosque/P4/- #3 dia=20019 acomp=steel+poison: part t=340s pts=2638 jefe=0% min=0 blk=9% firma=17 errs=0
+hogar/bosque/P4/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=8589 jefe=100% min=30 blk=9% firma=45 errs=0
+hogar/bosque/P5/- #0 dia=20001 acomp=steel+poison: ORO t=450s pts=10094 jefe=100% min=54 blk=9% firma=49 errs=0
+hogar/bosque/P4/- #5 dia=20030 acomp=steel+blood: ORO t=450s pts=8387 jefe=100% min=36 blk=9% firma=0 errs=0
+hogar/bosque/P5/- #1 dia=20006 acomp=steel+poison: plata t=450s pts=7231 jefe=89% min=0 blk=9% firma=53 errs=0
+hogar/bosque/P5/- #2 dia=20008 acomp=poison+steel: part t=362s pts=3195 jefe=0% min=0 blk=9% firma=0 errs=0
+hogar/bosque/P5/- #3 dia=20019 acomp=steel+poison: part t=340s pts=2968 jefe=0% min=0 blk=9% firma=17 errs=0
+hogar/bosque/P5/- #4 dia=20020 acomp=steel+poison: ORO t=450s pts=9693 jefe=100% min=30 blk=9% firma=46 errs=0
+hogar/bosque/P5/- #5 dia=20030 acomp=steel+blood: plata t=450s pts=7171 jefe=94% min=0 blk=9% firma=0 errs=0
+hogar/cripta/P1/- #0 dia=20004 acomp=lightning+poison: ORO t=450s pts=5492 jefe=100% min=77 blk=15% firma=25 errs=0
+hogar/cripta/P1/- #1 dia=20016 acomp=steel+lightning: ORO t=450s pts=5571 jefe=100% min=81 blk=15% firma=37 errs=0
+hogar/cripta/P1/- #2 dia=20021 acomp=lightning+poison: ORO t=450s pts=5597 jefe=100% min=61 blk=15% firma=34 errs=0
+hogar/cripta/P1/- #3 dia=20024 acomp=lightning+poison: ORO t=450s pts=5286 jefe=100% min=1 blk=15% firma=34 errs=0
+hogar/cripta/P1/- #4 dia=20027 acomp=lightning+steel: ORO t=450s pts=5559 jefe=100% min=95 blk=15% firma=45 errs=0
+hogar/cripta/P1/- #5 dia=20037 acomp=lightning+poison: ORO t=450s pts=5560 jefe=100% min=83 blk=15% firma=13 errs=0
+hogar/cripta/P2/- #0 dia=20004 acomp=lightning+poison: ORO t=450s pts=6930 jefe=100% min=75 blk=15% firma=26 errs=0
+hogar/cripta/P2/- #2 dia=20021 acomp=lightning+poison: ORO t=450s pts=6629 jefe=100% min=58 blk=15% firma=35 errs=0
+hogar/cripta/P2/- #1 dia=20016 acomp=steel+lightning: ORO t=450s pts=6726 jefe=100% min=89 blk=15% firma=39 errs=0
+hogar/cripta/P2/- #3 dia=20024 acomp=lightning+poison: bronce t=450s pts=3263 jefe=23% min=0 blk=15% firma=22 errs=0
+hogar/cripta/P2/- #4 dia=20027 acomp=lightning+steel: ORO t=450s pts=6767 jefe=100% min=87 blk=15% firma=46 errs=0
+hogar/cripta/P2/- #5 dia=20037 acomp=lightning+poison: ORO t=450s pts=6602 jefe=100% min=87 blk=15% firma=13 errs=0
+hogar/cripta/P3/- #0 dia=20004 acomp=lightning+poison: ORO t=450s pts=7556 jefe=100% min=62 blk=15% firma=29 errs=0
+hogar/cripta/P3/- #1 dia=20016 acomp=steel+lightning: ORO t=450s pts=7881 jefe=100% min=75 blk=15% firma=37 errs=0
+hogar/cripta/P3/- #3 dia=20024 acomp=lightning+poison: ORO t=450s pts=7090 jefe=100% min=35 blk=15% firma=35 errs=0
+hogar/cripta/P3/- #2 dia=20021 acomp=lightning+poison: ORO t=450s pts=7545 jefe=100% min=52 blk=15% firma=36 errs=0
+hogar/cripta/P3/- #5 dia=20037 acomp=lightning+poison: ORO t=450s pts=7806 jefe=100% min=99 blk=15% firma=14 errs=0
+hogar/cripta/P3/- #4 dia=20027 acomp=lightning+steel: ORO t=450s pts=7459 jefe=100% min=45 blk=15% firma=47 errs=0
+hogar/cripta/P4/- #0 dia=20004 acomp=lightning+poison: plata t=450s pts=5950 jefe=80% min=0 blk=15% firma=27 errs=0
+hogar/cripta/P4/- #1 dia=20016 acomp=steel+lightning: ORO t=450s pts=8141 jefe=100% min=3 blk=15% firma=41 errs=0
+hogar/cripta/P4/- #3 dia=20024 acomp=lightning+poison: plata t=450s pts=5136 jefe=52% min=0 blk=15% firma=28 errs=0
+hogar/cripta/P4/- #2 dia=20021 acomp=lightning+poison: ORO t=450s pts=8616 jefe=100% min=39 blk=15% firma=38 errs=0
+hogar/cripta/P4/- #4 dia=20027 acomp=lightning+steel: bronce t=450s pts=4422 jefe=25% min=0 blk=15% firma=34 errs=0
+hogar/cripta/P4/- #5 dia=20037 acomp=lightning+poison: plata t=450s pts=5883 jefe=83% min=0 blk=15% firma=14 errs=0
+hogar/cripta/P5/- #1 dia=20016 acomp=steel+lightning: plata t=450s pts=7036 jefe=84% min=0 blk=15% firma=37 errs=0
+hogar/cripta/P5/- #0 dia=20004 acomp=lightning+poison: plata t=450s pts=6808 jefe=83% min=0 blk=15% firma=30 errs=0
+hogar/cripta/P5/- #3 dia=20024 acomp=lightning+poison: bronce t=450s pts=5099 jefe=33% min=0 blk=15% firma=25 errs=0
+hogar/cripta/P5/- #2 dia=20021 acomp=lightning+poison: ORO t=450s pts=10152 jefe=100% min=38 blk=15% firma=45 errs=0
+hogar/cripta/P5/- #4 dia=20027 acomp=lightning+steel: bronce t=450s pts=4921 jefe=21% min=0 blk=15% firma=34 errs=0
+hogar/cripta/P5/- #5 dia=20037 acomp=lightning+poison: plata t=450s pts=7166 jefe=97% min=0 blk=15% firma=19 errs=0
+hogar/asfodelo/P1/- #0 dia=20003 acomp=steel+poison: ORO t=450s pts=5626 jefe=100% min=47 blk=21% firma=21 errs=0
+hogar/asfodelo/P1/- #2 dia=20026 acomp=poison+blood: part t=414s pts=2398 jefe=0% min=0 blk=22% firma=0 errs=0
+hogar/asfodelo/P1/- #3 dia=20032 acomp=lightning+steel: part t=389s pts=2266 jefe=0% min=0 blk=22% firma=20 errs=0
+hogar/asfodelo/P1/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=5692 jefe=100% min=76 blk=21% firma=45 errs=0
+hogar/asfodelo/P1/- #4 dia=20036 acomp=steel+lightning: plata t=450s pts=2997 jefe=23% min=0 blk=22% firma=18 errs=0
+hogar/asfodelo/P1/- #5 dia=20039 acomp=blood+lightning: ORO t=450s pts=5951 jefe=100% min=82 blk=20% firma=64 errs=0
+hogar/asfodelo/P2/- #0 dia=20003 acomp=steel+poison: ORO t=450s pts=6846 jefe=100% min=43 blk=21% firma=22 errs=0
+hogar/asfodelo/P2/- #2 dia=20026 acomp=poison+blood: part t=414s pts=2878 jefe=0% min=0 blk=22% firma=0 errs=0
+hogar/asfodelo/P2/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=7154 jefe=100% min=80 blk=22% firma=44 errs=0
+hogar/asfodelo/P2/- #3 dia=20032 acomp=lightning+steel: part t=389s pts=2719 jefe=0% min=0 blk=22% firma=20 errs=0
+hogar/asfodelo/P2/- #4 dia=20036 acomp=steel+lightning: plata t=450s pts=3497 jefe=16% min=0 blk=22% firma=17 errs=0
+hogar/asfodelo/P3/- #0 dia=20003 acomp=steel+poison: ORO t=450s pts=8015 jefe=100% min=42 blk=21% firma=25 errs=0
+hogar/asfodelo/P2/- #5 dia=20039 acomp=blood+lightning: ORO t=450s pts=7285 jefe=100% min=72 blk=20% firma=65 errs=0
+hogar/asfodelo/P3/- #2 dia=20026 acomp=poison+blood: part t=414s pts=3357 jefe=0% min=0 blk=22% firma=0 errs=0
+hogar/asfodelo/P3/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=8305 jefe=100% min=79 blk=21% firma=48 errs=0
+hogar/asfodelo/P3/- #3 dia=20032 acomp=lightning+steel: part t=389s pts=3172 jefe=0% min=0 blk=22% firma=20 errs=0
+hogar/asfodelo/P3/- #4 dia=20036 acomp=steel+lightning: plata t=450s pts=4313 jefe=27% min=0 blk=21% firma=20 errs=0
+hogar/asfodelo/P4/- #0 dia=20003 acomp=steel+poison: bronce t=450s pts=4464 jefe=18% min=0 blk=21% firma=10 errs=0
+hogar/asfodelo/P3/- #5 dia=20039 acomp=blood+lightning: ORO t=450s pts=8054 jefe=100% min=72 blk=20% firma=64 errs=0
+hogar/asfodelo/P4/- #2 dia=20026 acomp=poison+blood: part t=414s pts=3837 jefe=0% min=0 blk=22% firma=0 errs=0
+hogar/asfodelo/P4/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=9155 jefe=100% min=66 blk=21% firma=55 errs=0
+hogar/asfodelo/P4/- #3 dia=20032 acomp=lightning+steel: part t=389s pts=3626 jefe=0% min=0 blk=22% firma=20 errs=0
+hogar/asfodelo/P4/- #4 dia=20036 acomp=steel+lightning: bronce t=450s pts=4286 jefe=8% min=0 blk=22% firma=16 errs=0
+hogar/asfodelo/P4/- #5 dia=20039 acomp=blood+lightning: plata t=450s pts=4803 jefe=20% min=0 blk=20% firma=40 errs=0
+hogar/asfodelo/P5/- #0 dia=20003 acomp=steel+poison: bronce t=450s pts=4986 jefe=16% min=0 blk=21% firma=10 errs=0
+hogar/asfodelo/P5/- #2 dia=20026 acomp=poison+blood: part t=414s pts=4316 jefe=0% min=0 blk=22% firma=0 errs=0
+hogar/asfodelo/P5/- #1 dia=20013 acomp=steel+blood: ORO t=450s pts=11097 jefe=100% min=51 blk=20% firma=60 errs=0
+hogar/asfodelo/P5/- #3 dia=20032 acomp=lightning+steel: part t=389s pts=4079 jefe=0% min=0 blk=22% firma=20 errs=0
+hogar/asfodelo/P5/- #4 dia=20036 acomp=steel+lightning: bronce t=450s pts=4804 jefe=7% min=0 blk=22% firma=16 errs=0
+hogar/asfodelo/P5/- #5 dia=20039 acomp=blood+lightning: plata t=450s pts=6145 jefe=38% min=0 blk=20% firma=48 errs=0
+hogar/tundra/P1/- #0 dia=20005 acomp=lightning+poison: ORO t=450s pts=5568 jefe=100% min=87 blk=22% firma=45 errs=0
+hogar/tundra/P1/- #1 dia=20010 acomp=lightning+steel: ORO t=450s pts=5747 jefe=100% min=100 blk=22% firma=51 errs=0
+hogar/tundra/P1/- #2 dia=20011 acomp=lightning+blood: ORO t=450s pts=5178 jefe=100% min=12 blk=23% firma=0 errs=0
+hogar/tundra/P1/- #3 dia=20014 acomp=lightning+steel: ORO t=450s pts=5127 jefe=100% min=14 blk=22% firma=31 errs=0
+hogar/tundra/P1/- #4 dia=20022 acomp=lightning+blood: ORO t=450s pts=5321 jefe=100% min=29 blk=22% firma=42 errs=0
+hogar/tundra/P1/- #5 dia=20025 acomp=lightning+blood: ORO t=450s pts=5377 jefe=100% min=34 blk=23% firma=3 errs=0
+hogar/tundra/P2/- #0 dia=20005 acomp=lightning+poison: ORO t=450s pts=6714 jefe=100% min=89 blk=22% firma=47 errs=0
+hogar/tundra/P2/- #1 dia=20010 acomp=lightning+steel: ORO t=450s pts=6533 jefe=100% min=79 blk=22% firma=54 errs=0
+hogar/tundra/P2/- #2 dia=20011 acomp=lightning+blood: ORO t=450s pts=6178 jefe=100% min=3 blk=23% firma=0 errs=0
+hogar/tundra/P2/- #3 dia=20014 acomp=lightning+steel: ORO t=450s pts=6164 jefe=100% min=9 blk=22% firma=31 errs=0
+hogar/tundra/P2/- #4 dia=20022 acomp=lightning+blood: ORO t=450s pts=6574 jefe=100% min=41 blk=22% firma=45 errs=0
+hogar/tundra/P2/- #5 dia=20025 acomp=lightning+blood: ORO t=450s pts=6560 jefe=100% min=13 blk=22% firma=25 errs=0
+hogar/tundra/P3/- #0 dia=20005 acomp=lightning+poison: ORO t=450s pts=7907 jefe=100% min=70 blk=22% firma=50 errs=0
+hogar/tundra/P3/- #1 dia=20010 acomp=lightning+steel: ORO t=450s pts=7760 jefe=100% min=89 blk=22% firma=60 errs=0
+hogar/tundra/P3/- #2 dia=20011 acomp=lightning+blood: plata t=450s pts=5278 jefe=71% min=0 blk=23% firma=0 errs=0
+hogar/tundra/P3/- #3 dia=20014 acomp=lightning+steel: ORO t=450s pts=7235 jefe=100% min=13 blk=22% firma=43 errs=0
+hogar/tundra/P3/- #4 dia=20022 acomp=lightning+blood: plata t=450s pts=5772 jefe=99% min=0 blk=22% firma=48 errs=0
+hogar/tundra/P3/- #5 dia=20025 acomp=lightning+blood: plata t=450s pts=5258 jefe=76% min=0 blk=22% firma=0 errs=0
+hogar/tundra/P4/- #0 dia=20005 acomp=lightning+poison: ORO t=450s pts=8419 jefe=100% min=40 blk=22% firma=52 errs=0
+hogar/tundra/P4/- #1 dia=20010 acomp=lightning+steel: ORO t=450s pts=9318 jefe=100% min=100 blk=22% firma=59 errs=0
+hogar/tundra/P4/- #2 dia=20011 acomp=lightning+blood: plata t=450s pts=6181 jefe=72% min=0 blk=23% firma=0 errs=0
+hogar/tundra/P4/- #3 dia=20014 acomp=lightning+steel: ORO t=450s pts=8325 jefe=100% min=17 blk=23% firma=31 errs=0
+hogar/tundra/P4/- #4 dia=20022 acomp=lightning+blood: ORO t=450s pts=8422 jefe=100% min=3 blk=22% firma=52 errs=0
+hogar/tundra/P4/- #5 dia=20025 acomp=lightning+blood: plata t=450s pts=6306 jefe=87% min=0 blk=22% firma=0 errs=0
+hogar/tundra/P5/- #0 dia=20005 acomp=lightning+poison: ORO t=450s pts=10186 jefe=100% min=34 blk=22% firma=57 errs=0
+hogar/tundra/P5/- #1 dia=20010 acomp=lightning+steel: plata t=450s pts=6584 jefe=71% min=0 blk=22% firma=58 errs=0
+hogar/tundra/P5/- #2 dia=20011 acomp=lightning+blood: plata t=450s pts=6163 jefe=47% min=0 blk=23% firma=0 errs=0
+hogar/tundra/P5/- #3 dia=20014 acomp=lightning+steel: ORO t=450s pts=10078 jefe=100% min=52 blk=23% firma=54 errs=0
+hogar/tundra/P5/- #4 dia=20022 acomp=lightning+blood: plata t=450s pts=6754 jefe=64% min=0 blk=22% firma=40 errs=0
+hogar/tundra/P5/- #5 dia=20025 acomp=lightning+blood: plata t=450s pts=6962 jefe=80% min=0 blk=22% firma=0 errs=0
+hogar/panal/P1/- #0 dia=20002 acomp=poison+steel: ORO t=450s pts=5609 jefe=100% min=78 blk=26% firma=2 errs=0
+hogar/panal/P1/- #1 dia=20007 acomp=steel+lightning: ORO t=450s pts=5529 jefe=100% min=80 blk=26% firma=14 errs=0
+hogar/panal/P1/- #2 dia=20009 acomp=lightning+poison: ORO t=450s pts=5424 jefe=100% min=68 blk=26% firma=45 errs=0
+hogar/panal/P1/- #3 dia=20012 acomp=blood+lightning: plata t=450s pts=3990 jefe=94% min=0 blk=26% firma=47 errs=0
+hogar/panal/P1/- #4 dia=20015 acomp=lightning+poison: ORO t=450s pts=5642 jefe=100% min=68 blk=26% firma=24 errs=0
+hogar/panal/P1/- #5 dia=20017 acomp=blood+lightning: ORO t=450s pts=5315 jefe=100% min=48 blk=26% firma=16 errs=0
+hogar/panal/P2/- #0 dia=20002 acomp=poison+steel: ORO t=450s pts=6588 jefe=100% min=94 blk=26% firma=5 errs=0
+hogar/panal/P2/- #1 dia=20007 acomp=steel+lightning: plata t=450s pts=4781 jefe=85% min=0 blk=26% firma=0 errs=0
+hogar/panal/P2/- #2 dia=20009 acomp=lightning+poison: ORO t=450s pts=6805 jefe=100% min=68 blk=26% firma=50 errs=0
+hogar/panal/P2/- #3 dia=20012 acomp=blood+lightning: plata t=450s pts=4828 jefe=91% min=0 blk=26% firma=45 errs=0
+hogar/panal/P2/- #4 dia=20015 acomp=lightning+poison: ORO t=450s pts=6216 jefe=100% min=21 blk=26% firma=30 errs=0
+hogar/panal/P2/- #5 dia=20017 acomp=blood+lightning: plata t=450s pts=4090 jefe=56% min=0 blk=26% firma=15 errs=0
+hogar/panal/P3/- #0 dia=20002 acomp=poison+steel: ORO t=450s pts=7197 jefe=100% min=29 blk=26% firma=0 errs=0
+hogar/panal/P3/- #2 dia=20009 acomp=lightning+poison: ORO t=450s pts=7885 jefe=100% min=68 blk=26% firma=50 errs=0
+hogar/panal/P3/- #1 dia=20007 acomp=steel+lightning: plata t=450s pts=5622 jefe=95% min=0 blk=26% firma=0 errs=0
+hogar/panal/P3/- #3 dia=20012 acomp=blood+lightning: plata t=450s pts=5517 jefe=86% min=0 blk=26% firma=48 errs=0
+hogar/panal/P3/- #4 dia=20015 acomp=lightning+poison: ORO t=450s pts=7913 jefe=100% min=88 blk=26% firma=30 errs=0
+hogar/panal/P3/- #5 dia=20017 acomp=blood+lightning: plata t=450s pts=4984 jefe=68% min=0 blk=26% firma=21 errs=0
+hogar/panal/P4/- #0 dia=20002 acomp=poison+steel: ORO t=450s pts=8736 jefe=100% min=68 blk=26% firma=10 errs=0
+hogar/panal/P4/- #1 dia=20007 acomp=steel+lightning: plata t=450s pts=5722 jefe=52% min=0 blk=26% firma=9 errs=0
+hogar/panal/P4/- #2 dia=20009 acomp=lightning+poison: ORO t=450s pts=8517 jefe=100% min=39 blk=26% firma=57 errs=0
+hogar/panal/P4/- #3 dia=20012 acomp=blood+lightning: ORO t=450s pts=8466 jefe=100% min=35 blk=26% firma=69 errs=0
+hogar/panal/P4/- #4 dia=20015 acomp=lightning+poison: ORO t=450s pts=8709 jefe=100% min=53 blk=26% firma=37 errs=0
+hogar/panal/P5/- #0 dia=20002 acomp=poison+steel: ORO t=450s pts=9517 jefe=100% min=53 blk=26% firma=11 errs=0
+hogar/panal/P4/- #5 dia=20017 acomp=blood+lightning: plata t=450s pts=5470 jefe=54% min=0 blk=26% firma=20 errs=0
+hogar/panal/P5/- #1 dia=20007 acomp=steel+lightning: plata t=450s pts=5454 jefe=32% min=0 blk=26% firma=0 errs=0
+hogar/panal/P5/- #2 dia=20009 acomp=lightning+poison: ORO t=450s pts=9308 jefe=100% min=16 blk=26% firma=62 errs=0
+hogar/panal/P5/- #3 dia=20012 acomp=blood+lightning: bronce t=450s pts=5126 jefe=30% min=0 blk=26% firma=45 errs=0
+hogar/panal/P5/- #4 dia=20015 acomp=lightning+poison: plata t=450s pts=6925 jefe=74% min=0 blk=26% firma=38 errs=0
+hogar/panal/P5/- #5 dia=20017 acomp=blood+lightning: bronce t=450s pts=5283 jefe=40% min=0 blk=26% firma=19 errs=0
+--- 1128 partidas en 3315 s; Q=alta SEED=1 REACT=5 KITPOW=- KITNODES=- KITDISH=- KITPF=- KITARMOR=- KITANCHOR=- KITSIG=ventisca={};alquimia={} BOSSBOT=1/250/0.1
+celda | n | Oro (IC95) | Plata+ | Bronce+ | t muerte mediana | pts media | min HP medio | errores
+fragua/bosque/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/bosque/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/bosque/P3/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/bosque/P4/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/bosque/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/cripta/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/cripta/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/cripta/P3/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/cripta/P4/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/cripta/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/asfodelo/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/asfodelo/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/asfodelo/P3/- | 6 | 67 % (30-90) | 83 % | 83 % | 450 | 6467 | 12 | 0
+fragua/asfodelo/P4/- | 6 | 33 % (10-70) | 67 % | 83 % | 450 | 6096 | 3 | 0
+fragua/asfodelo/P5/- | 6 | 0 % (0-39) | 50 % | 83 % | 450 | 5100 | 0 | 0
+fragua/tundra/P1/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 4974 | 51 | 0
+fragua/tundra/P2/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6283 | 54 | 0
+fragua/tundra/P3/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 7450 | 58 | 0
+fragua/tundra/P4/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 8232 | 39 | 0
+fragua/tundra/P5/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 8230 | 24 | 0
+fragua/panal/P1/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 5201 | 55 | 0
+fragua/panal/P2/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6049 | 53 | 0
+fragua/panal/P3/- | 6 | 67 % (30-90) | 83 % | 100 % | 450 | 6616 | 45 | 0
+fragua/panal/P4/- | 6 | 50 % (19-81) | 83 % | 100 % | 450 | 7183 | 16 | 0
+fragua/panal/P5/- | 6 | 50 % (19-81) | 67 % | 100 % | 450 | 7782 | 18 | 0
+ventisca/bosque/P1/- | 6 | 50 % (19-81) | 67 % | 83 % | 450 | 4061 | 16 | 0
+ventisca/bosque/P2/- | 6 | 50 % (19-81) | 83 % | 83 % | 450 | 5110 | 9 | 0
+ventisca/bosque/P3/- | 6 | 0 % (0-39) | 83 % | 83 % | 450 | 4902 | 0 | 0
+ventisca/bosque/P4/- | 6 | 17 % (3-56) | 83 % | 83 % | 450 | 6009 | 0 | 0
+ventisca/bosque/P5/- | 6 | 0 % (0-39) | 83 % | 83 % | 450 | 5891 | 0 | 0
+ventisca/cripta/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5387 | 65 | 0
+ventisca/cripta/P2/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6244 | 56 | 0
+ventisca/cripta/P3/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 7269 | 49 | 0
+ventisca/cripta/P4/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 6592 | 17 | 0
+ventisca/cripta/P5/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 7626 | 4 | 0
+ventisca/asfodelo/P1/- | 6 | 50 % (19-81) | 83 % | 83 % | 450 | 4535 | 10 | 0
+ventisca/asfodelo/P2/- | 6 | 67 % (30-90) | 83 % | 83 % | 450 | 5474 | 6 | 0
+ventisca/asfodelo/P3/- | 6 | 17 % (3-56) | 83 % | 83 % | 450 | 5108 | 3 | 0
+ventisca/asfodelo/P4/- | 6 | 0 % (0-39) | 50 % | 83 % | 450 | 4653 | 0 | 0
+ventisca/asfodelo/P5/- | 6 | 0 % (0-39) | 33 % | 83 % | 450 | 5004 | 0 | 0
+ventisca/tundra/P1/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 4252 | 17 | 0
+ventisca/tundra/P2/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 4886 | 3 | 0
+ventisca/tundra/P3/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 6195 | 20 | 0
+ventisca/tundra/P4/- | 6 | 17 % (3-56) | 67 % | 100 % | 450 | 5728 | 15 | 0
+ventisca/tundra/P5/- | 6 | 17 % (3-56) | 67 % | 100 % | 450 | 6416 | 14 | 0
+ventisca/panal/P1/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 4551 | 23 | 0
+ventisca/panal/P2/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 5320 | 23 | 0
+ventisca/panal/P3/- | 6 | 33 % (10-70) | 67 % | 100 % | 450 | 5740 | 15 | 0
+ventisca/panal/P4/- | 6 | 17 % (3-56) | 50 % | 100 % | 450 | 5742 | 4 | 0
+ventisca/panal/P5/- | 6 | 17 % (3-56) | 50 % | 100 % | 450 | 6298 | 1 | 0
+pantano/bosque/P1/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 4669 | 10 | 0
+pantano/bosque/P2/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 5591 | 9 | 0
+pantano/bosque/P3/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5858 | 4 | 0
+pantano/bosque/P4/- | 6 | 0 % (0-39) | 83 % | 100 % | 450 | 5758 | 0 | 0
+pantano/bosque/P5/- | 6 | 0 % (0-39) | 83 % | 100 % | 450 | 6629 | 0 | 0
+pantano/cripta/P1/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 5125 | 55 | 0
+pantano/cripta/P2/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 6329 | 47 | 0
+pantano/cripta/P3/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6957 | 36 | 0
+pantano/cripta/P4/- | 6 | 33 % (10-70) | 83 % | 100 % | 450 | 6483 | 8 | 0
+pantano/cripta/P5/- | 6 | 0 % (0-39) | 83 % | 100 % | 450 | 6353 | 0 | 0
+pantano/asfodelo/P1/- | 6 | 0 % (0-39) | 83 % | 83 % | 450 | 3026 | 0 | 0
+pantano/asfodelo/P2/- | 6 | 17 % (3-56) | 83 % | 83 % | 450 | 3960 | 4 | 0
+pantano/asfodelo/P3/- | 6 | 0 % (0-39) | 50 % | 83 % | 450 | 3954 | 0 | 0
+pantano/asfodelo/P4/- | 6 | 0 % (0-39) | 50 % | 83 % | 450 | 4350 | 0 | 0
+pantano/asfodelo/P5/- | 6 | 0 % (0-39) | 33 % | 83 % | 450 | 4905 | 0 | 0
+pantano/tundra/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5452 | 41 | 0
+pantano/tundra/P2/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 5246 | 24 | 0
+pantano/tundra/P3/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 6556 | 21 | 0
+pantano/tundra/P4/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 6817 | 13 | 0
+pantano/tundra/P5/- | 6 | 0 % (0-39) | 100 % | 100 % | 450 | 6647 | 0 | 0
+pantano/panal/P1/- | 6 | 67 % (30-90) | 83 % | 100 % | 450 | 4745 | 41 | 0
+pantano/panal/P2/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 5642 | 24 | 0
+pantano/panal/P3/- | 6 | 50 % (19-81) | 83 % | 100 % | 450 | 6214 | 28 | 0
+pantano/panal/P4/- | 6 | 17 % (3-56) | 50 % | 100 % | 450 | 5772 | 2 | 0
+pantano/panal/P5/- | 6 | 33 % (10-70) | 67 % | 100 % | 450 | 7292 | 8 | 0
+carmesi/bosque/P1/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 4504 | 21 | 0
+carmesi/bosque/P2/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5099 | 2 | 0
+carmesi/bosque/P3/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5825 | 8 | 0
+carmesi/bosque/P4/- | 6 | 0 % (0-39) | 100 % | 100 % | 450 | 6441 | 0 | 0
+carmesi/bosque/P5/- | 6 | 0 % (0-39) | 100 % | 100 % | 450 | 7102 | 0 | 0
+carmesi/cripta/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5555 | 95 | 0
+carmesi/cripta/P2/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 6671 | 95 | 0
+carmesi/cripta/P3/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 7760 | 95 | 0
+carmesi/cripta/P4/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 8038 | 34 | 0
+carmesi/cripta/P5/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 8281 | 11 | 0
+carmesi/asfodelo/P1/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 4528 | 28 | 0
+carmesi/asfodelo/P2/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 5942 | 32 | 0
+carmesi/asfodelo/P3/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5712 | 8 | 0
+carmesi/asfodelo/P4/- | 6 | 0 % (0-39) | 83 % | 100 % | 450 | 4982 | 0 | 0
+carmesi/asfodelo/P5/- | 6 | 0 % (0-39) | 67 % | 100 % | 450 | 5557 | 0 | 0
+carmesi/tundra/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5401 | 50 | 0
+carmesi/tundra/P2/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 5600 | 26 | 0
+carmesi/tundra/P3/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5961 | 7 | 0
+carmesi/tundra/P4/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 7099 | 12 | 0
+carmesi/tundra/P5/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 8001 | 16 | 0
+carmesi/panal/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5555 | 73 | 0
+carmesi/panal/P2/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6271 | 59 | 0
+carmesi/panal/P3/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 6949 | 51 | 0
+carmesi/panal/P4/- | 6 | 50 % (19-81) | 83 % | 100 % | 450 | 7538 | 38 | 0
+carmesi/panal/P5/- | 6 | 33 % (10-70) | 50 % | 100 % | 450 | 7150 | 26 | 0
+lana/bosque/P1/- | 6 | 17 % (3-56) | 33 % | 33 % | 426 | 3088 | 4 | 0
+lana/bosque/P2/- | 6 | 33 % (10-70) | 33 % | 33 % | 426 | 3958 | 10 | 0
+lana/bosque/P3/- | 6 | 0 % (0-39) | 33 % | 33 % | 449 | 4041 | 0 | 0
+lana/bosque/P4/- | 6 | 0 % (0-39) | 33 % | 33 % | 449 | 4648 | 0 | 0
+lana/bosque/P5/- | 6 | 17 % (3-56) | 33 % | 33 % | 426 | 5537 | 1 | 0
+lana/cripta/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5474 | 74 | 0
+lana/cripta/P2/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 6547 | 77 | 0
+lana/cripta/P3/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 7586 | 63 | 0
+lana/cripta/P4/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 7819 | 36 | 0
+lana/cripta/P5/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 8492 | 28 | 0
+lana/asfodelo/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5523 | 36 | 0
+lana/asfodelo/P2/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6121 | 32 | 0
+lana/asfodelo/P3/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 7296 | 33 | 0
+lana/asfodelo/P4/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 6199 | 3 | 0
+lana/asfodelo/P5/- | 6 | 0 % (0-39) | 100 % | 100 % | 450 | 6081 | 0 | 0
+lana/tundra/P1/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 5235 | 38 | 0
+lana/tundra/P2/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 5689 | 21 | 0
+lana/tundra/P3/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 6534 | 24 | 0
+lana/tundra/P4/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 7651 | 24 | 0
+lana/tundra/P5/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 8286 | 22 | 0
+lana/panal/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5334 | 44 | 0
+lana/panal/P2/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6224 | 42 | 0
+lana/panal/P3/- | 6 | 50 % (19-81) | 83 % | 100 % | 450 | 6225 | 19 | 0
+lana/panal/P4/- | 6 | 33 % (10-70) | 83 % | 100 % | 450 | 6796 | 11 | 0
+lana/panal/P5/- | 6 | 17 % (3-56) | 83 % | 100 % | 450 | 6861 | 10 | 0
+tempestad/bosque/P1/- | 6 | 33 % (10-70) | 50 % | 50 % | 399 | 3486 | 5 | 0
+tempestad/bosque/P2/- | 6 | 33 % (10-70) | 50 % | 50 % | 399 | 4112 | 5 | 0
+tempestad/bosque/P3/- | 6 | 17 % (3-56) | 50 % | 50 % | 399 | 4455 | 4 | 0
+tempestad/bosque/P4/- | 6 | 33 % (10-70) | 50 % | 50 % | 399 | 5383 | 3 | 0
+tempestad/bosque/P5/- | 6 | 17 % (3-56) | 50 % | 50 % | 399 | 5598 | 3 | 0
+tempestad/cripta/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5328 | 66 | 0
+tempestad/cripta/P2/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 6382 | 53 | 0
+tempestad/cripta/P3/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 7513 | 61 | 0
+tempestad/cripta/P4/- | 6 | 0 % (0-39) | 83 % | 100 % | 450 | 5700 | 0 | 0
+tempestad/cripta/P5/- | 6 | 0 % (0-39) | 100 % | 100 % | 450 | 6749 | 0 | 0
+tempestad/asfodelo/P1/- | 6 | 50 % (19-81) | 67 % | 67 % | 413 | 4224 | 22 | 0
+tempestad/asfodelo/P2/- | 6 | 50 % (19-81) | 67 % | 67 % | 413 | 4946 | 27 | 0
+tempestad/asfodelo/P3/- | 6 | 33 % (10-70) | 67 % | 67 % | 450 | 5150 | 6 | 0
+tempestad/asfodelo/P4/- | 6 | 0 % (0-39) | 17 % | 67 % | 450 | 4409 | 0 | 0
+tempestad/asfodelo/P5/- | 6 | 0 % (0-39) | 17 % | 67 % | 450 | 4832 | 0 | 0
+tempestad/tundra/P1/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 4825 | 21 | 0
+tempestad/tundra/P2/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 4639 | 3 | 0
+tempestad/tundra/P3/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 5860 | 10 | 0
+tempestad/tundra/P4/- | 6 | 17 % (3-56) | 67 % | 100 % | 450 | 5609 | 0 | 0
+tempestad/tundra/P5/- | 6 | 0 % (0-39) | 67 % | 100 % | 450 | 5945 | 0 | 0
+tempestad/panal/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5411 | 47 | 0
+tempestad/panal/P2/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 6561 | 50 | 0
+tempestad/panal/P3/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 6892 | 26 | 0
+tempestad/panal/P4/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 7974 | 38 | 0
+tempestad/panal/P5/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 7621 | 13 | 0
+alquimia/bosque/P1/- | 6 | 67 % (30-90) | 67 % | 67 % | 414 | 4347 | 28 | 0
+alquimia/bosque/P2/- | 6 | 67 % (30-90) | 67 % | 67 % | 414 | 5336 | 34 | 0
+alquimia/bosque/P3/- | 6 | 33 % (10-70) | 67 % | 67 % | 450 | 5442 | 17 | 0
+alquimia/bosque/P4/- | 6 | 17 % (3-56) | 67 % | 67 % | 450 | 5736 | 10 | 0
+alquimia/bosque/P5/- | 6 | 17 % (3-56) | 67 % | 67 % | 450 | 6554 | 4 | 0
+alquimia/cripta/P1/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 5158 | 56 | 0
+alquimia/cripta/P2/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 6000 | 45 | 0
+alquimia/cripta/P3/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 6920 | 45 | 0
+alquimia/cripta/P4/- | 6 | 50 % (19-81) | 83 % | 100 % | 450 | 7068 | 23 | 0
+alquimia/cripta/P5/- | 6 | 17 % (3-56) | 83 % | 100 % | 450 | 7040 | 7 | 0
+alquimia/asfodelo/P1/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 4354 | 17 | 0
+alquimia/asfodelo/P2/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 5008 | 9 | 0
+alquimia/asfodelo/P3/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5356 | 1 | 0
+alquimia/asfodelo/P4/- | 6 | 0 % (0-39) | 100 % | 100 % | 450 | 5381 | 0 | 0
+alquimia/asfodelo/P5/- | 6 | 0 % (0-39) | 100 % | 100 % | 450 | 5670 | 0 | 0
+alquimia/tundra/P1/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 5189 | 37 | 0
+alquimia/tundra/P2/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 5005 | 9 | 0
+alquimia/tundra/P3/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5667 | 10 | 0
+alquimia/tundra/P4/- | 6 | 17 % (3-56) | 100 % | 100 % | 450 | 5982 | 0 | 0
+alquimia/tundra/P5/- | 6 | 0 % (0-39) | 83 % | 100 % | 450 | 5782 | 0 | 0
+alquimia/panal/P1/- | 6 | 33 % (10-70) | 83 % | 100 % | 450 | 4211 | 19 | 0
+alquimia/panal/P2/- | 6 | 33 % (10-70) | 67 % | 100 % | 450 | 4788 | 10 | 0
+alquimia/panal/P3/- | 6 | 33 % (10-70) | 67 % | 100 % | 450 | 5497 | 18 | 0
+alquimia/panal/P4/- | 6 | 17 % (3-56) | 17 % | 100 % | 450 | 5266 | 2 | 0
+alquimia/panal/P5/- | 6 | 17 % (3-56) | 17 % | 100 % | 450 | 5849 | 5 | 0
+hogar/bosque/P1/- | 6 | 67 % (30-90) | 67 % | 67 % | 362 | 4190 | 23 | 0
+hogar/bosque/P2/- | 6 | 67 % (30-90) | 67 % | 67 % | 362 | 4857 | 16 | 0
+hogar/bosque/P3/- | 6 | 50 % (19-81) | 67 % | 67 % | 362 | 5420 | 14 | 0
+hogar/bosque/P4/- | 6 | 50 % (19-81) | 67 % | 67 % | 362 | 6185 | 11 | 0
+hogar/bosque/P5/- | 6 | 33 % (10-70) | 67 % | 67 % | 450 | 6725 | 14 | 0
+hogar/cripta/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5511 | 66 | 0
+hogar/cripta/P2/- | 6 | 83 % (44-97) | 83 % | 100 % | 450 | 6153 | 66 | 0
+hogar/cripta/P3/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 7556 | 61 | 0
+hogar/cripta/P4/- | 6 | 33 % (10-70) | 83 % | 100 % | 450 | 6358 | 7 | 0
+hogar/cripta/P5/- | 6 | 17 % (3-56) | 67 % | 100 % | 450 | 6864 | 6 | 0
+hogar/asfodelo/P1/- | 6 | 50 % (19-81) | 67 % | 67 % | 414 | 4155 | 34 | 0
+hogar/asfodelo/P2/- | 6 | 50 % (19-81) | 67 % | 67 % | 414 | 5063 | 33 | 0
+hogar/asfodelo/P3/- | 6 | 50 % (19-81) | 67 % | 67 % | 414 | 5869 | 32 | 0
+hogar/asfodelo/P4/- | 6 | 17 % (3-56) | 33 % | 67 % | 450 | 5029 | 11 | 0
+hogar/asfodelo/P5/- | 6 | 17 % (3-56) | 33 % | 67 % | 450 | 5905 | 9 | 0
+hogar/tundra/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 5386 | 46 | 0
+hogar/tundra/P2/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 6454 | 39 | 0
+hogar/tundra/P3/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 6535 | 29 | 0
+hogar/tundra/P4/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 7829 | 27 | 0
+hogar/tundra/P5/- | 6 | 33 % (10-70) | 100 % | 100 % | 450 | 7788 | 14 | 0
+hogar/panal/P1/- | 6 | 83 % (44-97) | 100 % | 100 % | 450 | 5252 | 57 | 0
+hogar/panal/P2/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 5551 | 31 | 0
+hogar/panal/P3/- | 6 | 50 % (19-81) | 100 % | 100 % | 450 | 6520 | 31 | 0
+hogar/panal/P4/- | 6 | 67 % (30-90) | 100 % | 100 % | 450 | 7603 | 33 | 0
+hogar/panal/P5/- | 6 | 33 % (10-70) | 67 % | 100 % | 450 | 6936 | 12 | 0

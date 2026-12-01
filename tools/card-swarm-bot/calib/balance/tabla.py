@@ -17,7 +17,13 @@ def fmt(k, n):
     lo, hi = wilson(k, n); return '%d (%d-%d)' % (round(100 * k / n), round(100 * lo), round(100 * hi))
 
 files = [a for a in sys.argv[1:] if not a.startswith('--')]
-rows = [r for f in files for r in csv.DictReader(open(f))]
+NMAX = int(next((a.split('=')[1] for a in sys.argv[1:] if a.startswith('--n=')), 999))
+seen, rows = set(), []   # sin duplicados (partidas rehechas al reanudar; son idénticas bit a bit) y solo idx < NMAX
+for f in files:
+    for r in csv.DictReader(open(f)):
+        k = (r['kit'], r['biome'], r['pel'], r['mut'], r['idx'])
+        if k in seen or int(r['idx']) >= NMAX: continue
+        seen.add(k); rows.append(r)
 m = collections.defaultdict(lambda: [0, 0]); reach = collections.defaultdict(lambda: [0, 0]); bf = collections.defaultdict(list)
 for r in rows:
     p = int(r['pel']); w = int(r['won']); md = int(r['medal'])
