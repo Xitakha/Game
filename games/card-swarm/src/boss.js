@@ -74,17 +74,36 @@
     var a = kv.split(':'), m = /^([a-z]+)(\d)?$/.exec(a[0]); if (!m) return;
     for (var i = 2; i <= 5; i++) if (!m[2] || +m[2] === i) PEL[i][m[1]] = parseFloat(a[1]);
   });
+  // F2 lote 1 (studio/docs/BALANCE-F2.md, sección 6): capa de CAMPAÑA encima de la tabla de Peligro. Solo vale fuera del reto diario: el reto (r2/k2, calibrado
+  // en CALIBRACION-KITS.md) sigue con PEL y los pelHp / pelOver de cada jefe tal cual. ?dev=1&baltab=camp|reto fuerza una capa (bots: kit_bot.js corre el reto).
+  //   pel[n]: campos que pisan la fila n de PEL; boss[id].pelHp: multiplicador de HP por Peligro de ese jefe (sustituye a DEFS[id].pelHp).
+  var CAMP = S.CAMP = {
+    pel: { 2: { hp: 1.25, dmg: 1.15 } },                              // Peligro II (antes 1,15 / 1,10): en Bosque, Cripta y Asfódelo II no era más difícil que I
+    boss: { karceron: { pelHp: [null, 1.75, 1.95, 2.0, 1.5, 1.75] } }   // Karceron I-III (antes 1,0 / 1,08 / 1,18; bot hábil 96 / 94 / 92 %); IV-V sin cambios
+  };
+  if (G.pelx) G.pelx.split(',').forEach(function (kv) {   // ?pelx= también pisa la capa de campaña (si no, en campaña no se vería)
+    var a = kv.split(':'), m = /^([a-z]+)(\d)?$/.exec(a[0]); if (!m) return;
+    for (var i = 2; i <= 5; i++) if ((!m[2] || +m[2] === i) && CAMP.pel[i] && CAMP.pel[i][m[1]] != null) CAMP.pel[i][m[1]] = parseFloat(a[1]);
+  });
+  S.campOn = function () { var f = /[?&]baltab=(camp|reto)/.exec(Dev.search); return f ? f[1] === 'camp' : !G.daily; };
+  var pelCache = {};
   function pel() {
-    var P = PEL[G.clamp(Math.round(G.peligro || 1), 1, 5)], D = S.e && S.e.def, o = D && D.pelOver && D.pelOver[P.n];   // P6.5: un jefe puede suavizar la tabla común (Cenizar: daño y telegrafía de II-V)
-    if (!o) return P;
-    return o.__m || (o.__m = Object.assign({}, P, o));
+    var n = G.clamp(Math.round(G.peligro || 1), 1, 5), D = S.e && S.e.def, o = D && D.pelOver && D.pelOver[n], cp = S.campOn() && CAMP.pel[n];   // P6.5: un jefe puede suavizar la tabla común (Cenizar: daño y telegrafía de II-V)
+    if (!o && !cp) return PEL[n];
+    var key = n + '|' + (cp ? 1 : 0) + '|' + (o ? D.id : ''), c = pelCache[key];
+    if (c && c.src === PEL[n]) return c.m;
+    var m = Object.assign({}, PEL[n], cp || {}, o || {});   // el pelOver del jefe manda sobre la capa común (como antes sobre PEL)
+    pelCache[key] = { src: PEL[n], m: m }; return m;
   }
+  S.pel = pel;
+  S.pelHpOf = function (id, n) { var cb = S.campOn() && CAMP.boss[id], ph = cb && cb.pelHp ? cb.pelHp : DEFS[id] && DEFS[id].pelHp; if (ph) return ph[n]; var cp = S.campOn() && CAMP.pel[n]; return cp && cp.hp != null ? cp.hp : PEL[n].hp; };   // HP x Peligro que ve el jugador (Portal y Vesper)
+  S.pelDmgOf = function (id, n) { var o = DEFS[id] && DEFS[id].pelOver && DEFS[id].pelOver[n]; if (o && o.dmg != null) return o.dmg; var cp = S.campOn() && CAMP.pel[n]; return cp && cp.dmg != null ? cp.dmg : PEL[n].dmg; };
   S.durMul = function (min) {
     var m = min == null ? G.RUN_LEN / 60000 : min;
     if (m <= 7) return 0.75; if (m >= 10) return 1.1;
     return m <= 9 ? 0.75 + 0.25 * (m - 7) / 2 : 1 + 0.1 * (m - 9);
   };
-  S.bossHp = function (id) { return Math.round(DEFS[id].hp * (G.dbgHpCal || (G.B.famOf && G.B.famOf() && DEFS[id].hpCalFam) || DEFS[id].hpCal || 1) * S.durMul() * G.Loot.dur().bossHp * (DEFS[id].pelHp ? DEFS[id].pelHp[pel().n] : pel().hp) * (G.huntHpMul || 1)); };   // cacería x0,75, práctica x0,5 (DESIGN 4.2)
+  S.bossHp = function (id) { return Math.round(DEFS[id].hp * (G.dbgHpCal || (G.B.famOf && G.B.famOf() && DEFS[id].hpCalFam) || DEFS[id].hpCal || 1) * S.durMul() * G.Loot.dur().bossHp * S.pelHpOf(id, pel().n) * (G.huntHpMul || 1)); };   // cacería x0,75, práctica x0,5 (DESIGN 4.2)
   S.BIOME_BOSS = { bosque: 'pastor', cripta: 'karceron', asfodelo: 'letea', tundra: 'yarlak', panal: 'melaria', crater: 'cenizar' };   // el bioma del Portal decide el jefe
   S.bossFor = function (biome) { var id = S.BIOME_BOSS[biome] || 'pastor'; return DEFS[id] ? id : 'pastor'; };
   // Salida (px) que el jugador necesita para librarse de cada ataque (README: tablas por jefe). Peligro acorta la telegrafía, pero nunca por debajo de la regla de esquiva

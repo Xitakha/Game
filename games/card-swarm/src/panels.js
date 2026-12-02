@@ -190,7 +190,7 @@
       G.txt(c, G.hint('PELIGRO  (Q/E)', 'PELIGRO'), 14, 268, 17, '#9a8fb0', 'left');
       for (i = 0; i < 5; i++) { var op = i + 1 <= pmax; U.button(c, hpRect(i), op ? G.Boss.ROMAN[i + 1] : '?', { size: 17, off: !op, color: st.hp === i + 1 ? '#a8801a' : '#2c2438', hot: '#d8a82a', border: st.hp === i + 1 ? '#ffffff' : '#6a5a80' }); }
       var py = 296;
-      U.wrap(c, 'Peligro ' + G.Boss.ROMAN[st.hp] + ': HP x' + PD.hp.toFixed(2).replace('.', ',') + ' x0,75 (cacería), daño +' + Math.round((PD.dmg - 1) * 100) + ' %', 540, 17).forEach(function (l) { G.txt(c, l, 400, py, 17, '#c8b8e8', 'left'); py += 22; });
+      U.wrap(c, 'Peligro ' + G.Boss.ROMAN[st.hp] + ': HP x' + G.Boss.pelHpOf(id, st.hp).toFixed(2).replace('.', ',') + ' x0,75 (cacería), daño +' + Math.round((G.Boss.pelDmgOf(id, st.hp) - 1) * 100) + ' %', 540, 17).forEach(function (l) { G.txt(c, l, 400, py, 17, '#c8b8e8', 'left'); py += 22; });
       U.wrap(c, 'Duración ' + L.dur(SV().len).name + ' (' + SV().len + ' min, la del Portal): HP jefe x' + (G.Boss.durMul(SV().len) * L.dur(SV().len).bossHp).toFixed(2).replace('.', ',') + ', PF x' + String(L.dur(SV().len).pf).replace('.', ','), 540, 17).slice(0, 2).forEach(function (l) { G.txt(c, l, 400, py, 17, '#9dffb4', 'left'); py += 22; });
       G.txt(c, 'Sin hordas: solo la bestia y sus adds,', 14, 390, 17, '#d8cfe8', 'left');
       G.txt(c, 'más 3 gusanos de limpieza cada 25 s.', 14, 412, 17, '#d8cfe8', 'left');
@@ -472,7 +472,7 @@
     bg(c, '¿LISTO, MARLO?'); header(c, 236);
     [['DESTINO', 0], ['SALIDA', 2], ['CARTAS (' + list.length + ')', 1]].forEach(function (t) { var on = pt === t[1]; U.button(c, ptabRect(t[1]), t[0], { size: 18, color: on ? '#2a6aa8' : '#2c2438', hot: '#3a8ad0', border: on ? '#bfeaff' : '#6a5a80' }); });
     var names = S.anchors.map(function (a) { return G.Cards.def(a).short; }).join(' + ') || 'sin anclas';
-    var cb = effBiome(), bid = cb.bid, pmax = G.Save.pelMax(bid), psel = G.Save.pelSel(bid), PD = G.Boss.PELIGRO[psel], pelHpK = G.Boss.DEFS[bid].pelHp ? G.Boss.DEFS[bid].pelHp[psel] : PD.hp;
+    var cb = effBiome(), bid = cb.bid, pmax = G.Save.pelMax(bid), psel = G.Save.pelSel(bid), PD = G.Boss.PELIGRO[psel], pelHpK = G.Boss.pelHpOf(bid, psel), pelDmgK = G.Boss.pelDmgOf(bid, psel);
     var dd = L.DUR[S.len] || L.DUR[9];
     U.button(c, R_GO, 'SALIR A LA EXPEDICIÓN', { size: 20, sub: G.hint('Enter  -  ' + names, names) });
     if (pt !== 1) G.txt(c, cb.name + '  -  ' + dd.name + ' ' + dd.min + ' min  -  Peligro ' + G.Boss.ROMAN[psel], 14, 500, 13, '#b4a8c8', 'left');   // resumen junto a SALIR
@@ -558,7 +558,7 @@
         U.button(c, pr, pop ? G.Boss.ROMAN[i + 1] : '?', { size: 20, off: !pop, color: pon ? ['', '#6a6a5a', '#a8801a', '#c4601c', '#b8341a', '#9a1a80'][i + 1] : '#2c2438', hot: '#3a8ad0', border: pon ? '#ffffff' : pop ? '#6a5a80' : '#3a3046' });
       }
       var py = 374;
-      G.txt(c, 'HP jefe x' + pelHpK.toFixed(2).replace('.', ',') + '  daño +' + Math.round((PD.dmg - 1) * 100) + ' %  Brasas x' + PD.brasas.toFixed(2).replace('.', ',') + (PD.troph > 1 ? '  2 trofeos' : ''), 470, py, 13, '#ffe9a0', 'left'); py += 22;
+      G.txt(c, 'HP jefe x' + pelHpK.toFixed(2).replace('.', ',') + '  daño +' + Math.round((pelDmgK - 1) * 100) + ' %  Brasas x' + PD.brasas.toFixed(2).replace('.', ',') + (PD.troph > 1 ? '  2 trofeos' : ''), 470, py, 13, '#ffe9a0', 'left'); py += 22;
       U.wrap(c, P.pelText(bid, psel), 470, 17).slice(0, 2).forEach(function (ln2) { G.txt(c, ln2, 470, py, 13, '#d4c8ec', 'left'); py += 22; });
     }
   }

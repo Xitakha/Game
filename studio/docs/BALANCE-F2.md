@@ -1,6 +1,6 @@
 # Balance general F2 de Swarm Hand: diagnóstico y plan
 
-Autor: balance-designer. Estado: **diagnóstico completo de la primera entrega** (1.840 partidas con bot, 0 errores de consola). **No se ha cambiado ningún valor del juego.**
+Autor: balance-designer. Estado: diagnóstico (secciones 1-5, 1.840 partidas con bot) y **lote 1 aplicado** (sección 6: Karceron I-III y Peligro II, solo en campaña; el reto diario no cambia).
 
 Resumen:
 - Con el bot hábil y sin inmortalidad, la victoria media es **69 / 61 / 48 / 28 / 17 %** en Peligro I-V. Los objetivos son 50/40/30/20/10. Queda **por encima en los cinco niveles**, con +18 a +21 puntos en I-III y +7 a +8 en IV-V. Ningún intervalo toca el objetivo.
@@ -224,3 +224,93 @@ Regla: un cambio cada vez, primero con perilla por URL. Cada paso se mide por pa
 3. **Letea IV-V** está por debajo del objetivo (8 % y 2 %). ¿Se suaviza (baja la dificultad) o se deja como techo?
 4. **Primer Pastor**: ¿cuánto debe costar el primer jefe a un jugador sin equipo?
 5. **"Final" para las 16 h**: ¿vencer a Cenizar una vez, o incluye la escalera de Peligro V y todos los sets? Cambia el objetivo del simulador en un factor 2.
+
+---
+
+## 6. Lote 1 aplicado: Karceron I-III y escalón de Peligro II (aprobado por el dueño)
+
+**Objetivos medibles** (bot hábil, que sobreestima: se apunta por encima de 50/40/30 pero con la pendiente correcta):
+- Karceron: I entre 65 y 75 %, II entre 50 y 65 %, III entre 40 y 55 %, siempre I > II > III > IV. IV-V sin cambios.
+- Peligro II: por debajo de I en cada bioma, y por encima de III.
+- Reto diario: **sin cambios**. Sin Letea, Yarlak, Melaria (ajustes propios) ni Peligro IV-V.
+
+### 6.1 Qué cambia
+
+| Valor | Archivo y función | Antes | Después |
+|---|---|---|---|
+| Peligro II común (`hp`, `dmg`) | `src/boss.js`, `S.CAMP.pel[2]`, leído por `pel()` | 1,15 / 1,10 | **1,25 / 1,15** (solo en campaña) |
+| HP de Karceron por Peligro I-V | `src/boss.js`, `S.CAMP.boss.karceron.pelHp`, leído por `S.bossHp` -> `S.pelHpOf` | 1,0 / 1,08 / 1,18 / 1,5 / 1,75 | **1,75 / 1,95 / 2,0** / 1,5 / 1,75 (solo en campaña) |
+
+**Aislamiento del reto.** La capa `S.CAMP` solo actúa cuando `G.daily` es nulo (`S.campOn()`). El reto sigue con `PELIGRO` y con los `pelHp` y `pelOver` de cada jefe tal cual. La perilla `?dev=1&baltab=camp|reto` fuerza una capa; los bots del reto la usan para medir la campaña. `?pelx=` también pisa la capa de campaña.
+
+**Qué toca de verdad el Peligro II común.** Karceron, Letea y Cenizar tienen `pelHp` y `pelOver` propios, así que el cambio común en II solo llega al Pastor, a Yarlak y a Melaria. Letea no se toca (orden del encargo), así que **el Asfódelo sigue con II igual que I** (52 frente a 54 %).
+
+**Paneles.** El Portal y Vesper muestran ahora el HP y el daño que ve el jugador (`S.pelHpOf`, `S.pelDmgOf`). Antes, la ficha de la cacería mostraba el HP de la tabla común y no el `pelHp` del jefe.
+
+### 6.2 Exploración con perillas (sin tocar el código; `lote_l1_explora.sh`, por pares con `peligro_campana.csv`)
+
+| Karceron, factor de HP sobre el actual (`?hpcal=`) | I | II | III |
+|---|---|---|---|
+| x1,0 (base) | 96 | 94 | 92 |
+| x1,3 (2,99) | 83 | 88 | 73 |
+| x1,6 (3,68) | 81 | 75 | 54 |
+| x1,9 (4,37) | 60 | 54 | 35 |
+
+| Peligro II común (`?pelx=`) | Bosque | Tundra | Panal |
+|---|---|---|---|
+| base 1,15 / 1,10 | 42 | 48 | 67 |
+| 1,25 / 1,15 (n=48) | 29 (8/2, p = 0,11) | 62 (5/12, p = 0,14) | 60 (6/3, p = 0,51) |
+| 1,30 / 1,20 (incompleto, n=36-41) | 22 | 50 | 56 |
+
+Elegí 1,25 / 1,15: es el escalón más pequeño que deja II por debajo de I y deja II por encima de III en el Bosque y el Panal. Con 1,30 / 1,20, el Bosque en II quedaba al nivel de III.
+
+### 6.3 Verificación con el código nuevo (`lote_l1_verifica.sh`, `l1v_camp.csv`, `l1v_reto.csv`; 568 partidas, 0 errores)
+
+Karceron (Cripta), n=48 por celda, por pares con la base:
+
+| Peligro | antes | **después** | solo antes / solo después | p |
+|---|---|---|---|---|
+| I | 96 (86-99) | **67 (53-78)** | 14 / 0 | < 0,001 |
+| II | 94 (83-98) | **54 (40-67)** | 20 / 1 | < 0,001 |
+| III | 92 (80-97) | **50 (36-64)** | 20 / 0 | < 0,001 |
+| IV | 40 (27-54) | 40 (27-54) | 0 / 0, partidas idénticas | |
+| V | 21 (12-34) | 21 (12-34) | 0 / 0, partidas idénticas | |
+
+Peligro II, n=48: Bosque 42 -> 29 % (18-43); Panal 67 -> 60 % (46-73); Tundra 48 -> 62 % (48-75; 5/12, p = 0,14, ruido del cambio de ritmo del jefe); Asfódelo 54 -> 54 % (idénticas).
+
+Tabla completa, con las celdas que no cambian tomadas de `peligro_campana.csv`:
+
+| bioma | I | II | III | IV | V | I->II por pares (solo I / solo II) |
+|---|---|---|---|---|---|---|
+| Bosque | 42 | **29** | 19 | 15 | 10 | 8 / 2 (antes 2 / 2) |
+| Cripta | **67** | **54** | **50** | 40 | 21 | 8 / 2 (antes 2 / 1) |
+| Asfódelo | 52 | 54 | 35 | 8 | 2 | 4 / 5 (sin cambio: Letea fuera del lote) |
+| Tundra | 79 | **62** | 44 | 40 | 23 | 15 / 7 |
+| Panal | 77 | **60** | 52 | 40 | 27 | 12 / 4 |
+| **media** (n=240) | **63** (57-69) | **52** (46-58) | **40** (34-46) | 28 (23-34) | 17 (12-22) | 47 / 20 (antes 32 / 12) |
+| antes | 69 (63-75) | 61 (55-67) | 48 (42-55) | 28 | 17 | |
+| objetivo | 50 | 40 | 30 | 20 | 10 | |
+
+**Resultado.** **Sube la dificultad** de I-III: -6, -9 y -8 puntos de media. Los escalones entre niveles quedan en -11 / -12 / -12 / -11, frente a -8 / -13 / -20 / -11 antes: la pendiente queda pareja. La media sigue 11-13 puntos por encima del objetivo, que es lo buscado con el bot hábil. Karceron cumple los tres objetivos.
+
+**Controles (medido).**
+- Peligro I en Bosque y Tundra y Karceron IV-V: 192 partidas idénticas campo a campo a las de antes.
+- Reto real, días 20401-20440 con el código nuevo y sin perillas: los 40 días son idénticos a `kits2/reto_real_r2_k2.csv` (16 Oros de 40). El aislamiento es por construcción (`G.daily`), así que no remedí los 200 días.
+
+### 6.4 Riesgos
+
+- **Karceron en III tiene más HP que en IV** (34.500 frente a 25.875 en Normal). IV sigue siendo más difícil (40 frente a 50 %) por el daño x1,3, la Furia a 120 s y el rebrote de partes, pero el Portal mostrará "HP jefe x2,00" en III y "x1,50" en IV. Se corrige en el lote de Peligro IV-V (IV ya está 20 puntos por encima del objetivo).
+- **Karceron en I sube un 75 % de HP**: es el 2.º jefe y el primer muro de la campaña. Con el bot medio (sección 2.3) Karceron I estaba en el 69 %; con este cambio cabe esperar en torno al 40-50 % humano. Hay que confirmarlo en móvil.
+- **Asfódelo II sigue igual que I**: hay que tocar Letea (otro lote, con el visto bueno del dueño).
+- Las cacerías usan la misma capa: en la cacería de Karceron I-III también sube el HP.
+
+### 6.5 Qué debe probar el dueño en el móvil (`?god=0`)
+
+1. Karceron en Peligro I con el set Carcelero: ¿la pelea dura demasiado o se hace pesada? Antes rondaba los 135 s; ahora habrá algo más de vida.
+2. Karceron en II y III: ¿se nota el escalón?
+3. Pastor y Melaria en Peligro II frente a I: ¿II se siente más duro, pero justo?
+
+### 6.6 Pruebas
+
+- `tests.js boss`: 3 comprobaciones nuevas (HP de Karceron por Peligro en campaña y en el reto; Peligro II común en los dos modos; el resto de la tabla, Letea y Karceron IV-V sin tocar).
+- `seed`, `diff` y `daily`: no fijan hashes de peleas de campaña contra Karceron ni de Peligro II. Las semillas de jefe comparan dos corridas del mismo código y las partidas normales paran antes del jefe. Ningún hash cambia. `armor` y `armor2`: sin cambios (no se tocó `zoneDmg`).
