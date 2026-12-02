@@ -1,0 +1,402 @@
+{
+ "tree": {
+  "fire": {
+   "pf": 22,
+   "brasas": 3500,
+   "parts": {
+    "wick": 150,
+    "thread": 66,
+    "rare": 3
+   },
+   "n": 11
+  },
+  "ice": {
+   "pf": 22,
+   "brasas": 3500,
+   "parts": {
+    "frost": 78,
+    "feather": 66,
+    "rare": 3
+   },
+   "n": 11
+  },
+  "lightning": {
+   "pf": 22,
+   "brasas": 3500,
+   "parts": {
+    "static": 114,
+    "thread": 66,
+    "rare": 3
+   },
+   "n": 11
+  },
+  "poison": {
+   "pf": 22,
+   "brasas": 3500,
+   "parts": {
+    "spine": 150,
+    "thread": 66,
+    "rare": 3
+   },
+   "n": 11
+  },
+  "blood": {
+   "pf": 19,
+   "brasas": 3000,
+   "parts": {
+    "fang": 109,
+    "feather": 58,
+    "rare": 2
+   },
+   "n": 10
+  },
+  "steel": {
+   "pf": 22,
+   "brasas": 3500,
+   "parts": {
+    "plate": 92,
+    "feather": 66,
+    "rare": 3
+   },
+   "n": 11
+  },
+  "trunk": {
+   "pf": 7,
+   "brasas": 4700,
+   "parts": {
+    "thread": 128,
+    "feather": 44,
+    "plate": 26,
+    "rare": 4,
+    "wick": 22
+   },
+   "n": 14
+  }
+ },
+ "cards": {
+  "pf": 0,
+  "brasas": 23036,
+  "parts": {
+   "wick": 150,
+   "thread": 1781,
+   "rare": 18,
+   "frost": 68,
+   "feather": 310,
+   "static": 100,
+   "spine": 192,
+   "fang": 87,
+   "plate": 73
+  },
+  "n": 56
+ },
+ "arm": {
+  "aldeano": {
+   "pf": 0,
+   "brasas": 288,
+   "parts": {
+    "thread": 65,
+    "feather": 6
+   },
+   "n": 4,
+   "craft": {
+    "pf": 0,
+    "brasas": 240,
+    "parts": {
+     "thread": 43,
+     "feather": 4
+    },
+    "n": 0
+   },
+   "tro": 0
+  },
+  "esquila": {
+   "pf": 0,
+   "brasas": 798,
+   "parts": {
+    "plate": 74,
+    "rare": 4,
+    "thread": 15,
+    "feather": 12,
+    "fang": 10
+   },
+   "n": 4,
+   "craft": {
+    "pf": 0,
+    "brasas": 420,
+    "parts": {
+     "plate": 25,
+     "thread": 5,
+     "feather": 4,
+     "fang": 3
+    },
+    "n": 0
+   },
+   "tro": 21
+  },
+  "carcelero": {
+   "pf": 0,
+   "brasas": 1255,
+   "parts": {
+    "wick": 144,
+    "rare": 4,
+    "plate": 22,
+    "thread": 15,
+    "static": 15
+   },
+   "n": 4,
+   "craft": {
+    "pf": 0,
+    "brasas": 660,
+    "parts": {
+     "wick": 50,
+     "plate": 7,
+     "thread": 5,
+     "static": 5
+    },
+    "n": 0
+   },
+   "tro": 21
+  },
+  "escama": {
+   "pf": 0,
+   "brasas": 1825,
+   "parts": {
+    "spine": 199,
+    "rare": 4,
+    "frost": 28,
+    "feather": 21,
+    "static": 18
+   },
+   "n": 4,
+   "craft": {
+    "pf": 0,
+    "brasas": 960,
+    "parts": {
+     "spine": 68,
+     "frost": 9,
+     "feather": 7,
+     "static": 6
+    },
+    "n": 0
+   },
+   "tro": 21
+  },
+  "glacial": {
+   "pf": 0,
+   "brasas": 2508,
+   "parts": {
+    "frost": 138,
+    "rare": 8,
+    "plate": 36,
+    "thread": 27,
+    "fang": 23
+   },
+   "n": 4,
+   "craft": {
+    "pf": 0,
+    "brasas": 1320,
+    "parts": {
+     "frost": 46,
+     "rare": 4,
+     "plate": 12,
+     "thread": 9,
+     "fang": 8
+    },
+    "n": 0
+   },
+   "tro": 21
+  },
+  "jalea": {
+   "pf": 0,
+   "brasas": 3420,
+   "parts": {
+    "fang": 286,
+    "rare": 8,
+    "feather": 47,
+    "thread": 34,
+    "frost": 29
+   },
+   "n": 4,
+   "craft": {
+    "pf": 0,
+    "brasas": 1800,
+    "parts": {
+     "fang": 98,
+     "rare": 4,
+     "feather": 16,
+     "thread": 12,
+     "frost": 10
+    },
+    "n": 0
+   },
+   "tro": 21
+  },
+  "brasa": {
+   "pf": 0,
+   "brasas": 4560,
+   "parts": {
+    "static": 347,
+    "rare": 12,
+    "wick": 58,
+    "feather": 42
+   },
+   "n": 4,
+   "craft": {
+    "pf": 0,
+    "brasas": 2400,
+    "parts": {
+     "static": 119,
+     "rare": 8,
+     "wick": 20,
+     "feather": 14
+    },
+    "n": 0
+   },
+   "tro": 27
+  },
+  "mini": {
+   "pf": 0,
+   "brasas": 1962,
+   "parts": {
+    "thread": 23,
+    "rare": 10,
+    "wick": 29,
+    "spine": 40,
+    "frost": 28,
+    "fang": 58
+   },
+   "n": 5,
+   "craft": {
+    "pf": 0,
+    "brasas": 1032,
+    "parts": {
+     "thread": 8,
+     "rare": 5,
+     "wick": 10,
+     "spine": 14,
+     "frost": 9,
+     "fang": 20
+    },
+    "n": 0
+   },
+   "tro": 30
+  }
+ },
+ "boss": {
+  "pastor": {
+   "hp": 6000,
+   "brasas": 12,
+   "brasasPart": 4,
+   "pf": 2,
+   "pfFirst": 3
+  },
+  "karceron": {
+   "hp": 7500,
+   "brasas": 13,
+   "brasasPart": 4,
+   "pf": 2,
+   "pfFirst": 3
+  },
+  "letea": {
+   "hp": 6600,
+   "brasas": 12,
+   "brasasPart": 4,
+   "pf": 2,
+   "pfFirst": 3
+  },
+  "yarlak": {
+   "hp": 8500,
+   "brasas": 14,
+   "brasasPart": 4,
+   "pf": 2,
+   "pfFirst": 3
+  },
+  "melaria": {
+   "hp": 7200,
+   "brasas": 14,
+   "brasasPart": 4,
+   "pf": 2,
+   "pfFirst": 3
+  },
+  "cenizar": {
+   "hp": 36000,
+   "brasas": 20,
+   "brasasPart": 5,
+   "pf": 2,
+   "pfFirst": 3
+  }
+ },
+ "PF_CAP": 24,
+ "PF_SOURCES": {
+  "gift": 1,
+  "migrate": 2,
+  "firstElite": 1,
+  "milestoneEvery": 4,
+  "miniFrag": 2
+ },
+ "EXPECT": {
+  "thread": 67,
+  "feather": 15,
+  "spine": 18,
+  "fang": 9,
+  "plate": 6,
+  "wick": 13,
+  "frost": 5.5,
+  "static": 7.6,
+  "rare": 1
+ },
+ "DROP_MUL": 0.7,
+ "BRASAS_MIN": 21,
+ "PEL": [
+  {
+   "n": 1,
+   "hp": 1,
+   "dmg": 1,
+   "brasas": 1,
+   "troph": 1,
+   "rare": 0,
+   "gmul": 1,
+   "pfx": 0
+  },
+  {
+   "n": 2,
+   "hp": 1.15,
+   "dmg": 1.1,
+   "brasas": 1.25,
+   "troph": 1,
+   "rare": 0.15,
+   "gmul": 1.25,
+   "pfx": 0
+  },
+  {
+   "n": 3,
+   "hp": 1.3,
+   "dmg": 1.2,
+   "brasas": 1.5,
+   "troph": 1,
+   "rare": 0.3,
+   "gmul": 1.5,
+   "pfx": 1
+  },
+  {
+   "n": 4,
+   "hp": 1.5,
+   "dmg": 1.3,
+   "brasas": 1.75,
+   "troph": 2,
+   "rare": 0.45,
+   "gmul": 1.75,
+   "pfx": 0
+  },
+  {
+   "n": 5,
+   "hp": 1.75,
+   "dmg": 1.4,
+   "brasas": 2,
+   "troph": 2,
+   "rare": 0.6,
+   "gmul": 2,
+   "pfx": 1
+  }
+ ]
+}
