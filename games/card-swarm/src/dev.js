@@ -6,7 +6,7 @@
   'use strict';
   var CLOSED = [
     'reset', 'give', 'pf', 'len', 'all', 'manual', 'smith', 'quests', 'brasasmin',   // progreso y economía
-    'cmul', 'hand', 'actives', 'hp', 'hpcal', 'phase', 'peligro', 'speed', 'xpfirst', 'xpmul', 'pelx', 'baltab', 'txc', 'zoom', 'nonew',   // dificultad y ventajas
+    'cmul', 'hand', 'actives', 'hp', 'hpcal', 'phase', 'peligro', 'speed', 'xpfirst', 'xpmul', 'pelx', 'baltab', 'campx', 'txc', 'zoom', 'nonew',   // dificultad y ventajas
     'bdmg', 'bcd', 'pcd', 'pinf', 'pmul', 'vdmg', 'vmax', 'vpow', 'vstep', 'infmul', 'corr', 'lvheal', 'fuseheal', 'fuseAsh', 'bosscap', 'bossmul', 'aux', 'auxcd', 'auxmul',
     'open', 'pk1', 'xp2',   // ritmo de los primeros 30 s (T-F1-03)
     'dq', 'dn', 'dh', 'dd', 'ds', 'dx',   // perfil de dificultad por calidad (T-F0-05)

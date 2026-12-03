@@ -1,6 +1,6 @@
 # Balance general F2 de Swarm Hand: diagnóstico y plan
 
-Autor: balance-designer. Estado: diagnóstico (secciones 1-5, 1.840 partidas con bot) y **lote 1 aplicado** (sección 6: Karceron I-III y Peligro II, solo en campaña; el reto diario no cambia).
+Autor: balance-designer. Estado: diagnóstico (secciones 1-5, 1.840 partidas con bot) y **lotes 1 y 2 aplicados**: sección 6 (Karceron I-III y Peligro II) y sección 7 (Letea II). Los dos solo afectan a la campaña; el reto diario no cambia.
 
 Resumen:
 - Con el bot hábil y sin inmortalidad, la victoria media es **69 / 61 / 48 / 28 / 17 %** en Peligro I-V. Los objetivos son 50/40/30/20/10. Queda **por encima en los cinco niveles**, con +18 a +21 puntos en I-III y +7 a +8 en IV-V. Ningún intervalo toca el objetivo.
@@ -314,3 +314,88 @@ Tabla completa, con las celdas que no cambian tomadas de `peligro_campana.csv`:
 
 - `tests.js boss`: 3 comprobaciones nuevas (HP de Karceron por Peligro en campaña y en el reto; Peligro II común en los dos modos; el resto de la tabla, Letea y Karceron IV-V sin tocar).
 - `seed`, `diff` y `daily`: no fijan hashes de peleas de campaña contra Karceron ni de Peligro II. Las semillas de jefe comparan dos corridas del mismo código y las partidas normales paran antes del jefe. Ningún hash cambia. `armor` y `armor2`: sin cambios (no se tocó `zoneDmg`).
+
+---
+
+## 7. Lote 2 aplicado: Letea (Asfódelo), Peligro II más duro que I (aprobado por el dueño)
+
+**Objetivo medible** (bot hábil, que sobreestima unos 10 puntos):
+- En campaña, la victoria en Letea II tiene que quedar **claramente por debajo de I**: diferencia por pares significativa (McNemar p < 0,05) con n >= 96.
+- I-III van hacia la escalera 50/40/30. No se baja la dificultad de ningún nivel sin el visto bueno del dueño.
+- Fuera del lote: Karceron, Yarlak, Melaria y Peligro IV-V. El reto diario no cambia.
+
+**Por qué el lote 1 no llegaba a Letea.** Letea tiene `pelHp` (1,08 en II) y `pelOver` (daño x1,05 y telegrafía x1 en II) propios, que pisan la fila común de Peligro.
+
+### 7.1 Qué cambia
+
+| Valor | Archivo y función | Antes | Después |
+|---|---|---|---|
+| Daño de Letea en Peligro II | `src/boss.js`, `S.CAMP.boss.letea.pelOver[2]`, leído por `pel()` mediante `bossOver()` | x1,05 | **x1,10** (solo en campaña; igual que el de III) |
+
+- **Mecanismo nuevo.** `S.CAMP.boss[id].pelOver[n]` pisa el `pelOver` del jefe solo en campaña (`S.campOn()`). `S.pelDmgOf` lo usa, así que el Portal muestra "daño +10 %".
+- **Perilla de exploración nueva** `?dev=1&campx=letea.hp2:1.25,letea.dmg2:1.15` (`hpN` = HP del jefe en el Peligro N; cualquier otro campo va a su `pelOver` de campaña). Está en la lista cerrada de `dev.js`.
+- **Sin cambios:** el HP de Letea en todos los Peligros, su telegrafía (x1 en II, así que la regla de esquiva no cambia), I y III-V, y la tabla del reto.
+
+### 7.2 Exploración (`lote_l2_explora.sh`, Asfódelo II, campaña forzada, por pares con la base)
+
+Base en campaña con el código del lote 1 (`l2_base.csv`, n=96, idx 0-11; las 144 partidas de idx 0-5 son idénticas a `peligro_campana.csv`): **I 55 % (45-65), II 51 % (41-61), III 40 % (30-50)**. I frente a II por pares: 12 / 8, sin diferencia.
+
+| Variante de Letea II | n | victoria II | solo base / solo variante | p |
+|---|---|---|---|---|
+| A: HP 1,08 -> 1,25 | 48 | 31 (20-45) | 12 / 1 | 0,003 |
+| B: daño 1,15 y telegrafía 0,9 | 48 | 27 (17-41) | 14 / 1 | < 0,001 |
+| C: A + B | 48 | 23 (13-37) | 15 / 0 | < 0,001 |
+| D: HP 1,4, daño 1,15 y telegrafía 0,9 | 48 | 17 (9-30) | 18 / 0 | < 0,001 |
+| E: HP 1,15 | 96 | 40 (30-50) | 16 / 5 | 0,027 |
+| **F: daño 1,10** | 96 | **41 (31-51)** | 12 / 2 | 0,013 |
+| G: HP 1,12 y daño 1,08 | 96 | 33 (25-43) | 22 / 5 | 0,002 |
+| H: daño 1,08 | 96 | 42 (32-52) | 11 / 2 | 0,022 |
+| J: F + daño III 1,10 -> 1,15 (medido en III) | 96 | III 38 (28-47) frente a 40 | 7 / 5 | 0,77: **no es un resultado** |
+
+Letea II es muy sensible: con cualquier cambio de los grandes (A-D), II queda por debajo de III. Elegí **F**, el cambio más pequeño y fácil de leer: el daño de II pasa al mismo valor que el de III, que ya tenía 1,10. F, E y H dan lo mismo dentro del ruido (40-42 %). Que G, más suave que A, quite más que E o H es ruido del cambio de ritmo de la pelea, no una tendencia. Tocar III (J) no mueve nada medible, así que III no cambia.
+
+### 7.3 Verificación con el código nuevo (`lote_l2_verifica.sh`, `l2v_camp.csv`, `l2v_reto.csv`; 472 partidas, 0 errores)
+
+Letea (Asfódelo), campaña, por pares con las mismas semillas:
+
+| Peligro | n | antes | **después** | solo antes / solo después | objetivo |
+|---|---|---|---|---|---|
+| I | 96 | 55 (45-65) | 55 (45-65) | partidas idénticas | 50 |
+| II | 96 | 51 (41-61) | **41 (31-51)** | 12 / 2 (p = 0,013) | 40 |
+| III | 96 | 40 (30-50) | 40 (30-50) | partidas idénticas | 30 |
+| IV | 48 | 8 (3-20) | 8 (3-20) | partidas idénticas | 20 |
+| V | 48 | 2 (0-11) | 2 (0-11) | partidas idénticas | 10 |
+
+- **I frente a II, después**, por pares con n=96: 16 partidas las gana solo I y 2 solo II (p = 0,001). **II queda claramente por debajo de I** (antes, 12 / 8).
+- **II frente a III**: 12 / 11, iguales para el bot.
+- **Controles.** Las 96 partidas de II son idénticas a las de la variante F de la exploración. Karceron II sale idéntico a `l1v_camp.csv` (48 de 48).
+- **Reto real**, días 20401-20440 sin perillas: los 40 días son idénticos campo a campo a `kits2/reto_real_r2_k2.csv` (16 Oros).
+
+**Resultado.** **Sube la dificultad de Letea II** (-10 puntos). Con esto, Peligro II queda por debajo de I en los 5 biomas de la campaña.
+
+Tabla de la campaña tras los lotes 1 y 2 (bot hábil). Para Letea uso n=96; el resto, como en la sección 6.3:
+
+| bioma | I | II | III | IV | V |
+|---|---|---|---|---|---|
+| Bosque | 42 | 29 | 19 | 15 | 10 |
+| Cripta | 67 | 54 | 50 | 40 | 21 |
+| Asfódelo | 55 | **41** | 40 | 8 | 2 |
+| Tundra | 79 | 62 | 44 | 40 | 23 |
+| Panal | 77 | 60 | 52 | 40 | 27 |
+
+### 7.4 Riesgos y pendientes
+
+- **Letea II y III quedan iguales para el bot** (41 y 40 %). III solo se distingue por el HP (x1,18 frente a x1,08) y por el ataque nuevo `v3`. Dejarlos separados pide tocar III: el daño no se mostró eficaz (J), así que habría que probar HP o el ataque nuevo, en otro lote.
+- **Letea I (55 %) y III (40 %)** están cerca del objetivo bruto (50/30), es decir, más duros que la regla de "bot +10". Llevarlos a 60/40 **bajaría la dificultad**: no lo hago sin el visto bueno del dueño.
+- **Letea IV-V** sigue muy por debajo del objetivo (8 y 2 %; decisión 3 de la sección 5).
+- Un +5 % de daño solo en II es poco visible para el jugador. El efecto viene de que Letea II pega como III, sin el HP de III.
+
+### 7.5 Qué debe probar el dueño en el móvil (`?god=0`)
+
+1. Letea en I y luego en II, con el set del Asfódelo: ¿II se nota más dura?, ¿algún golpe de Letea II se siente injusto?
+2. Letea II frente a III: ¿III ofrece algo distinto (ataque nuevo) o se siente igual?
+
+### 7.6 Pruebas
+
+- `tests.js boss`: 2 comprobaciones nuevas. (1) Letea II: daño x1,10 en campaña y x1,05 en el reto, con la telegrafía en x1. (2) El HP y los Peligros I y III-V de Letea son iguales en campaña y en el reto. Además, el texto de la comprobación del lote 1 dice ahora "el HP de Letea".
+- `seed`, `diff` y `daily`: **ningún hash cambia**. Las partidas con semilla de jefe se comparan entre dos corridas del mismo código, las normales paran antes del jefe y el reto usa la tabla del reto.

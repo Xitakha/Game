@@ -362,7 +362,13 @@ async function boss() {
   ok(cv.k.join() === '1.75,1.95,2,1.5,1.75' && cv.rk.join() === '1,1.08,1.18,1.5,1.75', 'Karceron: HP x Peligro en campaña ' + cv.k + ' y en el reto ' + cv.rk);
   ok(cv.camp[1].split('/').slice(3).join() === '1.25,1.15' && cv.reto[1].split('/').slice(3).join() === '1.15,1.1', 'Peligro II común: campaña 1,25 / 1,15, reto 1,15 / 1,10 (' + cv.camp[1] + ' | ' + cv.reto[1] + ')');
   ok([0, 2, 3, 4].every(i => cv.camp[i].split('/').slice(1).join() === cv.reto[i].split('/').slice(1).join()) && cv.camp[1].split('/')[2] === cv.reto[1].split('/')[2] && cv.camp[3].split('/')[0] === cv.reto[3].split('/')[0] && cv.camp[4].split('/')[0] === cv.reto[4].split('/')[0],
-    'la capa de campaña no toca Peligro I, III-V comunes, Letea ni Karceron IV-V');
+    'la capa de campaña no toca Peligro I, III-V comunes, el HP de Letea ni Karceron IV-V');
+  // F2 lote 2 (BALANCE-F2.md 7): Letea II daño x1,10 en campaña; el reto conserva x1,05; HP y el resto de Peligros de Letea sin cambios
+  const lv = await E(pc, () => { const B = G.Boss, p0 = G.peligro, d0 = G.daily, e0 = B.e, o = {};
+    const row = () => [1, 2, 3, 4, 5].map(n => { G.peligro = n; B.e = { def: B.DEFS.letea }; const P = B.pel(); return [B.pelDmgOf('letea', n), P.dmg, P.tele, B.pelHpOf('letea', n), B.bossHp('letea')].join('/'); });
+    G.daily = null; o.camp = row(); G.daily = { rules: {} }; o.reto = row(); G.daily = d0; G.peligro = p0; B.e = e0; return o; });
+  ok(lv.camp[1].split('/').slice(0, 3).join() === '1.1,1.1,1' && lv.reto[1].split('/').slice(0, 3).join() === '1.05,1.05,1', 'Letea II: daño x1,10 en campaña y x1,05 en el reto (' + lv.camp[1] + ' | ' + lv.reto[1] + ')');
+  ok([0, 2, 3, 4].every(i => lv.camp[i] === lv.reto[i]) && lv.camp[1].split('/').slice(3).join() === lv.reto[1].split('/').slice(3).join(), 'Letea: HP y Peligro I, III-V iguales en campaña y reto');
   await done(pc, 'boss-campana'); await b.close();
 }
 
