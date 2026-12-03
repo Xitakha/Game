@@ -359,16 +359,26 @@ async function boss() {
     const row = () => [1, 2, 3, 4, 5].map(n => { G.peligro = n; return [B.bossHp('karceron'), B.bossHp('pastor'), B.bossHp('letea'), B.pel().hp, B.pel().dmg].join('/'); });
     G.daily = null; o.camp = row(); o.k = [1, 2, 3, 4, 5].map(n => B.pelHpOf('karceron', n)); G.daily = { rules: {} }; o.reto = row(); o.rk = [1, 2, 3, 4, 5].map(n => B.pelHpOf('karceron', n));
     G.daily = d0; G.peligro = p0; return o; });
-  ok(cv.k.join() === '1.75,1.95,2,1.5,1.75' && cv.rk.join() === '1,1.08,1.18,1.5,1.75', 'Karceron: HP x Peligro en campaña ' + cv.k + ' y en el reto ' + cv.rk);
+  ok(cv.k.join() === '1.75,1.95,2,2,2.2' && cv.rk.join() === '1,1.08,1.18,1.5,1.75', 'Karceron: HP x Peligro en campaña ' + cv.k + ' (lotes 1 y 3) y en el reto ' + cv.rk);
   ok(cv.camp[1].split('/').slice(3).join() === '1.25,1.15' && cv.reto[1].split('/').slice(3).join() === '1.15,1.1', 'Peligro II común: campaña 1,25 / 1,15, reto 1,15 / 1,10 (' + cv.camp[1] + ' | ' + cv.reto[1] + ')');
-  ok([0, 2, 3, 4].every(i => cv.camp[i].split('/').slice(1).join() === cv.reto[i].split('/').slice(1).join()) && cv.camp[1].split('/')[2] === cv.reto[1].split('/')[2] && cv.camp[3].split('/')[0] === cv.reto[3].split('/')[0] && cv.camp[4].split('/')[0] === cv.reto[4].split('/')[0],
-    'la capa de campaña no toca Peligro I, III-V comunes, el HP de Letea ni Karceron IV-V');
+  ok([0, 2, 3, 4].every(i => cv.camp[i].split('/').slice(1).join() === cv.reto[i].split('/').slice(1).join()) && cv.camp[1].split('/')[2] === cv.reto[1].split('/')[2],
+    'la capa de campaña no toca Peligro I, III-V comunes, el Pastor fuera de II ni el HP de Letea');
   // F2 lote 2 (BALANCE-F2.md 7): Letea II daño x1,10 en campaña; el reto conserva x1,05; HP y el resto de Peligros de Letea sin cambios
   const lv = await E(pc, () => { const B = G.Boss, p0 = G.peligro, d0 = G.daily, e0 = B.e, o = {};
     const row = () => [1, 2, 3, 4, 5].map(n => { G.peligro = n; B.e = { def: B.DEFS.letea }; const P = B.pel(); return [B.pelDmgOf('letea', n), P.dmg, P.tele, B.pelHpOf('letea', n), B.bossHp('letea')].join('/'); });
     G.daily = null; o.camp = row(); G.daily = { rules: {} }; o.reto = row(); G.daily = d0; G.peligro = p0; B.e = e0; return o; });
   ok(lv.camp[1].split('/').slice(0, 3).join() === '1.1,1.1,1' && lv.reto[1].split('/').slice(0, 3).join() === '1.05,1.05,1', 'Letea II: daño x1,10 en campaña y x1,05 en el reto (' + lv.camp[1] + ' | ' + lv.reto[1] + ')');
   ok([0, 2, 3, 4].every(i => lv.camp[i] === lv.reto[i]) && lv.camp[1].split('/').slice(3).join() === lv.reto[1].split('/').slice(3).join(), 'Letea: HP y Peligro I, III-V iguales en campaña y reto');
+  // F2 lote 3 (BALANCE-F2.md 8): Peligro IV-V; escalera monótona de HP y daño en campaña para los 6 jefes; Yarlak y Melaria IV-V; el reto sin cambios
+  const lad = await E(pc, () => { const B = G.Boss, d0 = G.daily, o = {};
+    const tab = () => { const t = {}; ['pastor', 'karceron', 'letea', 'yarlak', 'melaria', 'cenizar'].forEach(id => { t[id] = [1, 2, 3, 4, 5].map(n => B.pelHpOf(id, n) + '/' + B.pelDmgOf(id, n)); }); return t; };
+    G.daily = null; o.camp = tab(); G.daily = { rules: {} }; o.reto = tab(); G.daily = d0; return o; });
+  const mono = a => a.every((x, i) => i === 0 || (+x.split('/')[0] >= +a[i - 1].split('/')[0] && +x.split('/')[1] >= +a[i - 1].split('/')[1]));
+  const bad = Object.keys(lad.camp).filter(id => !mono(lad.camp[id]));
+  ok(bad.length === 0, 'campaña: HP y daño por Peligro no decrecen en ningún jefe' + (bad.length ? ' -> ' + bad.map(id => id + ' ' + lad.camp[id].join(' ')).join(' | ') : ''));
+  ok(['yarlak', 'melaria'].every(id => lad.camp[id].map(x => x.split('/')[0]).join() === '1,1.25,1.3,1.7,1.85' && lad.reto[id].map(x => x.split('/')[0]).join() === '1,1.15,1.3,1.5,1.75'), 'Yarlak y Melaria: HP x Peligro en campaña 1/1,25/1,3/1,7/1,85 y en el reto la tabla común (' + lad.camp.yarlak.join(' ') + ')');
+  ok(lad.camp.letea.slice(2).join() === lad.reto.letea.slice(2).join() && lad.camp.letea[0] === lad.reto.letea[0] && lad.camp.pastor.slice(2).join() === lad.reto.pastor.slice(2).join() && lad.camp.cenizar.join() === lad.reto.cenizar.join(), 'lote 3: Letea (I, III-V), Pastor (III-V) y Cenizar iguales en campaña y reto');
+  ok(['karceron', 'yarlak', 'melaria'].every(id => lad.reto[id].slice(3).map(x => x.split('/')[0]).join() === '1.5,1.75'), 'reto: Karceron, Yarlak y Melaria siguen con HP x1,5 / x1,75 en IV-V');
   await done(pc, 'boss-campana'); await b.close();
 }
 

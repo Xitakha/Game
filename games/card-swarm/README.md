@@ -161,6 +161,14 @@ Media de los 5 biomas, I/II/III: 69/61/48 -> 63/52/40 % (objetivo del dueño 50/
 | Letea, daño en Peligro II (`G.Boss.CAMP.boss.letea.pelOver[2].dmg`) | x1,05 | x1,10 | II 51 -> 41 % (I 55 % y III 40 % sin cambio); I frente a II por pares 16 / 2 (p = 0,001), antes 12 / 8 |
 Perilla nueva de exploración: `?dev=1&campx=<jefe>.hp<N>:<v>,<jefe>.<campo><N>:<v>` (pisa la capa de campaña de un jefe).
 
+### F2 lote 3 (studio/docs/BALANCE-F2.md, sección 8): Peligro IV-V en campaña
+| Valor (`G.Boss.CAMP.boss.<jefe>.pelHp`, IV / V) | Antes | Después | Bot hábil (n=48), IV y V, antes -> después |
+|---|---|---|---|
+| Karceron | 1,5 / 1,75 (menos que III, 2,0) | 2,0 / 2,2 | 40 -> 19 %, 21 -> 15 % |
+| Yarlak | 1,5 / 1,75 | 1,7 / 1,85 | 40 -> 25 %, 23 -> 17 % |
+| Melaria | 1,5 / 1,75 | 1,7 / 1,85 | 40 -> 27 %, 27 -> 17 % |
+Media de los 5 biomas: IV 28 -> 19 %, V 17 -> 12 % (objetivo 20 / 10). Letea, Pastor y Cenizar sin cambios; reto diario sin cambios.
+
 ## Guardado y PWA (herencia del clásico, ya retirado de `main`)
 - **Guardado a prueba de pérdidas (T-F1-11, sigue en v12):** el texto lleva una suma `"_sum"`; cada escritura copia antes la versión anterior a `.reciente` (y por fecha a `.dia` / `.semana`) y comprueba leyendo; con la cuota llena libera lo prescindible y reintenta, y si no puede sigue en memoria y avisa. Al arrancar, un principal ausente, truncado o alterado se recupera de la copia válida más nueva (o de la segunda copia en IndexedDB) con aviso al jugador; un guardado de una versión futura no se pisa. Ajustes > Copias lista y restaura copias; la importación rechaza `__proto__`, textos enormes, valores fuera de rango y versiones futuras, y neutraliza `<` `>`. Recordatorio de exportar cada 10 expediciones (en iPhone sin instalar, aviso propio). **Otro dominio** (portal, itch, TWA): cada origen tiene su almacenamiento, así que el guardado no viaja solo: Exportar en el origen viejo e Importar en el nuevo. Pruebas: `tests.js save2`.
 - Guardado en `localStorage` `swarmhand.fusion.save`. El guardado clásico `swarmhand.save` (y sus copias `.v2`-`.v8`) NO se lee, migra ni borra: queda intacto por si se reabre el clásico.
