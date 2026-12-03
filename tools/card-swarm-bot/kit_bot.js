@@ -109,16 +109,17 @@ const ADV = ([n, react]) => {
     if (inBoss) { inp.keys.KeyA = inp.keys.KeyD = inp.keys.KeyW = inp.keys.KeyS = false; F.auto = true; }
     else { if (inp.joy && inp.joy.active) inp.joy.active = false; if (G.state === 'play' && M.k++ % react === 0) move(); }
     const t0 = G.time; G.step(); if (G.time !== t0) i++;
+    if (window.__R && window.__R.biome === 'crater' && G.state === 'play' && G.Boss.combatT > +(window.__capMs || 1950000) && G.Boss.e && !G.Boss.e.dead) G.finish(false);   // Asalto: sin desenlace tras ~32 min de pelea el bot abandona (bt >= 1950 en el CSV; el lote se cortaba igual a ~2000 s)
     const p = G.player; if (p.hp < M.minHp) M.minHp = p.hp;
     if (G.cold && G.cold.v > M.coldMax) M.coldMax = G.cold.v;
   }
-  const st = { st: G.state, t: Math.round(G.runT / 1000), won: !!G.won };
+  const st = { st: G.state, t: Math.round(G.runT / 1000), won: !!G.won, dbg: [G.time | 0, (G.Boss.combatT | 0), G.Boss.e ? Math.round(G.Boss.e.hp) : -1, G.player ? Math.round(G.player.hp) : -1, G.player && G.player.dead, G.bossDead, !!(G.Cine && G.Cine.active && G.Cine.active()), G.Boss.dying ? 1 : 0].join('/') };
   if (G.state === 'gameover') {
     const r = G.Daily.endRes, sc = r ? r.sc : {}, A = G.Armor && G.Armor.run;
     const sig = (F.stats && F.stats.uses && F.stats.uses[M.sig]) || 0;
     const be = G.Boss.e, asl = !r && be;   // Asalto (sin reto): medalla 3 = victoria, 1 = derrota; bossFrac = vida quitada al jefe
     Object.assign(st, { medal: asl ? (G.won ? 3 : 1) : sc.medal, score: sc.total || 0, base: sc.base || 0, bossFrac: asl ? Math.round(100 * (1 - Math.max(0, be.hp) / be.maxHp)) : Math.round((sc.bossFrac || 0) * 100), parts: sc.parts || 0, kills: G.kills, lvl: G.player.level,
-      minHp: Math.round(M.minHp), blk: A && A.raw ? Math.round(100 * A.blocked / A.raw) : 0, sig, fus: (F.stats.fusions || []).map(f => f.id).join('+'), bt: Math.round((sc.bt || 0) / 1000), coldMax: Math.round(M.coldMax) });
+      minHp: Math.round(M.minHp), blk: A && A.raw ? Math.round(100 * A.blocked / A.raw) : 0, sig, fus: (F.stats.fusions || []).map(f => f.id).join('+'), bt: asl ? Math.round(G.Boss.combatT / 1000) : Math.round((sc.bt || 0) / 1000), coldMax: Math.round(M.coldMax) });
   }
   return st;
 };
@@ -151,7 +152,7 @@ const pc = x => Math.round(x * 100);
     R = await pg.evaluate(SETUP, [c.kit, c.biome, c.pel, c.muts, SEED, idx, DAILY, { on: BOSSBOT, assault: ASSAULT, hor: +env.BHOR || 0, react: BREACT, mistakes: BMIST, pow: env.KITPOW || '', nodes: env.KITNODES || '', armor: env.KITARMOR || '', anchor: env.KITANCHOR || '', sig: env.KITSIG || '', dish: env.KITDISH || '', pf: env.KITPF || '' }]);
     for (let k = 0; k < 40; k++) { r = await pg.evaluate(ADV, [3000, REACT]); if (r.st === 'gameover') break; }
     } finally { await ctx.close().catch(() => {}); }   // siempre se cierra el contexto (antes, un fallo de carga dejaba renderizadores vivos y agotaba la memoria)
-    if (!r || r.st !== 'gameover') throw new Error('partida sin terminar');
+    if (!r || r.st !== 'gameover') throw new Error('partida sin terminar (estado ' + (r && r.st) + ', t ' + (r && r.t) + ', ' + (r && r.dbg) + ')');
     r = Object.assign(r, { R, errs: errs.length, idx }); res[ci].push(r);
     const lab = DAILY ? `${R.kit}/${R.biome}/P${R.peligro}/${R.mut || '-'}` : `${c.kit}/${c.biome}/P${c.pel}/${c.muts.join('+') || '-'}`;
     console.log(`${lab} #${idx} dia=${R.day} acomp=${R.comp}: ${r.won ? 'ORO' : ['part', 'bronce', 'plata', 'oro'][r.medal] || r.st} t=${r.t}s pts=${r.score} jefe=${r.bossFrac}% min=${r.minHp} blk=${r.blk}% firma=${r.sig} errs=${r.errs}`);

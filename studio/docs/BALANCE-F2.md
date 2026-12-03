@@ -474,7 +474,7 @@ Escalera de la campaña tras los lotes 1-3 (bot hábil, %):
 
 - **Karceron salta de 50 % en III a 19 % en IV.** La escalera de HP ya es correcta, pero el salto en victorias es el más grande del juego: IV suma daño x1,3, Furia a 120 s y rebrote de partes. Para el bot, IV queda en el objetivo bruto (20 %), sin margen. Si el humano esquiva peor, puede sentirse como un muro. La alternativa sería quitar HP en III, pero eso **baja la dificultad** de III y se fue del objetivo en el lote 1. Decisión del dueño tras jugarlo.
 - Con n=48 por celda, IV-V de Yarlak y Melaria no son significativos uno a uno. El efecto conjunto sí lo es en IV (p < 0,001).
-- **Cenizar sin medir** (el banco no cubre el Asalto). Su tabla ya crecía, así que no se tocó.
+- **Cenizar sin medir** (el banco no cubre el Asalto). Su tabla ya crecía, así que no se tocó. (Medido en el lote 4, sección 9.)
 - El Portal mostrará "HP jefe x2,00" en III y en IV para Karceron (iguales, pero ya no decrecientes) y "x2,20" en V.
 
 ### 8.5 Qué debe probar el dueño en el móvil (`?god=0`)
@@ -490,3 +490,125 @@ Escalera de la campaña tras los lotes 1-3 (bot hábil, %):
   - La comprobación "la capa no toca..." ya no compara Karceron IV-V entre modos, porque ahora cambia a propósito.
   - 4 comprobaciones nuevas: HP y daño no decrecen en ningún jefe en campaña; los valores de Yarlak y Melaria en campaña y en el reto; Letea (I, III-V), Pastor (III-V) y Cenizar iguales en los dos modos; el reto mantiene x1,5 / x1,75 en IV-V para Karceron, Yarlak y Melaria.
 - `seed`, `diff` y `daily`: **ningún hash cambia**, por las mismas razones de los lotes 1 y 2.
+
+## 9. Lote 4: Cenizar en el Asalto, Yarlak y Melaria en Peligro I, regla de esquiva y lo que queda sin medir
+
+**Objetivos medibles:**
+- Cenizar (Asalto al Cráter, campaña): victoria del bot hábil, por Peligro, cerca de 50/40/30/20/10 con el margen habitual (~+10, es decir, ~60/50/40/30/20). Solo se ajusta si una celda queda a más de 15 puntos o si un escalón no es monótono. Los cambios van en `S.CAMP`, solo en campaña.
+- Yarlak y Melaria en Peligro I: ~60 % (50 + margen), sin quedar por debajo de II.
+- Regla de esquiva (tele >= 250 + 1000 x salida / 190 ms; hielo: 470 + ...) comprobada por prueba automática sobre todos los ataques con salida declarada, en Peligro I-V, en campaña y en el reto.
+- Letea y el reto diario no cambian.
+
+**Método:**
+- `kit_bot.js` tiene un modo nuevo, `ASSAULT=1`. Arranca el Asalto real (`G.launchReq` con `mode:'hunt'`, `final:true`) con:
+  - los 8 kits con armadura T6 +3 y 21 PF;
+  - el mazo de las 2 etiquetas del kit más las neutrales;
+  - esquiva del jefe con ráfaga y horizonte de 2,8 s (`BHOR`).
+- Si la pelea pasa de 32,5 min de combate (`__capMs`, 1950 s), cuenta como derrota ("tablas"). Sin ese tope, 25 de 240 partidas no terminaban.
+- n=48 por celda y semilla. Cenizar I-III con 2 bloques de semillas (n=96). Comparación por pares con McNemar exacto. IC95 de Wilson.
+- Guion: `lote_l4.sh`. Datos: `l4_cenizar.csv` (semilla 1) y `l4_cenizar_s2.csv` (semilla 2, I-III).
+
+### 9.1 Cenizar antes del cambio (medido)
+
+| Peligro | n | victoria % (IC95) | tablas (>= 32,5 min) | objetivo + margen |
+|---|---|---|---|---|
+| I | 96 | 70 (60-78) | 9 | 60 |
+| II | 96 | **75 (65-83)** | 3 | 50 |
+| III | 96 | 53 (43-63) | 12 | 40 |
+| IV | 48 | 33 (22-47) | 7 | 30 |
+| V | 48 | 27 (17-41) | 3 | 20 |
+
+**Diagnóstico.**
+- II no era más difícil que I. Por pares, I frente a II: 11 / 16 (p = 0,44). Además, II quedaba 25 puntos por encima de su objetivo.
+- La causa: Cenizar tiene tabla propia (HP 1 / 1,1 / 1,2 / 1,3 / 1,4; daño 1 / 1,05 / 1,1 / 1,15 / 1,2) y no recibe la subida común de II de la capa de campaña (lote 1).
+- III-V quedan a 3-13 puntos de su objetivo con margen: dentro de la regla, no se tocan.
+- Por semillas, II salió 67 % con la semilla 1 y 83 % con la semilla 2. Es el ruido normal con n=48 (±13), y por eso este lote usa n=96 en I-III.
+
+### 9.2 Exploración de Cenizar II (`?campx=`, n=96, por pares con la base)
+
+| Variante II (HP / daño) | victoria % (IC95) | solo base / solo variante | ¿monótona? |
+|---|---|---|---|
+| base 1,1 / 1,05 | 75 (65-83) | | no (II >= I) |
+| daño 1,20 | 61 (51-71) | 18 / 5 (p = 0,011) | **no**: daño de II mayor que el de III (1,1). Descartada |
+| daño 1,10 (n=48, semilla 1) | 69 | 2 / 3 | sin efecto medible |
+| HP 1,2 / daño 1,1 (igual que III) | 50 (40-60) | 29 / 5 | sí, pero 21 tablas de 96 (base: 3) |
+| **HP 1,15 / daño 1,1** (elegida) | **55 (45-65)** | **26 / 7 (p = 0,001)** | sí |
+
+### 9.3 Qué cambia (solo campaña, `src/boss.js`, `S.CAMP.boss`)
+
+| Valor | Antes | Después |
+|---|---|---|
+| Cenizar, HP x Peligro (`cenizar.pelHp`) | 1 / **1,1** / 1,2 / 1,3 / 1,4 | 1 / **1,15** / 1,2 / 1,3 / 1,4 |
+| Cenizar, daño en II (`cenizar.pelOver[2].dmg`) | x1,05 | x1,10 (igual que III) |
+| Yarlak, HP en I (`yarlak.pelHp[1]`) | x1,0 | x1,15 |
+| Melaria, HP en I (`melaria.pelHp[1]`) | x1,0 | x1,15 |
+
+- No cambia ninguna telegrafía.
+- La perilla `?cphp5=` (HP de Cenizar en V) ahora solo actúa en el reto: en campaña manda la tabla de la capa.
+
+### 9.4 Yarlak y Melaria en Peligro I (n=48, por pares con `peligro_campana.csv`)
+
+| Variante | Tundra (Yarlak) | solo antes / solo variante | Panal (Melaria) | solo antes / solo variante |
+|---|---|---|---|---|
+| base x1,0 | 79 (66-88) | | 77 (63-87) | |
+| **x1,15** (elegida) | **65 (50-77)** | 12 / 5 (p = 0,14) | **69 (55-80)** | 7 / 3 (p = 0,34) |
+| x1,3 | 50 | 16 / 2 (p = 0,001) | 50 | 15 / 2 (p = 0,002) |
+
+- Con x1,3, I quedaba por debajo de II (62 / 60 %). Por eso elijo x1,15, que es menos que II (x1,25) y mantiene la escalera.
+- Juntos (n=96), la bajada es 19 / 8 (p = 0,052): está en el borde. Por separado, ninguno es significativo.
+- I queda 5-9 puntos por encima de 60 y muy cerca de II (65 frente a 62; 69 frente a 60).
+
+### 9.5 Verificación con el código nuevo (`lote_l4_verifica.sh`, `l4v_cenizar_s1/_s2.csv`, `l4v_camp.csv`, `l4v_reto.csv`; 376 partidas, 0 errores)
+
+- Cenizar II, n=96: idéntica, partida por partida, a la variante elegida (96 / 96).
+- Controles Cenizar I y III (32): idénticos a `l4_cenizar.csv`.
+- Tundra y Panal I: idénticos a `l4_Y115.csv` y `l4_M115.csv` (48 + 48).
+- Letea I-V (80): idéntica a `l3v_camp.csv`.
+- Tundra y Panal II (32): idénticos a `l1v_camp.csv`.
+- Reto real, días 20401-20440 sin perillas: los 40 días son idénticos a `kits2/reto_real_r2_k2.csv` (16 Oros).
+
+Escalera de Cenizar después del cambio (bot hábil, %): **I 70, II 55, III 53, IV 33, V 27** (objetivo + margen: 60/50/40/30/20).
+
+**Resultado.**
+- **Sube la dificultad** de Cenizar II (-20 puntos) y de Yarlak y Melaria I (-14 y -8).
+- II de Cenizar ya es más difícil que I (por pares 25 / 11, p = 0,03).
+- II y III quedan casi iguales (55 frente a 53; por pares 14 / 16). Es monótono en valores, pero el escalón II-III no se nota en el bot.
+
+### 9.6 Regla de esquiva (medido, `tests.js boss`)
+
+- Prueba nueva: recorre `G.Boss.ATKS` con salida declarada (`G.Boss.EXIT`) x Peligro I-V x campaña y reto, con `S.teleMs` (exportado para la prueba). Son 450 telegrafías, y todas cumplen la regla.
+- `y_cornada` da 891 ms frente a 891,05 por el redondeo de `teleMs`. La prueba tolera 1 ms.
+- Los lotes 1-4 no cambian ningún `tele` ni ninguna salida, porque la capa de campaña solo toca HP y daño. El `tele: 1` de los `pelOver` de Karceron, Letea y Cenizar sigue igual.
+- **Sin cubrir por la prueba:**
+  - 15 ataques sin salida declarada: invocaciones y mecánicas de arena (`llamada`, `k_penitentes`, `l_sumersion`, `l_marea`, `l_planideras`, `y_llamada`, `m_llamada`, `m_panal`, `m_jalea`, `c_llamada`, `c_requiem`, `c_coro`, `c_invierno`, `c_enjambre`, `c_chain`);
+  - los avisos propios de Cenizar (`Z.evTele`);
+  - los minijefes y las familias de la horda.
+  
+  Para cubrirlos habría que declararles salida.
+
+### 9.7 Riesgos
+
+- **Las peleas con Cenizar duran mucho más de lo diseñado** (medido en el bot). La victoria típica llega a 15-24 min de combate (mediana; II nuevo: 23 min), frente a 10,5-11,5 min de diseño. Además, entre el 3 y el 21 % de las partidas por celda acaban en tablas. Con el cambio, II pasa de 3 a 14 tablas de 96.
+  - No hay enfurecimiento final que cierre la pelea.
+  - Puede ser cosa del bot (esquiva mucho y pega poco), pero también puede ser un problema real de ritmo. Bajar el HP acortaría la pelea, pero **bajaría la dificultad**: es decisión del dueño, con playtest.
+- El escalón II-III de Cenizar es plano en el bot (55 frente a 53).
+- I de Yarlak y Melaria queda muy cerca de II.
+- Con n=48, Cenizar IV-V tienen ±13 puntos.
+
+### 9.8 Qué queda sin medir (no empezado)
+
+| Tarea | Qué falta | Por qué importa |
+|---|---|---|
+| **T-F2-01, banco completo** | `kit_bot.js` en modo campaña con botín real (`L.endRun`), tier +3 y -1, perfil torpe, muerte por fuente, humo en CI. El modo Asalto ya existe (`ASSAULT=1`) | Todo este documento usa un hábil con equipo coherente; falta el jugador medio |
+| **Corrosión del Virote (T-F2-04)** | Tiempo de pelea con y sin Virote (`?corr=`) en 3 jefes, por pares | Valor de diseño sin medir (+20/25 %, jefes +10/12 %) |
+| **Coste del primer Pastor** | Expediciones y minutos hasta la primera victoria sobre el Pastor desde una cuenta nueva (economía real) | Es la primera barrera del juego; el banco empieza con kits ya hechos |
+| **Horas reales (`playMs`)** | `Save.data.stats.playMs` del dueño y del playtest (T-F2-05/06) frente al simulador de 16 h | Las horas estimadas no están contrastadas con un humano |
+| Duración del Asalto con humano | Minutos de combate de Cenizar con `?god=0` | El bot da 15-24 min de mediana; el diseño, 10,5-11,5 |
+
+### 9.9 Pruebas
+
+- `tests.js boss`:
+  - Cambia la comprobación de Yarlak y Melaria (campaña 1,15 / 1,25 / 1,3 / 1,7 / 1,85).
+  - La de Cenizar compara entre modos solo I y III-V.
+  - Hay 2 comprobaciones nuevas: Cenizar II (1,15 / 1,1 en campaña y 1,1 / 1,05 en el reto) y la regla de esquiva.
+- `seed`, `diff` y `daily`: hashes, ver el informe del lote.
