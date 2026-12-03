@@ -81,8 +81,10 @@
   var CAMP = S.CAMP = {
     pel: { 2: { hp: 1.25, dmg: 1.15 } },                              // Peligro II (antes 1,15 / 1,10): en Bosque, Cripta y Asfódelo II no era más difícil que I
     boss: {
-      karceron: { pelHp: [null, 1.75, 1.95, 2.0, 1.5, 1.75] },   // Karceron I-III (antes 1,0 / 1,08 / 1,18; bot hábil 96 / 94 / 92 %); IV-V sin cambios
-      letea: { pelOver: { 2: { dmg: 1.10 } } }                    // F2 lote 2 (BALANCE-F2.md 7): Letea II daño x1,05 -> x1,10 (bot hábil II 51 -> 41 %, I 55 %; antes II = I)
+      karceron: { pelHp: [null, 1.75, 1.95, 2.0, 2.0, 2.2] },    // Karceron I-III (lote 1; antes 1,0 / 1,08 / 1,18; bot hábil 96 / 94 / 92 %) y IV-V (lote 3; antes 1,5 / 1,75: IV tenía menos HP que III)
+      letea: { pelOver: { 2: { dmg: 1.10 } } },                   // F2 lote 2 (BALANCE-F2.md 7): Letea II daño x1,05 -> x1,10 (bot hábil II 51 -> 41 %, I 55 %; antes II = I). IV-V: techo de expertos, no se toca
+      yarlak: { pelHp: [null, 1.0, 1.25, 1.3, 1.7, 1.85] },      // F2 lote 3 (BALANCE-F2.md 8): IV-V x1,5 / x1,75 -> x1,7 / x1,85 (I-III = la tabla común de campaña)
+      melaria: { pelHp: [null, 1.0, 1.25, 1.3, 1.7, 1.85] }      // F2 lote 3: igual que Yarlak
     }
   };
   if (G.pelx) G.pelx.split(',').forEach(function (kv) {   // ?pelx= también pisa la capa de campaña (si no, en campaña no se vería)

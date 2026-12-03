@@ -1,6 +1,6 @@
 # Balance general F2 de Swarm Hand: diagnóstico y plan
 
-Autor: balance-designer. Estado: diagnóstico (secciones 1-5, 1.840 partidas con bot) y **lotes 1 y 2 aplicados**: sección 6 (Karceron I-III y Peligro II) y sección 7 (Letea II). Los dos solo afectan a la campaña; el reto diario no cambia.
+Autor: balance-designer. Estado: diagnóstico (secciones 1-5, 1.840 partidas con bot) y **lotes 1-3 aplicados**: sección 6 (Karceron I-III y Peligro II), sección 7 (Letea II) y sección 8 (Peligro IV-V de Karceron, Yarlak y Melaria). Los tres solo afectan a la campaña; el reto diario no cambia.
 
 Resumen:
 - Con el bot hábil y sin inmortalidad, la victoria media es **69 / 61 / 48 / 28 / 17 %** en Peligro I-V. Los objetivos son 50/40/30/20/10. Queda **por encima en los cinco niveles**, con +18 a +21 puntos en I-III y +7 a +8 en IV-V. Ningún intervalo toca el objetivo.
@@ -399,3 +399,94 @@ Tabla de la campaña tras los lotes 1 y 2 (bot hábil). Para Letea uso n=96; el 
 
 - `tests.js boss`: 2 comprobaciones nuevas. (1) Letea II: daño x1,10 en campaña y x1,05 en el reto, con la telegrafía en x1. (2) El HP y los Peligros I y III-V de Letea son iguales en campaña y en el reto. Además, el texto de la comprobación del lote 1 dice ahora "el HP de Letea".
 - `seed`, `diff` y `daily`: **ningún hash cambia**. Las partidas con semilla de jefe se comparan entre dos corridas del mismo código, las normales paran antes del jefe y el reto usa la tabla del reto.
+
+---
+
+## 8. Lote 3 aplicado: Peligro IV y V (aprobado por el dueño)
+
+**Objetivos medibles:**
+- En campaña, la escalera es monótona para los 6 jefes: el HP y el daño en IV son >= que en III, y en V >= que en IV. El Portal muestra valores crecientes.
+- Victoria del bot hábil hacia 20 % en IV y 10 % en V, con el margen habitual (~+10). V no debe bajar de ~8-10 % e IV no debe ser más fácil que III.
+- Letea no se toca en ningún Peligro (decisión del dueño: IV-V, 8 y 2 %, son el techo para expertos). El reto diario no cambia.
+
+**Diagnóstico.** Antes del lote, solo Karceron rompía la escalera: x2,0 de HP en III frente a x1,5 en IV y x1,75 en V (por el lote 1). Pastor, Yarlak y Melaria usan la tabla común, que ya crecía. Cenizar y Letea tienen tablas propias crecientes. Victoria en IV / V: Pastor 15 / 10 (ya en el objetivo), Karceron 40 / 21, Yarlak 40 / 23 y Melaria 40 / 27, los tres 10-20 puntos por encima.
+
+### 8.1 Qué cambia (solo campaña, `src/boss.js`, `S.CAMP.boss`, leído por `S.bossHp` -> `S.pelHpOf`)
+
+| Jefe | HP x Peligro I / II / III / IV / V, antes | después |
+|---|---|---|
+| Karceron | 1,75 / 1,95 / 2,0 / **1,5 / 1,75** | 1,75 / 1,95 / 2,0 / **2,0 / 2,2** |
+| Yarlak | 1 / 1,25 / 1,3 / **1,5 / 1,75** (tabla común de campaña) | 1 / 1,25 / 1,3 / **1,7 / 1,85** |
+| Melaria | igual que Yarlak | 1 / 1,25 / 1,3 / **1,7 / 1,85** |
+
+- No cambia ningún daño ni ninguna telegrafía: la regla de esquiva no se ve afectada.
+- I-III de Yarlak y Melaria repiten la tabla común de campaña (ahora escrita en su `pelHp`); el control lo confirma, partida por partida.
+- Pastor, Letea y Cenizar no cambian.
+- Arreglo en la perilla `?campx=`: para un jefe sin `pelHp` propio, partía de la tabla del reto en vez de la de campaña en II. Solo afectaba a la exploración.
+
+### 8.2 Exploración (`lote_l3_explora.sh`, campaña forzada, n=48 por celda, por pares con `peligro_campana.csv`)
+
+| Variante (HP IV / V) | IV | V | solo antes / solo variante (IV; V) |
+|---|---|---|---|
+| Karceron base 1,5 / 1,75 | 40 | 21 | |
+| K3: 2,0 / 2,2 (**elegida**: el mínimo para que IV >= III) | 19 | 15 | 12 / 2 (p = 0,013); 5 / 2 |
+| K1: 2,05 / 2,2 | 19 | 15 | 13 / 3; 5 / 2 |
+| K2: 2,2 / 2,45 | 19 | 17 | 15 / 5; 5 / 3 |
+| Yarlak base 1,5 / 1,75 | 40 | 23 | |
+| **Y1: 1,7 / 1,85** (elegida) | 25 | 17 | 11 / 4 (p = 0,12); 8 / 5 |
+| Y2: 1,85 / 2,0 | 17 | 15 | 15 / 4 (p = 0,02); 7 / 3 |
+| Melaria base 1,5 / 1,75 | 40 | 27 | |
+| **M1: 1,7 / 1,85** (elegida) | 27 | 17 | 8 / 2 (p = 0,11); 7 / 2 |
+| M2: 1,85 / 2,0 | 23 | 23 | 11 / 3; 4 / 2 |
+
+En Karceron IV no hay margen: con cualquier HP >= III, IV cae al 19 %. Las tres variantes dan lo mismo, así que me quedo con la más pequeña que cumple la escalera. Para Yarlak y Melaria elegí los mismos valores (1,7 / 1,85): quedan en el margen del bot (25-27 % en IV y 17 % en V), son fáciles de leer y no se pasan. Con Y2 y M2, IV bajaba al 17-23 %.
+
+### 8.3 Verificación con el código nuevo (`lote_l3_verifica.sh`, `l3v_camp.csv`, `l3v_reto.csv`; 488 partidas, 0 errores)
+
+**Controles (medido):**
+- Las 288 partidas de Cripta, Tundra y Panal en IV-V son idénticas a las variantes K3, Y1 y M1.
+- Letea I-V (80 partidas), Bosque IV-V (32) y Cripta, Tundra y Panal III (48) son idénticos, partida por partida, a la campaña de antes.
+- Reto real, días 20401-20440 sin perillas: los 40 días son idénticos a `kits2/reto_real_r2_k2.csv` (16 Oros).
+
+| bioma (jefe) | IV antes | **IV después** | V antes | **V después** | IV: solo antes / solo después | V: solo antes / solo después |
+|---|---|---|---|---|---|---|
+| Cripta (Karceron) | 40 (27-54) | **19 (10-32)** | 21 (12-34) | **15 (7-27)** | 12 / 2 (p = 0,013) | 5 / 2 (p = 0,45) |
+| Tundra (Yarlak) | 40 (27-54) | **25 (15-39)** | 23 (13-37) | **17 (9-30)** | 11 / 4 (p = 0,12) | 8 / 5 (p = 0,58) |
+| Panal (Melaria) | 40 (27-54) | **27 (17-41)** | 27 (17-41) | **17 (9-30)** | 8 / 2 (p = 0,11) | 7 / 2 (p = 0,18) |
+| los 3 juntos (n=144) | 40 (33-48) | **24 (18-32)** | 25 (19-33) | **17 (11-24)** | 31 / 8 (p < 0,001) | 20 / 9 (p = 0,06) |
+| Bosque y Asfódelo | 15 y 8 | sin cambio | 10 y 2 | sin cambio | idénticas | idénticas |
+| **media de los 5 biomas** (n=240) | 28 (23-34) | **19 (14-24)** | 17 (13-22) | **12 (9-17)** | | |
+| objetivo | 20 | | 10 | | | |
+
+**Resultado.** **Sube la dificultad** de IV (-9 puntos de media) y de V (-5). En los tres jefes juntos, la bajada de IV es clara (p < 0,001); la de V está en el borde (p = 0,06). Por jefe, con n=48, solo Karceron IV es significativo por separado. La media queda en 19 % en IV y 12 % en V, casi en el objetivo bruto. Ningún jefe tocado baja del 15 % en V.
+
+Escalera de la campaña tras los lotes 1-3 (bot hábil, %):
+
+| bioma (jefe) | I | II | III | IV | V |
+|---|---|---|---|---|---|
+| Bosque (Pastor) | 42 | 29 | 19 | 15 | 10 |
+| Cripta (Karceron) | 67 | 54 | 50 | 19 | 15 |
+| Asfódelo (Letea) | 55 | 41 | 40 | 8 | 2 |
+| Tundra (Yarlak) | 79 | 62 | 44 | 25 | 17 |
+| Panal (Melaria) | 77 | 60 | 52 | 27 | 17 |
+
+### 8.4 Riesgos
+
+- **Karceron salta de 50 % en III a 19 % en IV.** La escalera de HP ya es correcta, pero el salto en victorias es el más grande del juego: IV suma daño x1,3, Furia a 120 s y rebrote de partes. Para el bot, IV queda en el objetivo bruto (20 %), sin margen. Si el humano esquiva peor, puede sentirse como un muro. La alternativa sería quitar HP en III, pero eso **baja la dificultad** de III y se fue del objetivo en el lote 1. Decisión del dueño tras jugarlo.
+- Con n=48 por celda, IV-V de Yarlak y Melaria no son significativos uno a uno. El efecto conjunto sí lo es en IV (p < 0,001).
+- **Cenizar sin medir** (el banco no cubre el Asalto). Su tabla ya crecía, así que no se tocó.
+- El Portal mostrará "HP jefe x2,00" en III y en IV para Karceron (iguales, pero ya no decrecientes) y "x2,20" en V.
+
+### 8.5 Qué debe probar el dueño en el móvil (`?god=0`)
+
+1. Karceron en III y luego en IV: ¿IV es un muro injusto o un reto?
+2. Yarlak y Melaria en IV: ¿la pelea dura demasiado? Tienen un 13 % más de vida que antes.
+3. Mirar en el Portal que los multiplicadores de HP y daño crezcan de I a V en cada jefe.
+
+### 8.6 Pruebas
+
+- `tests.js boss`:
+  - Se actualiza la comprobación del HP de Karceron (campaña 1,75 / 1,95 / 2 / 2 / 2,2).
+  - La comprobación "la capa no toca..." ya no compara Karceron IV-V entre modos, porque ahora cambia a propósito.
+  - 4 comprobaciones nuevas: HP y daño no decrecen en ningún jefe en campaña; los valores de Yarlak y Melaria en campaña y en el reto; Letea (I, III-V), Pastor (III-V) y Cenizar iguales en los dos modos; el reto mantiene x1,5 / x1,75 en IV-V para Karceron, Yarlak y Melaria.
+- `seed`, `diff` y `daily`: **ningún hash cambia**, por las mismas razones de los lotes 1 y 2.
