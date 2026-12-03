@@ -155,6 +155,12 @@ Solo en campaña (`G.Boss.CAMP`, `S.campOn()`; el reto diario conserva la tabla 
 | Karceron `pelHp` I-V | 1 / 1,08 / 1,18 / 1,5 / 1,75 | 1,75 / 1,95 / 2,0 / 1,5 / 1,75 | I 96 -> 67 %, II 94 -> 54 %, III 92 -> 50 %, IV-V sin cambio (40 y 21 %) |
 Media de los 5 biomas, I/II/III: 69/61/48 -> 63/52/40 % (objetivo del dueño 50/40/30; el bot hábil sobreestima).
 
+### F2 lote 2 (studio/docs/BALANCE-F2.md, sección 7): Letea II en campaña
+| Valor | Antes | Después | Bot hábil (n=96), antes -> después |
+|---|---|---|---|
+| Letea, daño en Peligro II (`G.Boss.CAMP.boss.letea.pelOver[2].dmg`) | x1,05 | x1,10 | II 51 -> 41 % (I 55 % y III 40 % sin cambio); I frente a II por pares 16 / 2 (p = 0,001), antes 12 / 8 |
+Perilla nueva de exploración: `?dev=1&campx=<jefe>.hp<N>:<v>,<jefe>.<campo><N>:<v>` (pisa la capa de campaña de un jefe).
+
 ## Guardado y PWA (herencia del clásico, ya retirado de `main`)
 - **Guardado a prueba de pérdidas (T-F1-11, sigue en v12):** el texto lleva una suma `"_sum"`; cada escritura copia antes la versión anterior a `.reciente` (y por fecha a `.dia` / `.semana`) y comprueba leyendo; con la cuota llena libera lo prescindible y reintenta, y si no puede sigue en memoria y avisa. Al arrancar, un principal ausente, truncado o alterado se recupera de la copia válida más nueva (o de la segunda copia en IndexedDB) con aviso al jugador; un guardado de una versión futura no se pisa. Ajustes > Copias lista y restaura copias; la importación rechaza `__proto__`, textos enormes, valores fuera de rango y versiones futuras, y neutraliza `<` `>`. Recordatorio de exportar cada 10 expediciones (en iPhone sin instalar, aviso propio). **Otro dominio** (portal, itch, TWA): cada origen tiene su almacenamiento, así que el guardado no viaja solo: Exportar en el origen viejo e Importar en el nuevo. Pruebas: `tests.js save2`.
 - Guardado en `localStorage` `swarmhand.fusion.save`. El guardado clásico `swarmhand.save` (y sus copias `.v2`-`.v8`) NO se lee, migra ni borra: queda intacto por si se reabre el clásico.
