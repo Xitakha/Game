@@ -98,7 +98,7 @@
     m0[1].split(',').forEach(function (kv) {
       var a = /^(\w+)\.([a-z]+)(\d):([\d.]+)$/.exec(kv); if (!a || !DEFS[a[1]]) return;
       var cb = CAMP.boss[a[1]] = CAMP.boss[a[1]] || {}, n = +a[3], v = parseFloat(a[4]);
-      if (a[2] === 'hp') { cb.pelHp = (cb.pelHp || DEFS[a[1]].pelHp || PEL.map(function (r) { return r && r.hp; })).slice(); cb.pelHp[n] = v; }
+      if (a[2] === 'hp') { cb.pelHp = (cb.pelHp || DEFS[a[1]].pelHp || PEL.map(function (r, i) { return r && (CAMP.pel[i] && CAMP.pel[i].hp != null ? CAMP.pel[i].hp : r.hp); })).slice(); cb.pelHp[n] = v; }
       else { cb.pelOver = cb.pelOver || {}; cb.pelOver[n] = cb.pelOver[n] || {}; cb.pelOver[n][a[2]] = v; }
     });
     pelCache = {};
