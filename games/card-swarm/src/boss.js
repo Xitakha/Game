@@ -142,6 +142,7 @@
     var tk = d.b && DEFS[d.b] && DEFS[d.b].teleK; if (tk && !d.noTeleK) t *= tk;   // P6.5: calibración por jefe (Cenizar +20 %)
     return Math.round(t);
   }
+  S.teleMs = teleMs;   // pruebas: regla de esquiva sobre todos los ataques (tests.js boss)
 
   var LOGS = [[520, 260], [920, 260], [360, 450], [1080, 450], [560, 620], [880, 620]];
   var BRIERS = [[110, 100], [1330, 100], [110, 710], [1330, 710], [720, 74], [720, 736], [74, 405], [1366, 405]];
