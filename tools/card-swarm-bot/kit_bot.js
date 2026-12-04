@@ -20,10 +20,11 @@ const fs = require('fs');
 const base = process.argv[2] || 'http://localhost:8891';
 const env = process.env, PAR = +env.PAR || 4, N = +env.N || 8, SEED = env.SEED != null ? +env.SEED : 1, Q = env.Q || 'alta', EXTRA = env.EXTRA || '', OUT = env.OUT || '', DAILY = env.DAILY === '1', REACT = +env.REACT || 5;
 const BOSSBOT = env.BOSSBOT !== '0', BREACT = env.BREACT != null ? +env.BREACT : 250, BMIST = env.BMIST != null ? +env.BMIST : 0.1;
+const ASSAULT = env.ASSAULT === '1';   // ASSAULT=1: Asalto al Cráter de campaña (Cenizar, sin horda, 6 ofertas de preparación) con el kit como cuenta; BIOME se ignora (crater). KITPOW=crater=t/r/pf fija su potencia (por defecto 6/3/21)
 const DODGE = fs.readFileSync(require('path').join(__dirname, 'dodge_fusion.js'), 'utf8');
 const ALLK = ['fragua', 'ventisca', 'pantano', 'carmesi', 'lana', 'tempestad', 'alquimia', 'hogar'], ALLB = ['bosque', 'cripta', 'asfodelo', 'tundra', 'panal'];
 const list = (v, all, def) => (v == null ? def : v === 'all' ? all : v.split(','));
-const KITS = list(env.KIT, ALLK, ['fragua']), BIOMES = list(env.BIOME, ALLB, ['bosque']), PELS = list(env.PEL, null, ['3']).map(Number), MUTS = (env.MUT == null ? [''] : env.MUT.split(',')).map(s => s ? s.split('+') : []);
+const KITS = list(env.KIT, ALLK, ['fragua']), BIOMES = ASSAULT ? ['crater'] : list(env.BIOME, ALLB, ['bosque']), PELS = list(env.PEL, null, ['3']).map(Number), MUTS = (env.MUT == null ? [''] : env.MUT.split(',')).map(s => s ? s.split('+') : []);
 
 // ---- dentro de la página: reglas forzadas (kit, bioma, Peligro, mutadores) a partir del i-ésimo día con ese bioma; el resto (semilla, acompañamiento, neutrales) es el del día
 const SETUP = ([kit, biome, pel, muts, seed, idx, daily, boss]) => {
@@ -38,6 +39,19 @@ const SETUP = ([kit, biome, pel, muts, seed, idx, daily, boss]) => {
   S.runs = 3; S.bossKills = { pastor: 1, karceron: 1, letea: 1, yarlak: 1, melaria: 1, cenizar: 1 };
   const ALL = { unlocked: ['bosque', 'cripta', 'asfodelo', 'tundra', 'panal', 'crater'], kills: S.bossKills };
   let R = null;
+  if (boss.assault) {   // Asalto de campaña: kit instalado a mano (G.Kit.begin), sin reto; baraja = cartas de sus 2 etiquetas, sus pasivas y los 5 neutrales
+    K.POWER.crater = K.POWER.crater || { tier: 6, ref: 3, pf: 21 };
+    const b = K.build(kit, 'crater'), kt = K.get(kit).tags, deck = [];
+    kt.forEach(tg => { K.TAG_CARDS[tg].forEach(id => deck.push(id)); if (K.TAG_PASSIVE[tg]) deck.push(K.TAG_PASSIVE[tg]); }); K.NEUTRALS.forEach(id => deck.push(id));
+    S.peligro = S.peligro || {}; S.peligro.cenizar = 5; S.pending = S.pending || {}; S.pending.dish = b.dish;
+    G.Aldea.open(false);
+    if (boss.on) window.installBot({ react: boss.react, every: 100, horizon: boss.hor || 2800, burst: true, mistakes: boss.mistakes, godUntilBoss: false, onlyBoss: true, noCards: true, rng: G.util.rng((seed * 7919 + idx * 104729) ^ 0x5bd1e995) });
+    K.begin(b, deck); G.rngSeed(((seed * 1000003) ^ (idx * 2654435761)) >>> 0 || 1);
+    G.launchReq = { mode: 'hunt', boss: 'cenizar', peligro: pel, phase: 0, final: true }; G.Base.launch();
+    window.__R = { day: 0, biome: 'crater', peligro: pel, mut: '', kit: kit, comp: '', deckN: deck.length };
+    window.__m = { minHp: G.player.hp, hp0: G.player.maxHp, k: 0, sig: K.get(kit).fusion, coldMax: 0, honey: 0 };
+    return window.__R;
+  }
   if (daily) { const d = 20000 + seed + idx; R = D.rules(d, ALL, kit === 'auto' ? null : kit); }
   else {
     const wantDos = muts.indexOf('dos') >= 0;
@@ -95,15 +109,17 @@ const ADV = ([n, react]) => {
     if (inBoss) { inp.keys.KeyA = inp.keys.KeyD = inp.keys.KeyW = inp.keys.KeyS = false; F.auto = true; }
     else { if (inp.joy && inp.joy.active) inp.joy.active = false; if (G.state === 'play' && M.k++ % react === 0) move(); }
     const t0 = G.time; G.step(); if (G.time !== t0) i++;
+    if (window.__R && window.__R.biome === 'crater' && G.state === 'play' && G.Boss.combatT > +(window.__capMs || 1950000) && G.Boss.e && !G.Boss.e.dead) G.finish(false);   // Asalto: sin desenlace tras ~32 min de pelea el bot abandona (bt >= 1950 en el CSV; el lote se cortaba igual a ~2000 s)
     const p = G.player; if (p.hp < M.minHp) M.minHp = p.hp;
     if (G.cold && G.cold.v > M.coldMax) M.coldMax = G.cold.v;
   }
-  const st = { st: G.state, t: Math.round(G.runT / 1000), won: !!G.won };
+  const st = { st: G.state, t: Math.round(G.runT / 1000), won: !!G.won, dbg: [G.time | 0, (G.Boss.combatT | 0), G.Boss.e ? Math.round(G.Boss.e.hp) : -1, G.player ? Math.round(G.player.hp) : -1, G.player && G.player.dead, G.bossDead, !!(G.Cine && G.Cine.active && G.Cine.active()), G.Boss.dying ? 1 : 0].join('/') };
   if (G.state === 'gameover') {
     const r = G.Daily.endRes, sc = r ? r.sc : {}, A = G.Armor && G.Armor.run;
     const sig = (F.stats && F.stats.uses && F.stats.uses[M.sig]) || 0;
-    Object.assign(st, { medal: sc.medal, score: sc.total, base: sc.base, bossFrac: Math.round((sc.bossFrac || 0) * 100), parts: sc.parts || 0, kills: G.kills, lvl: G.player.level,
-      minHp: Math.round(M.minHp), blk: A && A.raw ? Math.round(100 * A.blocked / A.raw) : 0, sig, fus: (F.stats.fusions || []).map(f => f.id).join('+'), bt: Math.round((sc.bt || 0) / 1000), coldMax: Math.round(M.coldMax) });
+    const be = G.Boss.e, asl = !r && be;   // Asalto (sin reto): medalla 3 = victoria, 1 = derrota; bossFrac = vida quitada al jefe
+    Object.assign(st, { medal: asl ? (G.won ? 3 : 1) : sc.medal, score: sc.total || 0, base: sc.base || 0, bossFrac: asl ? Math.round(100 * (1 - Math.max(0, be.hp) / be.maxHp)) : Math.round((sc.bossFrac || 0) * 100), parts: sc.parts || 0, kills: G.kills, lvl: G.player.level,
+      minHp: Math.round(M.minHp), blk: A && A.raw ? Math.round(100 * A.blocked / A.raw) : 0, sig, fus: (F.stats.fusions || []).map(f => f.id).join('+'), bt: asl ? Math.round(G.Boss.combatT / 1000) : Math.round((sc.bt || 0) / 1000), coldMax: Math.round(M.coldMax) });
   }
   return st;
 };
@@ -133,10 +149,10 @@ const pc = x => Math.round(x * 100);
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await pg.goto(`${base}/index.html?dev=1&nosw=1&reset=1&cine=0&speed=0&dq=${Q}${EXTRA}`); await pg.waitForTimeout(400);
     if (BOSSBOT) await pg.addScriptTag({ content: DODGE });
-    R = await pg.evaluate(SETUP, [c.kit, c.biome, c.pel, c.muts, SEED, idx, DAILY, { on: BOSSBOT, react: BREACT, mistakes: BMIST, pow: env.KITPOW || '', nodes: env.KITNODES || '', armor: env.KITARMOR || '', anchor: env.KITANCHOR || '', sig: env.KITSIG || '', dish: env.KITDISH || '', pf: env.KITPF || '' }]);
+    R = await pg.evaluate(SETUP, [c.kit, c.biome, c.pel, c.muts, SEED, idx, DAILY, { on: BOSSBOT, assault: ASSAULT, hor: +env.BHOR || 0, react: BREACT, mistakes: BMIST, pow: env.KITPOW || '', nodes: env.KITNODES || '', armor: env.KITARMOR || '', anchor: env.KITANCHOR || '', sig: env.KITSIG || '', dish: env.KITDISH || '', pf: env.KITPF || '' }]);
     for (let k = 0; k < 40; k++) { r = await pg.evaluate(ADV, [3000, REACT]); if (r.st === 'gameover') break; }
     } finally { await ctx.close().catch(() => {}); }   // siempre se cierra el contexto (antes, un fallo de carga dejaba renderizadores vivos y agotaba la memoria)
-    if (!r || r.st !== 'gameover') throw new Error('partida sin terminar');
+    if (!r || r.st !== 'gameover') throw new Error('partida sin terminar (estado ' + (r && r.st) + ', t ' + (r && r.t) + ', ' + (r && r.dbg) + ')');
     r = Object.assign(r, { R, errs: errs.length, idx }); res[ci].push(r);
     const lab = DAILY ? `${R.kit}/${R.biome}/P${R.peligro}/${R.mut || '-'}` : `${c.kit}/${c.biome}/P${c.pel}/${c.muts.join('+') || '-'}`;
     console.log(`${lab} #${idx} dia=${R.day} acomp=${R.comp}: ${r.won ? 'ORO' : ['part', 'bronce', 'plata', 'oro'][r.medal] || r.st} t=${r.t}s pts=${r.score} jefe=${r.bossFrac}% min=${r.minHp} blk=${r.blk}% firma=${r.sig} errs=${r.errs}`);

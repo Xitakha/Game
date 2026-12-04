@@ -169,6 +169,14 @@ Perilla nueva de exploración: `?dev=1&campx=<jefe>.hp<N>:<v>,<jefe>.<campo><N>:
 | Melaria | 1,5 / 1,75 | 1,7 / 1,85 | 40 -> 27 %, 27 -> 17 % |
 Media de los 5 biomas: IV 28 -> 19 %, V 17 -> 12 % (objetivo 20 / 10). Letea, Pastor y Cenizar sin cambios; reto diario sin cambios.
 
+### F2 lote 4 (studio/docs/BALANCE-F2.md, sección 9): Cenizar II y Peligro I de Yarlak y Melaria, en campaña
+| Valor (`G.Boss.CAMP.boss.<jefe>`) | Antes | Después | Bot hábil, antes -> después |
+|---|---|---|---|
+| Cenizar, HP en II (`pelHp[2]`) y daño en II (`pelOver[2].dmg`) | x1,1 y x1,05 (tabla propia; II >= I) | x1,15 y x1,10 | II 75 -> 55 % (n=96); I 70, III 53, IV 33, V 27 sin cambio |
+| Yarlak, HP en I (`pelHp[1]`) | x1,0 | x1,15 | I 79 -> 65 % (n=48) |
+| Melaria, HP en I (`pelHp[1]`) | x1,0 | x1,15 | I 77 -> 69 % (n=48) |
+Bot: `kit_bot.js ASSAULT=1` (Asalto al Cráter con kits T6 +3; más de 32,5 min de combate cuenta como derrota). `?cphp5=` ya solo actúa en el reto. Prueba nueva: regla de esquiva en todos los ataques con salida declarada (`tests.js boss`). Letea y reto diario sin cambios.
+
 ## Guardado y PWA (herencia del clásico, ya retirado de `main`)
 - **Guardado a prueba de pérdidas (T-F1-11, sigue en v12):** el texto lleva una suma `"_sum"`; cada escritura copia antes la versión anterior a `.reciente` (y por fecha a `.dia` / `.semana`) y comprueba leyendo; con la cuota llena libera lo prescindible y reintenta, y si no puede sigue en memoria y avisa. Al arrancar, un principal ausente, truncado o alterado se recupera de la copia válida más nueva (o de la segunda copia en IndexedDB) con aviso al jugador; un guardado de una versión futura no se pisa. Ajustes > Copias lista y restaura copias; la importación rechaza `__proto__`, textos enormes, valores fuera de rango y versiones futuras, y neutraliza `<` `>`. Recordatorio de exportar cada 10 expediciones (en iPhone sin instalar, aviso propio). **Otro dominio** (portal, itch, TWA): cada origen tiene su almacenamiento, así que el guardado no viaja solo: Exportar en el origen viejo e Importar en el nuevo. Pruebas: `tests.js save2`.
 - Guardado en `localStorage` `swarmhand.fusion.save`. El guardado clásico `swarmhand.save` (y sus copias `.v2`-`.v8`) NO se lee, migra ni borra: queda intacto por si se reabre el clásico.

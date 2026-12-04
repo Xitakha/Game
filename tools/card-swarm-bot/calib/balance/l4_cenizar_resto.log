@@ -1,0 +1,68 @@
+reanudando: 215 partidas ya estaban en tools/card-swarm-bot/calib/balance/l4_cenizar.csv
+ventisca/crater/P2/- #5 dia=0 acomp=: bronce t=450s pts=0 jefe=91% min=57 blk=34% firma=215 errs=0
+ventisca/crater/P4/- #5 dia=0 acomp=: bronce t=450s pts=0 jefe=82% min=7 blk=34% firma=215 errs=0
+ventisca/crater/P1/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=96% min=49 blk=34% firma=217 errs=0
+ventisca/crater/P3/- #5 dia=0 acomp=: bronce t=450s pts=0 jefe=77% min=39 blk=34% firma=216 errs=0
+carmesi/crater/P1/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=77% min=100 blk=43% firma=0 errs=0
+carmesi/crater/P3/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=93% min=68 blk=43% firma=0 errs=0
+carmesi/crater/P3/- #0 dia=0 acomp=: bronce t=450s pts=0 jefe=90% min=47 blk=43% firma=0 errs=0
+carmesi/crater/P4/- #0 dia=0 acomp=: bronce t=450s pts=0 jefe=89% min=8 blk=43% firma=0 errs=0
+carmesi/crater/P5/- #3 dia=0 acomp=: bronce t=450s pts=0 jefe=90% min=23 blk=43% firma=0 errs=0
+carmesi/crater/P5/- #5 dia=0 acomp=: bronce t=450s pts=0 jefe=89% min=64 blk=43% firma=0 errs=0
+lana/crater/P1/- #0 dia=0 acomp=: bronce t=450s pts=0 jefe=93% min=20 blk=55% firma=38 errs=0
+lana/crater/P1/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=95% min=44 blk=56% firma=62 errs=0
+lana/crater/P1/- #4 dia=0 acomp=: bronce t=450s pts=0 jefe=80% min=90 blk=58% firma=60 errs=0
+lana/crater/P2/- #4 dia=0 acomp=: bronce t=450s pts=0 jefe=81% min=50 blk=58% firma=48 errs=0
+lana/crater/P2/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=80% min=37 blk=58% firma=57 errs=0
+lana/crater/P3/- #0 dia=0 acomp=: bronce t=450s pts=0 jefe=85% min=14 blk=56% firma=45 errs=0
+lana/crater/P3/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=75% min=79 blk=60% firma=49 errs=0
+lana/crater/P3/- #4 dia=0 acomp=: bronce t=450s pts=0 jefe=71% min=100 blk=59% firma=46 errs=0
+lana/crater/P4/- #0 dia=0 acomp=: bronce t=450s pts=0 jefe=93% min=6 blk=54% firma=42 errs=0
+lana/crater/P4/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=97% min=69 blk=57% firma=61 errs=0
+lana/crater/P4/- #2 dia=0 acomp=: bronce t=450s pts=0 jefe=90% min=100 blk=59% firma=51 errs=0
+lana/crater/P4/- #5 dia=0 acomp=: bronce t=450s pts=0 jefe=78% min=18 blk=58% firma=60 errs=0
+lana/crater/P4/- #4 dia=0 acomp=: bronce t=450s pts=0 jefe=69% min=50 blk=58% firma=55 errs=0
+lana/crater/P5/- #1 dia=0 acomp=: bronce t=450s pts=0 jefe=90% min=18 blk=58% firma=59 errs=0
+tempestad/crater/P1/- #5 dia=0 acomp=: bronce t=450s pts=0 jefe=92% min=92 blk=42% firma=270 errs=0
+--- 25 partidas en 187 s; Q=alta SEED=1 REACT=5 KITPOW=- KITNODES=- KITDISH=- KITPF=- KITARMOR=- KITANCHOR=- KITSIG=ventisca={};alquimia={} BOSSBOT=1/250/0.1&baltab=camp
+celda | n | Oro (IC95) | Plata+ | Bronce+ | t muerte mediana | pts media | min HP medio | errores
+fragua/crater/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/crater/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/crater/P3/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/crater/P4/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/crater/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+ventisca/crater/P1/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 49 | 0
+ventisca/crater/P2/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 57 | 0
+ventisca/crater/P3/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 39 | 0
+ventisca/crater/P4/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 7 | 0
+ventisca/crater/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/crater/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/crater/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/crater/P3/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/crater/P4/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/crater/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+carmesi/crater/P1/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 100 | 0
+carmesi/crater/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+carmesi/crater/P3/- | 2 | 0 % (0-66) | 0 % | 100 % | 450 | 0 | 58 | 0
+carmesi/crater/P4/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 8 | 0
+carmesi/crater/P5/- | 2 | 0 % (0-66) | 0 % | 100 % | 450 | 0 | 44 | 0
+lana/crater/P1/- | 3 | 0 % (0-56) | 0 % | 100 % | 450 | 0 | 51 | 0
+lana/crater/P2/- | 2 | 0 % (0-66) | 0 % | 100 % | 450 | 0 | 44 | 0
+lana/crater/P3/- | 3 | 0 % (0-56) | 0 % | 100 % | 450 | 0 | 64 | 0
+lana/crater/P4/- | 5 | 0 % (0-43) | 0 % | 100 % | 450 | 0 | 49 | 0
+lana/crater/P5/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 18 | 0
+tempestad/crater/P1/- | 1 | 0 % (0-79) | 0 % | 100 % | 450 | 0 | 92 | 0
+tempestad/crater/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+tempestad/crater/P3/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+tempestad/crater/P4/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+tempestad/crater/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+alquimia/crater/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+alquimia/crater/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+alquimia/crater/P3/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+alquimia/crater/P4/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+alquimia/crater/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+hogar/crater/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+hogar/crater/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+hogar/crater/P3/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+hogar/crater/P4/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+hogar/crater/P5/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0

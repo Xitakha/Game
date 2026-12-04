@@ -376,9 +376,19 @@ async function boss() {
   const mono = a => a.every((x, i) => i === 0 || (+x.split('/')[0] >= +a[i - 1].split('/')[0] && +x.split('/')[1] >= +a[i - 1].split('/')[1]));
   const bad = Object.keys(lad.camp).filter(id => !mono(lad.camp[id]));
   ok(bad.length === 0, 'campaña: HP y daño por Peligro no decrecen en ningún jefe' + (bad.length ? ' -> ' + bad.map(id => id + ' ' + lad.camp[id].join(' ')).join(' | ') : ''));
-  ok(['yarlak', 'melaria'].every(id => lad.camp[id].map(x => x.split('/')[0]).join() === '1,1.25,1.3,1.7,1.85' && lad.reto[id].map(x => x.split('/')[0]).join() === '1,1.15,1.3,1.5,1.75'), 'Yarlak y Melaria: HP x Peligro en campaña 1/1,25/1,3/1,7/1,85 y en el reto la tabla común (' + lad.camp.yarlak.join(' ') + ')');
-  ok(lad.camp.letea.slice(2).join() === lad.reto.letea.slice(2).join() && lad.camp.letea[0] === lad.reto.letea[0] && lad.camp.pastor.slice(2).join() === lad.reto.pastor.slice(2).join() && lad.camp.cenizar.join() === lad.reto.cenizar.join(), 'lote 3: Letea (I, III-V), Pastor (III-V) y Cenizar iguales en campaña y reto');
+  ok(['yarlak', 'melaria'].every(id => lad.camp[id].map(x => x.split('/')[0]).join() === '1.15,1.25,1.3,1.7,1.85' && lad.reto[id].map(x => x.split('/')[0]).join() === '1,1.15,1.3,1.5,1.75'), 'Yarlak y Melaria: HP x Peligro en campaña 1,15/1,25/1,3/1,7/1,85 y en el reto la tabla común (' + lad.camp.yarlak.join(' ') + ')');
+  ok(lad.camp.letea.slice(2).join() === lad.reto.letea.slice(2).join() && lad.camp.letea[0] === lad.reto.letea[0] && lad.camp.pastor.slice(2).join() === lad.reto.pastor.slice(2).join() && [0, 2, 3, 4].every(i => lad.camp.cenizar[i] === lad.reto.cenizar[i]), 'lotes 3-4: Letea (I, III-V), Pastor (III-V) y Cenizar (I, III-V) iguales en campaña y reto');
+  // F2 lote 4 (BALANCE-F2.md 9): Cenizar II en campaña HP x1,15 y daño x1,10 (reto: x1,1 / x1,05)
+  ok(lad.camp.cenizar[1] === '1.15/1.1' && lad.reto.cenizar[1] === '1.1/1.05', 'Cenizar II: HP/daño 1,15/1,10 en campaña y 1,1/1,05 en el reto (' + lad.camp.cenizar.join(' ') + ' | ' + lad.reto.cenizar[1] + ')');
   ok(['karceron', 'yarlak', 'melaria'].every(id => lad.reto[id].slice(3).map(x => x.split('/')[0]).join() === '1.5,1.75'), 'reto: Karceron, Yarlak y Melaria siguen con HP x1,5 / x1,75 en IV-V');
+  // F2 lote 4 (BALANCE-F2.md 9): regla de esquiva tele >= 250 + 1000 x salida / 190 (hielo: 470 + ...) en todos los ataques con salida declarada (G.Boss.EXIT), Peligro I-V, campaña y reto.
+  // Tolerancia de 1 ms por el redondeo de teleMs (y_cornada: 891 frente a 891,05). Sin salida declarada (invocaciones y mecánicas de arena) no se comprueban: se cuentan.
+  const tr = await E(pc, () => { const B = G.Boss, o = { bad: [], n: 0, sin: 0 }, e0 = B.e, d0 = G.daily, p0 = G.peligro;
+    for (const name in B.ATKS) { const d = B.ATKS[name], ex = B.EXIT[name]; if (ex == null) { o.sin++; continue; }
+      const rule = (d.ice ? 470 : 250) + 1000 * ex / 190;
+      for (const camp of [0, 1]) for (let n = 1; n <= 5; n++) { G.daily = camp ? null : { rules: {} }; G.peligro = n; B.e = { def: B.DEFS[d.b || 'pastor'] }; const t = B.teleMs(name); o.n++; if (t < rule - 1) o.bad.push(name + ' P' + n + (camp ? ' campaña ' : ' reto ') + t + ' < ' + Math.round(rule)); } }
+    B.e = e0; G.daily = d0; G.peligro = p0; return o; });
+  ok(tr.n >= 400 && tr.bad.length === 0, `regla de esquiva: ${tr.n} telegrafías (ataques x Peligro x modo) >= 250 + 1000 x salida / 190; ${tr.sin} ataques sin salida declarada` + (tr.bad.length ? ' -> ' + tr.bad.slice(0, 5).join(' | ') : ''));
   await done(pc, 'boss-campana'); await b.close();
 }
 
