@@ -1,0 +1,127 @@
+reanudando: 101 partidas ya estaban en tools/card-swarm-bot/calib/balance/l5_camp_habil_s2.csv
+lana/tundra/P2/- #0 dia=20005 acomp=lightning+fire: ORO t=450s pts=0 jefe=100% min=5 blk=31% firma=0 errs=0
+lana/tundra/P2/- #1 dia=20010 acomp=lightning+fire: bronce t=450s pts=0 jefe=65% min=0 blk=47% firma=27 errs=0
+lana/tundra/P2/- #2 dia=20011 acomp=fire+lightning: bronce t=450s pts=0 jefe=76% min=0 blk=41% firma=26 errs=0
+lana/tundra/P1/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=0 jefe=100% min=47 blk=44% firma=10 errs=0
+lana/panal/P1/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=0 jefe=100% min=91 blk=49% firma=16 errs=0
+lana/tundra/P2/- #4 dia=20022 acomp=ice+fire: ORO t=450s pts=0 jefe=100% min=95 blk=35% firma=0 errs=0
+lana/tundra/P2/- #5 dia=20025 acomp=ice+fire: ORO t=450s pts=0 jefe=100% min=47 blk=36% firma=14 errs=0
+lana/tundra/P2/- #3 dia=20014 acomp=lightning+fire: ORO t=450s pts=0 jefe=100% min=16 blk=43% firma=12 errs=0
+lana/panal/P1/- #1 dia=20007 acomp=poison+fire: ORO t=450s pts=0 jefe=100% min=41 blk=51% firma=11 errs=0
+lana/panal/P1/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=0 jefe=100% min=33 blk=50% firma=3 errs=0
+lana/panal/P1/- #3 dia=20012 acomp=lightning+fire: bronce t=450s pts=0 jefe=49% min=0 blk=45% firma=22 errs=0
+lana/panal/P1/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=0 jefe=100% min=68 blk=62% firma=0 errs=0
+lana/panal/P1/- #5 dia=20017 acomp=lightning+fire: bronce t=450s pts=0 jefe=99% min=0 blk=51% firma=10 errs=0
+lana/panal/P2/- #0 dia=20002 acomp=ice+fire: ORO t=450s pts=0 jefe=100% min=98 blk=46% firma=17 errs=0
+lana/panal/P2/- #1 dia=20007 acomp=poison+fire: ORO t=450s pts=0 jefe=100% min=61 blk=51% firma=10 errs=0
+lana/panal/P2/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=0 jefe=100% min=48 blk=63% firma=3 errs=0
+lana/panal/P2/- #3 dia=20012 acomp=lightning+fire: bronce t=450s pts=0 jefe=97% min=0 blk=47% firma=30 errs=0
+lana/panal/P2/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=0 jefe=100% min=68 blk=51% firma=0 errs=0
+lana/panal/P2/- #5 dia=20017 acomp=lightning+fire: ORO t=450s pts=0 jefe=100% min=80 blk=63% firma=13 errs=0
+tempestad/tundra/P1/- #0 dia=20005 acomp=blood+poison: bronce t=450s pts=0 jefe=92% min=0 blk=29% firma=55 errs=0
+tempestad/tundra/P1/- #2 dia=20011 acomp=ice+blood: ORO t=450s pts=0 jefe=100% min=21 blk=29% firma=79 errs=0
+tempestad/tundra/P1/- #1 dia=20010 acomp=blood+steel: bronce t=450s pts=0 jefe=79% min=0 blk=29% firma=93 errs=0
+tempestad/tundra/P1/- #3 dia=20014 acomp=blood+steel: bronce t=450s pts=0 jefe=69% min=0 blk=29% firma=0 errs=0
+tempestad/tundra/P1/- #4 dia=20022 acomp=poison+blood: bronce t=450s pts=0 jefe=73% min=0 blk=29% firma=72 errs=0
+tempestad/tundra/P2/- #0 dia=20005 acomp=blood+poison: bronce t=450s pts=0 jefe=28% min=0 blk=28% firma=42 errs=0
+tempestad/tundra/P1/- #5 dia=20025 acomp=poison+blood: ORO t=450s pts=0 jefe=100% min=14 blk=29% firma=0 errs=0
+tempestad/tundra/P2/- #1 dia=20010 acomp=blood+steel: bronce t=450s pts=0 jefe=45% min=0 blk=29% firma=62 errs=0
+tempestad/tundra/P2/- #2 dia=20011 acomp=ice+blood: ORO t=450s pts=0 jefe=100% min=73 blk=29% firma=80 errs=0
+tempestad/tundra/P2/- #3 dia=20014 acomp=blood+steel: bronce t=450s pts=0 jefe=47% min=0 blk=29% firma=0 errs=0
+tempestad/tundra/P2/- #5 dia=20025 acomp=poison+blood: bronce t=450s pts=0 jefe=89% min=0 blk=29% firma=23 errs=0
+tempestad/tundra/P2/- #4 dia=20022 acomp=poison+blood: bronce t=450s pts=0 jefe=68% min=0 blk=29% firma=68 errs=0
+tempestad/panal/P1/- #0 dia=20002 acomp=ice+steel: ORO t=450s pts=0 jefe=100% min=55 blk=33% firma=60 errs=0
+tempestad/panal/P1/- #1 dia=20007 acomp=steel+ice: ORO t=450s pts=0 jefe=100% min=44 blk=32% firma=59 errs=0
+tempestad/panal/P1/- #2 dia=20009 acomp=ice+poison: bronce t=450s pts=0 jefe=81% min=0 blk=32% firma=49 errs=0
+tempestad/panal/P1/- #3 dia=20012 acomp=blood+ice: bronce t=450s pts=0 jefe=92% min=0 blk=34% firma=44 errs=0
+tempestad/panal/P1/- #4 dia=20015 acomp=ice+poison: ORO t=450s pts=0 jefe=100% min=47 blk=33% firma=82 errs=0
+tempestad/panal/P1/- #5 dia=20017 acomp=blood+ice: bronce t=450s pts=0 jefe=90% min=0 blk=33% firma=69 errs=0
+tempestad/panal/P2/- #0 dia=20002 acomp=ice+steel: ORO t=450s pts=0 jefe=100% min=39 blk=32% firma=73 errs=0
+tempestad/panal/P2/- #1 dia=20007 acomp=steel+ice: ORO t=450s pts=0 jefe=100% min=17 blk=33% firma=59 errs=0
+tempestad/panal/P2/- #2 dia=20009 acomp=ice+poison: ORO t=450s pts=0 jefe=100% min=38 blk=34% firma=54 errs=0
+tempestad/panal/P2/- #3 dia=20012 acomp=blood+ice: bronce t=450s pts=0 jefe=71% min=0 blk=33% firma=40 errs=0
+tempestad/panal/P2/- #5 dia=20017 acomp=blood+ice: bronce t=450s pts=0 jefe=55% min=0 blk=33% firma=58 errs=0
+tempestad/panal/P2/- #4 dia=20015 acomp=ice+poison: bronce t=450s pts=0 jefe=85% min=0 blk=34% firma=79 errs=0
+alquimia/tundra/P1/- #0 dia=20005 acomp=lightning+fire: bronce t=450s pts=0 jefe=87% min=0 blk=27% firma=41 errs=0
+alquimia/tundra/P1/- #1 dia=20010 acomp=lightning+fire: ORO t=450s pts=0 jefe=100% min=30 blk=26% firma=49 errs=0
+alquimia/tundra/P1/- #3 dia=20014 acomp=lightning+fire: bronce t=450s pts=0 jefe=87% min=0 blk=27% firma=53 errs=0
+alquimia/tundra/P1/- #2 dia=20011 acomp=fire+lightning: ORO t=450s pts=0 jefe=100% min=11 blk=25% firma=62 errs=0
+alquimia/tundra/P1/- #4 dia=20022 acomp=ice+fire: ORO t=450s pts=0 jefe=100% min=16 blk=26% firma=26 errs=0
+alquimia/tundra/P1/- #5 dia=20025 acomp=ice+fire: bronce t=450s pts=0 jefe=37% min=0 blk=26% firma=29 errs=0
+alquimia/tundra/P2/- #1 dia=20010 acomp=lightning+fire: bronce t=450s pts=0 jefe=70% min=0 blk=27% firma=40 errs=0
+alquimia/tundra/P2/- #0 dia=20005 acomp=lightning+fire: ORO t=450s pts=0 jefe=100% min=58 blk=27% firma=48 errs=0
+alquimia/tundra/P2/- #2 dia=20011 acomp=fire+lightning: bronce t=450s pts=0 jefe=51% min=0 blk=26% firma=48 errs=0
+alquimia/tundra/P2/- #3 dia=20014 acomp=lightning+fire: bronce t=450s pts=0 jefe=37% min=0 blk=27% firma=39 errs=0
+alquimia/tundra/P2/- #5 dia=20025 acomp=ice+fire: bronce t=450s pts=0 jefe=86% min=0 blk=26% firma=45 errs=0
+alquimia/tundra/P2/- #4 dia=20022 acomp=ice+fire: bronce t=450s pts=0 jefe=97% min=0 blk=27% firma=26 errs=0
+alquimia/panal/P1/- #0 dia=20002 acomp=ice+fire: bronce t=450s pts=0 jefe=36% min=0 blk=31% firma=28 errs=0
+alquimia/panal/P1/- #1 dia=20007 acomp=steel+fire: bronce t=450s pts=0 jefe=54% min=0 blk=30% firma=20 errs=0
+alquimia/panal/P1/- #2 dia=20009 acomp=fire+ice: ORO t=450s pts=0 jefe=100% min=24 blk=31% firma=36 errs=0
+alquimia/panal/P1/- #4 dia=20015 acomp=fire+ice: bronce t=450s pts=0 jefe=79% min=0 blk=31% firma=9 errs=0
+alquimia/panal/P1/- #3 dia=20012 acomp=lightning+fire: ORO t=450s pts=0 jefe=100% min=10 blk=30% firma=43 errs=0
+alquimia/panal/P1/- #5 dia=20017 acomp=lightning+fire: bronce t=450s pts=0 jefe=44% min=0 blk=30% firma=41 errs=0
+alquimia/panal/P2/- #1 dia=20007 acomp=steel+fire: bronce t=450s pts=0 jefe=26% min=0 blk=30% firma=10 errs=0
+alquimia/panal/P2/- #0 dia=20002 acomp=ice+fire: bronce t=450s pts=0 jefe=38% min=0 blk=31% firma=24 errs=0
+alquimia/panal/P2/- #2 dia=20009 acomp=fire+ice: bronce t=450s pts=0 jefe=74% min=0 blk=31% firma=33 errs=0
+alquimia/panal/P2/- #3 dia=20012 acomp=lightning+fire: bronce t=450s pts=0 jefe=59% min=0 blk=31% firma=37 errs=0
+alquimia/panal/P2/- #4 dia=20015 acomp=fire+ice: ORO t=450s pts=0 jefe=100% min=42 blk=31% firma=21 errs=0
+alquimia/panal/P2/- #5 dia=20017 acomp=lightning+fire: bronce t=450s pts=0 jefe=60% min=0 blk=30% firma=57 errs=0
+hogar/tundra/P1/- #0 dia=20005 acomp=lightning+poison: ORO t=450s pts=0 jefe=100% min=96 blk=22% firma=52 errs=0
+hogar/tundra/P1/- #1 dia=20010 acomp=lightning+steel: ORO t=450s pts=0 jefe=100% min=83 blk=23% firma=40 errs=0
+hogar/tundra/P1/- #2 dia=20011 acomp=lightning+blood: ORO t=450s pts=0 jefe=100% min=71 blk=22% firma=26 errs=0
+hogar/tundra/P1/- #3 dia=20014 acomp=lightning+steel: ORO t=450s pts=0 jefe=100% min=91 blk=24% firma=50 errs=0
+hogar/tundra/P1/- #4 dia=20022 acomp=lightning+blood: ORO t=450s pts=0 jefe=100% min=26 blk=22% firma=0 errs=0
+hogar/tundra/P1/- #5 dia=20025 acomp=lightning+blood: ORO t=450s pts=0 jefe=100% min=55 blk=22% firma=54 errs=0
+hogar/tundra/P2/- #0 dia=20005 acomp=lightning+poison: ORO t=450s pts=0 jefe=100% min=87 blk=22% firma=55 errs=0
+hogar/tundra/P2/- #1 dia=20010 acomp=lightning+steel: ORO t=450s pts=0 jefe=100% min=100 blk=22% firma=41 errs=0
+hogar/tundra/P2/- #2 dia=20011 acomp=lightning+blood: bronce t=450s pts=0 jefe=17% min=0 blk=22% firma=0 errs=0
+hogar/tundra/P2/- #3 dia=20014 acomp=lightning+steel: ORO t=450s pts=0 jefe=100% min=98 blk=22% firma=51 errs=0
+hogar/tundra/P2/- #4 dia=20022 acomp=lightning+blood: ORO t=450s pts=0 jefe=100% min=46 blk=22% firma=8 errs=0
+hogar/tundra/P2/- #5 dia=20025 acomp=lightning+blood: ORO t=450s pts=0 jefe=100% min=33 blk=22% firma=58 errs=0
+hogar/panal/P1/- #0 dia=20002 acomp=poison+steel: ORO t=450s pts=0 jefe=100% min=88 blk=26% firma=39 errs=0
+hogar/panal/P1/- #1 dia=20007 acomp=steel+lightning: ORO t=450s pts=0 jefe=100% min=88 blk=26% firma=32 errs=0
+hogar/panal/P1/- #2 dia=20009 acomp=lightning+poison: bronce t=450s pts=0 jefe=89% min=0 blk=26% firma=21 errs=0
+hogar/panal/P1/- #4 dia=20015 acomp=lightning+poison: ORO t=450s pts=0 jefe=100% min=37 blk=26% firma=54 errs=0
+hogar/panal/P1/- #3 dia=20012 acomp=blood+lightning: ORO t=450s pts=0 jefe=100% min=70 blk=26% firma=0 errs=0
+hogar/panal/P1/- #5 dia=20017 acomp=blood+lightning: ORO t=450s pts=0 jefe=100% min=57 blk=26% firma=27 errs=0
+hogar/panal/P2/- #0 dia=20002 acomp=poison+steel: ORO t=450s pts=0 jefe=100% min=77 blk=26% firma=41 errs=0
+hogar/panal/P2/- #1 dia=20007 acomp=steel+lightning: ORO t=450s pts=0 jefe=100% min=68 blk=26% firma=34 errs=0
+hogar/panal/P2/- #2 dia=20009 acomp=lightning+poison: bronce t=450s pts=0 jefe=82% min=0 blk=26% firma=21 errs=0
+hogar/panal/P2/- #3 dia=20012 acomp=blood+lightning: bronce t=450s pts=0 jefe=42% min=0 blk=26% firma=0 errs=0
+hogar/panal/P2/- #4 dia=20015 acomp=lightning+poison: bronce t=450s pts=0 jefe=83% min=0 blk=26% firma=58 errs=0
+hogar/panal/P2/- #5 dia=20017 acomp=blood+lightning: ORO t=450s pts=0 jefe=100% min=44 blk=26% firma=30 errs=0
+--- 91 partidas en 491 s; Q=alta SEED=2 REACT=5 KITPOW=- KITNODES=- KITDISH=- KITPF=- KITARMOR=- KITANCHOR=- KITSIG=ventisca={};alquimia={} BOSSBOT=1/250/0.1
+celda | n | Oro (IC95) | Plata+ | Bronce+ | t muerte mediana | pts media | min HP medio | errores
+fragua/tundra/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/tundra/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/panal/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+fragua/panal/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+ventisca/tundra/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+ventisca/tundra/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+ventisca/panal/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+ventisca/panal/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/tundra/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/tundra/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/panal/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+pantano/panal/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+carmesi/tundra/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+carmesi/tundra/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+carmesi/panal/P1/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+carmesi/panal/P2/- | 0 | 0 % (0-0) | 0 % | 0 % | - | 0 | 0 | 0
+lana/tundra/P1/- | 1 | 100 % (21-100) | 100 % | 100 % | - | 0 | 47 | 0
+lana/tundra/P2/- | 6 | 67 % (30-90) | 67 % | 100 % | 450 | 0 | 27 | 0
+lana/panal/P1/- | 6 | 67 % (30-90) | 67 % | 100 % | 450 | 0 | 39 | 0
+lana/panal/P2/- | 6 | 83 % (44-97) | 83 % | 100 % | 450 | 0 | 59 | 0
+tempestad/tundra/P1/- | 6 | 33 % (10-70) | 33 % | 100 % | 450 | 0 | 6 | 0
+tempestad/tundra/P2/- | 6 | 17 % (3-56) | 17 % | 100 % | 450 | 0 | 12 | 0
+tempestad/panal/P1/- | 6 | 50 % (19-81) | 50 % | 100 % | 450 | 0 | 24 | 0
+tempestad/panal/P2/- | 6 | 50 % (19-81) | 50 % | 100 % | 450 | 0 | 16 | 0
+alquimia/tundra/P1/- | 6 | 50 % (19-81) | 50 % | 100 % | 450 | 0 | 10 | 0
+alquimia/tundra/P2/- | 6 | 17 % (3-56) | 17 % | 100 % | 450 | 0 | 10 | 0
+alquimia/panal/P1/- | 6 | 33 % (10-70) | 33 % | 100 % | 450 | 0 | 6 | 0
+alquimia/panal/P2/- | 6 | 17 % (3-56) | 17 % | 100 % | 450 | 0 | 7 | 0
+hogar/tundra/P1/- | 6 | 100 % (61-100) | 100 % | 100 % | - | 0 | 70 | 0
+hogar/tundra/P2/- | 6 | 83 % (44-97) | 83 % | 100 % | 450 | 0 | 61 | 0
+hogar/panal/P1/- | 6 | 83 % (44-97) | 83 % | 100 % | 450 | 0 | 57 | 0
+hogar/panal/P2/- | 6 | 50 % (19-81) | 50 % | 100 % | 450 | 0 | 32 | 0
+fin

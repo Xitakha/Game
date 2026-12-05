@@ -409,6 +409,22 @@ async function balance() {
   await done(pg, 'balance-url');
   await ritmo(b);
   await b.close();
+  await banco();
+}
+
+// F2 lote 5 (T-F2-01, BALANCE-F2.md 10): humo del banco de campaña. kit_bot.js CAMP=1 en 2 celdas (Bosque, Peligro I y II, Fragua, 1 partida); dos lotes iguales
+// dan filas idénticas, el CSV trae las columnas nuevas (muerte, daño por fuente, botín) y la expedición paga Brasas y partes por L.endRun.
+async function banco() {
+  console.log('--- banco T-F2-01: kit_bot.js CAMP=1, 2 celdas, determinismo y columnas');
+  const os = require('os'), path = require('path'), csv = [1, 2].map(i => path.join(os.tmpdir(), `banco_humo_${process.pid}_${i}.csv`));
+  csv.forEach(f => { try { fs.unlinkSync(f); } catch (e) { /* no estaba */ } });
+  for (const f of csv) execSync(`node tools/card-swarm-bot/kit_bot.js ${base}`, { cwd: ROOT, env: Object.assign({}, process.env, { CAMP: '1', KIT: 'fragua', BIOME: 'bosque', PEL: '1,2', N: '1', SEED: '1', PAR: '2', OUT: f }), stdio: 'pipe', timeout: 240000 });
+  const rows = csv.map(f => fs.readFileSync(f, 'utf8').trim().split('\n')), hd = rows[0][0].split(','), body = rows.map(r => r.slice(1).sort().join('\n'));
+  ok(rows[0].length === 3 && body[0] === body[1], 'banco: 2 celdas x 1 partida, dos lotes iguales dan filas idénticas');
+  ok(['muerte', 'dmgH', 'dmgB', 'brasas', 'partes', 'pf'].every(c => hd.includes(c)), 'banco: columnas de muerte por fuente, daño por fuente y botín (' + hd.slice(-6).join(',') + ')');
+  const R = rows[0].slice(1).map(l => Object.fromEntries(l.split(',').map((v, i) => [hd[i], v])));
+  ok(R.every(r => +r.brasas > 0 && +r.partes > 0 && (r.won === '1' ? r.muerte === '-' : /^[HJ]:|^tablas$/.test(r.muerte))), 'banco: botín real de campaña (Brasas y partes > 0) y muerte con fase:fuente (' + R.map(r => r.won + '/' + r.muerte + '/' + r.brasas).join(' ') + ')');
+  csv.forEach(f => { try { fs.unlinkSync(f); } catch (e) { /* ya no está */ } });
 }
 
 // T-F1-03: ritmo de los primeros 30 s. Bot de guion por pasos (G.step), cuenta nueva, Bosque, ALTA, vida repuesta cada tick, nunca usa poderes.

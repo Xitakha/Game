@@ -612,3 +612,143 @@ Escalera de Cenizar después del cambio (bot hábil, %): **I 70, II 55, III 53, 
   - La de Cenizar compara entre modos solo I y III-V.
   - Hay 2 comprobaciones nuevas: Cenizar II (1,15 / 1,1 en campaña y 1,1 / 1,05 en el reto) y la regla de esquiva.
 - `seed`, `diff` y `daily`: hashes, ver el informe del lote.
+
+## 10. Lote 5: banco de campaña T-F2-01 (hábil y torpe, muerte por fuente, botín real), Yarlak I y Corrosión
+
+**Objetivos medibles:**
+- Banco: dos lotes iguales dan el mismo resultado. El torpe gana menos que el hábil en todas las celdas. Cada partida guarda la fuente de la muerte y el botín de campaña.
+- Escalera: el bot hábil, por jefe y Peligro, queda cerca de 50/40/30/20/10 + ~10 (60/50/40/30/20). Se ajusta solo si una celda se desvía más de 15 puntos o si un escalón se invierte por pares. El ajuste va solo en campaña (`S.CAMP`); Letea y el reto no se tocan.
+- T-F2-04: con la Corrosión, la pelea no es más de un 15 % más corta que sin ella (cifra del plan, pendiente de confirmar por el dueño).
+
+### 10.1 Herramienta (`kit_bot.js`, `lote_l5.sh`, `l5_tabla.py`, `l5_escalon.py`)
+
+`CAMP=1` es una **expedición de campaña real**:
+- Sin reto: rige la capa de campaña (`S.campOn()`) y paga `L.endRun`.
+- El kit se instala como cuenta (`G.Kit.begin`) y la cuenta elige bioma y Peligro. La expedición es normal, con horda y jefe.
+- Baraja y semilla salen del i-ésimo día con ese bioma: 2 etiquetas del kit, 2 de acompañamiento y las neutrales. Son las mismas que en el reto forzado de los lotes 0-4.
+
+**Una lección del primer intento:** con solo las 2 etiquetas del kit (una sola receta de fusión), Karceron y Letea I caían de ~55-70 % a ~33 % en las primeras 376 partidas. La baraja pesa tanto como cualquier perilla. Esos datos se descartaron.
+
+**Columnas nuevas del CSV** (los CSV viejos siguen con sus 26 columnas):
+- `muerte`: fase y fuente del último golpe (`H:` horda, `J:` jefe, `tablas` o `-`).
+- `dmgH` / `dmgB`: daño recibido de la horda y del jefe.
+- `brasas`, `partes`, `pf`: botín de `L.summary`.
+
+**Perfiles:**
+- Hábil: decide la horda cada 5 ticks; esquiva al jefe con 250 ms de reacción y 10 % de errores.
+- Torpe: horda cada 19 ticks; 550 ms y 35 % de errores (el mismo de `lote_sesgo.sh`).
+
+**Método:**
+- 8 kits x 5 biomas x Peligro I-V x 6 semillas = 48 por celda y perfil. Cenizar con `ASSAULT=1`, igual que en el lote 4 (baraja de 2 etiquetas).
+- 2 880 partidas, 0 errores.
+- Determinista: el mismo lote repetido da filas idénticas (`tests.js balance`, humo de 2 celdas).
+- Cenizar hábil repite el lote 4 en 238 de 240 partidas. Las 2 que cambian ganaban tras más de 32,5 min antes de que existiera el tope y ahora cuentan como tablas: IV pasa de 33 a 31 % y V de 27 a 25 %.
+
+### 10.2 Victoria por jefe y Peligro (IC95 de Wilson; n=48 por celda; Tundra y Panal I-II con n=96)
+
+| jefe | perfil | I | II | III | IV | V |
+|---|---|---|---|---|---|---|
+| Pastor | hábil | 56 (42-69) | 38 (25-52) | 46 (33-60) | 23 (13-37) | 12 (6-25) |
+| | torpe | 27 (17-41) | 10 (5-22) | 8 (3-20) | 0 (0-7) | 0 (0-7) |
+| Karceron | hábil | 71 (57-82) | 50 (36-64) | 48 (34-62) | 12 (6-25) | 17 (9-30) |
+| | torpe | 19 (10-32) | 15 (7-27) | 10 (5-22) | 2 (0-11) | 2 (0-11) |
+| Letea | hábil | 54 (40-67) | 50 (36-64) | 38 (25-52) | 6 (2-17) | 8 (3-20) |
+| | torpe | 29 (18-43) | 17 (9-30) | 17 (9-30) | 0 (0-7) | 0 (0-7) |
+| Yarlak | hábil | **76 (67-83)** | 55 (45-65) | 52 (38-66) | 25 (15-39) | 15 (7-27) |
+| | torpe | 38 (25-52) | 19 (10-32) | 21 (12-34) | 8 (3-20) | 2 (0-11) |
+| Melaria | hábil | 65 (55-73) | 55 (45-65) | 52 (38-66) | 33 (22-47) | 27 (17-41) |
+| | torpe | 27 (17-41) | 17 (9-30) | 10 (5-22) | 4 (1-14) | 6 (2-17) |
+| Cenizar | hábil | 69 (55-80) | 54 (40-67) | 50 (36-64) | 31 (20-45) | 25 (15-39) |
+| | torpe | **0 (0-7)** | 2 (0-11) | 2 (0-11) | 0 (0-7) | 0 (0-7) |
+| **media de los 6** | hábil | 65 (60-71) | 52 (46-58) | 48 (42-53) | 22 (17-27) | 17 (13-22) |
+| | torpe | 23 (19-28) | 13 (10-18) | 11 (8-16) | 2 (1-5) | 2 (1-4) |
+| objetivo (+ margen del hábil) | | 50 (60) | 40 (50) | 30 (40) | 20 (30) | 10 (20) |
+
+**Diagnóstico (medido):**
+- **La escalera se confirma en campaña real con el bot hábil.** La media de los 6 jefes queda a -8/+8 puntos del objetivo con margen en cada Peligro.
+- Por pares, ningún escalón se invierte de forma significativa (`l5_escalon.py`). Las inversiones de la tabla son de 2-8 puntos (Pastor II-III, Karceron IV-V, Letea IV-V) y entran en el ruido, con p >= 0,34.
+- **El escalón II-III es plano** en casi todos los jefes: la media pasa de 52 a 48, y por pares ningún jefe da p < 0,15. III queda +8 sobre su objetivo con margen.
+- **Fuera de la regla:** solo Yarlak I, +16 con n=96. En el reto forzado del lote 4 daba 65 % (n=48).
+- **El torpe gana menos que el hábil en las 30 celdas** (25 de 30 con p < 0,05 por pares).
+  - Con el torpe, IV-V quedan en 0-8 % y **Cenizar en 0-2 % en todos los Peligros**: el jefe final es un muro para un jugador torpe.
+  - Que el objetivo se refiera al jugador competente (el hábil) es la decisión vigente.
+
+### 10.3 Yarlak I: exploración (Tundra I, campaña, n=96, por pares con la base)
+
+| variante (Peligro I) | victoria % | solo base / solo variante | I frente a II por pares |
+|---|---|---|---|
+| base: HP x1,15, daño x1,0 | 76 (67-83) | | |
+| HP x1,20 | 78 (69-85) | 3 / 5 (p = 0,73) | 23 / 1 |
+| HP x1,25 (= II) | 71 (61-79) | 13 / 8 (p = 0,38) | 20 / 5 |
+| daño x1,10 (< II, x1,15) | 71 (61-79) | 10 / 5 (p = 0,30) | 20 / 5 |
+
+**No se aplica nada.** Dentro del margen que deja la escalera (I <= II en HP y daño), ninguna palanca baja Yarlak I de forma medible. El salto de I a II viene de los otros campos de Peligro II (telegrafías x0,9, refuerzos), no del HP. La celda queda a +16, en el borde de la regla, y los dos instrumentos no coinciden (65 frente a 76). Ajustarla de verdad exige tocar también II (subir II y III de Yarlak) o un patrón: es una decisión del dueño, después de jugarlo.
+
+### 10.4 Muerte por fuente (último golpe; derrotas del hábil / del torpe)
+
+- **Bosque:** 16 de cada 48 partidas mueren en la horda antes del Pastor, con los dos perfiles. Todas mueren por las esporas del `sower` (80 de 80), y en todos los Peligros, porque la horda no depende del Peligro. El Pastor no puede pasar del 67 % con este bot.
+- **Asfódelo:** 35 muertes en la horda con el hábil (25 de ellas por `olvido`). Se llega a Letea en el 85 % de las partidas.
+- **Ataques más letales del jefe:**
+
+| jefe | hábil | torpe |
+|---|---|---|
+| Pastor | `extasis` y `salto` | `salto` (78) |
+| Karceron | `brasas` (52) | `martillo` y `grilletes` |
+| Letea | `mordisco` (100 de 130) | `mordisco` (128 de 195) |
+| Yarlak | `pisoton` (54) | `pisoton` (71) |
+| Melaria | `picado` (90 de 129) | `picado` (175 de 209) |
+| Cenizar | `acido`, `extasis`, `estocada` y `lava` (repartido) | `extasis` y `zarpazo` |
+
+- Concentración: Melaria `picado` y Letea `mordisco` hacen el 65-85 % de las muertes ante esos jefes. Conviene que game-designer revise si esos dos ataques se leen bien.
+- **Daño recibido:** el de la horda pesa en el Bosque (214 de media) y en el Asfódelo (284), y casi nada en Cripta, Tundra y Panal (33-61).
+- **Tablas:** solo en Cenizar, 32 de 240 con el hábil y ninguna con el torpe.
+
+### 10.5 Botín de campaña por expedición (media, hábil)
+
+- **Por expedición:**
+  - Brasas: 264-270 si gana y 210-245 si pierde.
+  - Partes: 142-150 si gana y 116-135 si pierde.
+  - PF: 5 si gana.
+- **El Asalto** paga 38 Brasas, 25 partes y 2 PF si gana.
+- **Cambia muy poco con el Peligro:** perder en I paga casi lo mismo que ganar en V. Es un dato para el simulador de T-F2-05; no lo he tocado.
+
+### 10.6 Corrosión del Virote (T-F2-04; `lote_l5_corr.sh`, `l5_corr_1.csv` / `l5_corr_0.csv`)
+
+**Método:**
+- Ningún kit tiene Veneno + Acero, así que se da el Virote Nv2 al empezar (`?actives=virote2`).
+- Campaña, Cripta, Tundra y Panal en Peligro III, n=48 por jefe.
+- Brazo A con `?corr=1` y brazo B con `?corr=0` (el virote sigue pegando; solo se quita la Corrosión). Comparación por pares.
+
+| | con Corrosión | sin Corrosión | solo con / solo sin | tiempo de pelea (ganadas por ambos; mediana) |
+|---|---|---|---|---|
+| Cripta | 52 (38-66) | 60 (46-73) | 4 / 8 | 219 frente a 219 s |
+| Tundra | 46 (33-60) | 48 (34-62) | 8 / 9 | 251 frente a 251 s |
+| Panal | 52 (38-66) | 58 (44-71) | 1 / 4 | 234 frente a 226 s |
+| los 3 (n=144) | 50 (42-58) | 56 (47-63) | 13 / 21 (p = 0,23) | razón mediana 1,00 (59 pares) |
+
+**Resultado:**
+- La Corrosión no acorta la pelea de forma medible (razón 1,00), así que cumple de sobra el tope del 15 %. No se toca `?corr`.
+- Lo que sí indica el dato es que, con este bot, el Virote apenas aporta contra el jefe. Puede ser por el tope del 3 % por uso (`bossCap`) o porque casi no apunta al jefe. Antes de subirlo hay que medirlo con una build humana (pregunta para el playtest).
+- La tabla no prueba la interacción con debilidades ni el tope combinado x1,25: falta esa comprobación de T-F2-04.
+
+### 10.7 Verificación y pruebas
+
+- **El juego no cambia en este lote** (`src/` intacto).
+- **Reto real:** días 20401-20440 con el `kit_bot.js` nuevo. Los 40 días son idénticos a `kits2/reto_real_r2_k2.csv` (24 columnas comunes, 16 Oros).
+- **`tests.js balance`:** humo del banco nuevo (`banco()`), con 3 comprobaciones:
+  - 2 celdas x 1 partida, dos veces, dan filas idénticas;
+  - el CSV trae las columnas nuevas;
+  - la partida paga Brasas y partes y da la muerte con fase y fuente.
+- **Hashes:** `seed`, `diff` y `daily` sin cambios, porque el juego no cambia.
+
+### 10.8 Qué queda sin medir (no empezado)
+
+| Tarea | Qué falta |
+|---|---|
+| T-F2-01, matriz de equipo | Sin armadura / tier +1 / tier +3 por bioma en `CAMP=1`, con `KITARMOR` y `KITPOW`. Aquí solo se midió el equipo coherente |
+| T-F2-01, perfil medio | El banco tiene el hábil y el torpe; falta el medio (400 ms, 25 %) para fijar el ancla bot -> humano |
+| Cenizar con baraja ancha | El Asalto usa 2 etiquetas (como el lote 4), y la campaña, 4. Medirlo con 4 diría si el 0 % del torpe se debe a la baraja |
+| T-F2-04, resto | Interacción con debilidades y tope combinado x1,25; Virote en una build que lo forme jugando |
+| Coste del primer Pastor | Expediciones desde una cuenta nueva (sin kit, con compras); hace falta una política de compra en el bot |
+| Horas reales (`playMs`) | Partida y playtest del dueño frente al simulador (T-F2-05) |
+| Bosque: esporas del `sower` | Un tercio de las expediciones muere antes del Pastor, en todos los Peligros. Hay que confirmar con un humano si es un muro o cosa del bot |
