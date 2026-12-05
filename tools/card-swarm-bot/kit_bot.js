@@ -20,7 +20,7 @@ const fs = require('fs');
 const base = process.argv[2] || 'http://localhost:8891';
 const env = process.env, PAR = +env.PAR || 4, N = +env.N || 8, SEED = env.SEED != null ? +env.SEED : 1, Q = env.Q || 'alta', EXTRA = env.EXTRA || '', OUT = env.OUT || '', DAILY = env.DAILY === '1', REACT = +env.REACT || 5;
 const BOSSBOT = env.BOSSBOT !== '0', BREACT = env.BREACT != null ? +env.BREACT : 250, BMIST = env.BMIST != null ? +env.BMIST : 0.1;
-const ASSAULT = env.ASSAULT === '1';   // ASSAULT=1: Asalto al Cráter de campaña (Cenizar, sin horda, 6 ofertas de preparación) con el kit como cuenta; BIOME se ignora (crater). KITPOW=crater=t/r/pf fija su potencia (por defecto 6/3/21)
+const ASSAULT = env.ASSAULT === '1', CAMP = env.CAMP === '1';   // CAMP=1 (F2 lote 5, banco T-F2-01): expedición de CAMPAÑA real (sin reto: capa de campaña, botín con L.endRun) con el kit instalado como cuenta   // ASSAULT=1: Asalto al Cráter de campaña (Cenizar, sin horda, 6 ofertas de preparación) con el kit como cuenta; BIOME se ignora (crater). KITPOW=crater=t/r/pf fija su potencia (por defecto 6/3/21)
 const DODGE = fs.readFileSync(require('path').join(__dirname, 'dodge_fusion.js'), 'utf8');
 const ALLK = ['fragua', 'ventisca', 'pantano', 'carmesi', 'lana', 'tempestad', 'alquimia', 'hogar'], ALLB = ['bosque', 'cripta', 'asfodelo', 'tundra', 'panal'];
 const list = (v, all, def) => (v == null ? def : v === 'all' ? all : v.split(','));
@@ -49,6 +49,20 @@ const SETUP = ([kit, biome, pel, muts, seed, idx, daily, boss]) => {
     K.begin(b, deck); G.rngSeed(((seed * 1000003) ^ (idx * 2654435761)) >>> 0 || 1);
     G.launchReq = { mode: 'hunt', boss: 'cenizar', peligro: pel, phase: 0, final: true }; G.Base.launch();
     window.__R = { day: 0, biome: 'crater', peligro: pel, mut: '', kit: kit, comp: '', deckN: deck.length };
+    window.__m = { minHp: G.player.hp, hp0: G.player.maxHp, k: 0, sig: K.get(kit).fusion, coldMax: 0, honey: 0 };
+    return window.__R;
+  }
+  if (boss.camp) {   // Campaña real: kit como cuenta (G.Kit.begin), bioma y Peligro elegidos en la cuenta, expedición normal (horda + jefe), botín por L.endRun
+    const bid = { bosque: 'pastor', cripta: 'karceron', asfodelo: 'letea', tundra: 'yarlak', panal: 'melaria' }[biome];
+    // baraja y semilla = las del i-ésimo día con ese bioma (como el reto forzado: 2 etiquetas del kit + 2 de acompañamiento + neutrales), para comparar por pares con los lotes 0-4
+    let RD = null; for (let d = 20000 + seed, k = 0; d < 20000 + seed + 20000; d++) { const r = D.rules(d, ALL, kit); if (r.biome !== biome || r.mut.indexOf('dos') >= 0) continue; if (k++ === idx) { RD = r; break; } }
+    const b = K.build(kit, biome), deck = RD.deck.slice();
+    S.peligro = S.peligro || {}; S.peligro[bid] = 5; S.peligroSel = S.peligroSel || {}; S.peligroSel[bid] = pel; S.biome = biome; S.pending = S.pending || {}; S.pending.dish = b.dish;
+    G.Aldea.open(false);
+    if (boss.on) window.installBot({ react: boss.react, every: 100, horizon: 1600, mistakes: boss.mistakes, godUntilBoss: false, onlyBoss: true, noCards: true, rng: G.util.rng((seed * 7919 + idx * 104729 + pel * 15485863) ^ 0x5bd1e995) });
+    K.begin(b, deck); G.rngSeed(RD.simSeed);
+    G.launchReq = null; G.Base.launch();
+    window.__R = { day: RD.day, biome: biome, peligro: G.peligro, mut: '', kit: kit, comp: RD.comp.join('+'), deckN: deck.length, camp: 1 };
     window.__m = { minHp: G.player.hp, hp0: G.player.maxHp, k: 0, sig: K.get(kit).fusion, coldMax: 0, honey: 0 };
     return window.__R;
   }
@@ -117,9 +131,14 @@ const ADV = ([n, react]) => {
   if (G.state === 'gameover') {
     const r = G.Daily.endRes, sc = r ? r.sc : {}, A = G.Armor && G.Armor.run;
     const sig = (F.stats && F.stats.uses && F.stats.uses[M.sig]) || 0;
-    const be = G.Boss.e, asl = !r && be;   // Asalto (sin reto): medalla 3 = victoria, 1 = derrota; bossFrac = vida quitada al jefe
+    const be = G.Boss.e, asl = !r && be;   // Asalto y campaña (sin reto): medalla 3 = victoria, 1 = llega al jefe, 0 = muere en la horda; bossFrac = vida quitada al jefe
+    const LR = G.Loot.run || {}, DB = LR.dmgBy || {}, LS = (!r && G.Loot.summary) || null, p = G.player;
+    const dmgB = Math.round(DB.boss || 0), dmgH = Math.round(Object.keys(DB).reduce((a, k) => a + (k === 'boss' ? 0 : DB[k]), 0));
+    const muerte = G.won ? '-' : p && p.dead ? ((G.Boss.active && G.bossId ? 'J:' : 'H:') + (G.lastHurtSrc || '?')) : 'tablas';   // T-F2-01: muerte por fuente (J: jefe y sus invocaciones, H: horda)
     Object.assign(st, { medal: asl ? (G.won ? 3 : 1) : sc.medal, score: sc.total || 0, base: sc.base || 0, bossFrac: asl ? Math.round(100 * (1 - Math.max(0, be.hp) / be.maxHp)) : Math.round((sc.bossFrac || 0) * 100), parts: sc.parts || 0, kills: G.kills, lvl: G.player.level,
-      minHp: Math.round(M.minHp), blk: A && A.raw ? Math.round(100 * A.blocked / A.raw) : 0, sig, fus: (F.stats.fusions || []).map(f => f.id).join('+'), bt: asl ? Math.round(G.Boss.combatT / 1000) : Math.round((sc.bt || 0) / 1000), coldMax: Math.round(M.coldMax) });
+      minHp: Math.round(M.minHp), blk: A && A.raw ? Math.round(100 * A.blocked / A.raw) : 0, sig, fus: (F.stats.fusions || []).map(f => f.id).join('+'), bt: asl ? Math.round(G.Boss.combatT / 1000) : Math.round((sc.bt || 0) / 1000), coldMax: Math.round(M.coldMax),
+      muerte, dmgH, dmgB, brasas: LS ? LS.brasas : '', partes: LS ? LS.total : '', pf: LS ? LS.pfGained : '' });
+    if (!r && !be) st.medal = 0;   // campaña: murió antes del jefe
   }
   return st;
 };
@@ -140,7 +159,8 @@ const pc = x => Math.round(x * 100);
     for (let j = jobs.length - 1; j >= 0; j--) { const [ci, i] = jobs[j], c = cells[ci]; if (have.has(DAILY ? 'd' + (20000 + SEED + i) : [c.kit, c.biome, c.pel, c.muts.join('+') || '-', i].join('|'))) jobs.splice(j, 1); }
     if (k0 !== jobs.length) console.log(`reanudando: ${k0 - jobs.length} partidas ya estaban en ${OUT}`);
   }
-  if (OUT && !fs.existsSync(OUT)) fs.writeFileSync(OUT, 'kit,biome,pel,mut,q,react,bossbot,seed,idx,day,comp,won,medal,t,score,base,bossFrac,parts,kills,lvl,minHp,blk,sig,bt,coldMax,fus\n');
+  const OLDCOLS = OUT && fs.existsSync(OUT) && !/,muerte,/.test(fs.readFileSync(OUT, 'utf8').split('\n')[0]);   // CSV de antes del lote 5: se siguen escribiendo sus 26 columnas
+  if (OUT && !fs.existsSync(OUT)) fs.writeFileSync(OUT, 'kit,biome,pel,mut,q,react,bossbot,seed,idx,day,comp,won,medal,t,score,base,bossFrac,parts,kills,lvl,minHp,blk,sig,bt,coldMax,fus,muerte,dmgH,dmgB,brasas,partes,pf\n');
   async function one(b, ci, idx) {
     const c = cells[ci], ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), errs = [];
     let pg, R, r = null;
@@ -149,14 +169,14 @@ const pc = x => Math.round(x * 100);
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     await pg.goto(`${base}/index.html?dev=1&nosw=1&reset=1&cine=0&speed=0&dq=${Q}${EXTRA}`); await pg.waitForTimeout(400);
     if (BOSSBOT) await pg.addScriptTag({ content: DODGE });
-    R = await pg.evaluate(SETUP, [c.kit, c.biome, c.pel, c.muts, SEED, idx, DAILY, { on: BOSSBOT, assault: ASSAULT, hor: +env.BHOR || 0, react: BREACT, mistakes: BMIST, pow: env.KITPOW || '', nodes: env.KITNODES || '', armor: env.KITARMOR || '', anchor: env.KITANCHOR || '', sig: env.KITSIG || '', dish: env.KITDISH || '', pf: env.KITPF || '' }]);
+    R = await pg.evaluate(SETUP, [c.kit, c.biome, c.pel, c.muts, SEED, idx, DAILY, { on: BOSSBOT, assault: ASSAULT, camp: CAMP, hor: +env.BHOR || 0, react: BREACT, mistakes: BMIST, pow: env.KITPOW || '', nodes: env.KITNODES || '', armor: env.KITARMOR || '', anchor: env.KITANCHOR || '', sig: env.KITSIG || '', dish: env.KITDISH || '', pf: env.KITPF || '' }]);
     for (let k = 0; k < 40; k++) { r = await pg.evaluate(ADV, [3000, REACT]); if (r.st === 'gameover') break; }
     } finally { await ctx.close().catch(() => {}); }   // siempre se cierra el contexto (antes, un fallo de carga dejaba renderizadores vivos y agotaba la memoria)
     if (!r || r.st !== 'gameover') throw new Error('partida sin terminar (estado ' + (r && r.st) + ', t ' + (r && r.t) + ', ' + (r && r.dbg) + ')');
     r = Object.assign(r, { R, errs: errs.length, idx }); res[ci].push(r);
     const lab = DAILY ? `${R.kit}/${R.biome}/P${R.peligro}/${R.mut || '-'}` : `${c.kit}/${c.biome}/P${c.pel}/${c.muts.join('+') || '-'}`;
     console.log(`${lab} #${idx} dia=${R.day} acomp=${R.comp}: ${r.won ? 'ORO' : ['part', 'bronce', 'plata', 'oro'][r.medal] || r.st} t=${r.t}s pts=${r.score} jefe=${r.bossFrac}% min=${r.minHp} blk=${r.blk}% firma=${r.sig} errs=${r.errs}`);
-    if (OUT) fs.appendFileSync(OUT, [R.kit, R.biome, R.peligro, R.mut || '-', Q, REACT, BOSSBOT ? BREACT + '/' + BMIST : 0, SEED, idx, R.day, R.comp || '-', r.won ? 1 : 0, r.medal, r.t, r.score, r.base, r.bossFrac, r.parts, r.kills, r.lvl, r.minHp, r.blk, r.sig, r.bt, r.coldMax, r.fus].join(',') + '\n');
+    if (OUT) fs.appendFileSync(OUT, [R.kit, R.biome, R.peligro, R.mut || '-', Q, REACT, BOSSBOT ? BREACT + '/' + BMIST : 0, SEED, idx, R.day, R.comp || '-', r.won ? 1 : 0, r.medal, r.t, r.score, r.base, r.bossFrac, r.parts, r.kills, r.lvl, r.minHp, r.blk, r.sig, r.bt, r.coldMax, r.fus].concat(OLDCOLS ? [] : [r.muerte, r.dmgH, r.dmgB, r.brasas, r.partes, r.pf]).join(',') + '\n');
   }
   // Cada trabajador tiene su navegador y lo renueva cada 30 partidas (Chromium crece con contextos sucesivos)
   async function worker() { let b = await newB(), used = 0; while (next < jobs.length) { const [ci, i] = jobs[next++]; if (used++ >= 30) { await b.close().catch(() => {}); b = await newB(); used = 1; } try { await one(b, ci, i); } catch (e) { console.log('ERR', ci, i, e.message.split('\n')[0]); if (/net::|ECONNREFUSED|Target .*closed/.test(e.message) && retries++ < 300) { jobs.push([ci, i]); await new Promise(r => setTimeout(r, 5000)); if (/Target .*closed/.test(e.message)) { b = await newB(); used = 0; } } } } await b.close().catch(() => {}); }
