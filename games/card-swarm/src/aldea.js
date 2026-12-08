@@ -8,6 +8,11 @@
   'use strict';
   var G = window.G, A = G.Aldea = {}, U = G.UI, inp = G.input, D = G.Dialog;
   var SPEED = 170, RANGE = 56, FEET = 7;
+  // PLAN-ALDEA Fase 1: aldea nueva en vista inclinada (aldea_iso.js), solo con ?dev=1&aldea=iso. Sin la bandera ISO = false y todo lo de abajo es la postal de siempre:
+  // las ramas nuevas van tras "if (ISO)" y scr() devuelve las mismas coordenadas.
+  var IV = G.AldeaIso, ISO = !!(IV && IV.on);
+  if (ISO) { SPEED = IV.SPEED; RANGE = IV.RANGE; }
+  A.iso = ISO ? IV : null;
 
   var FALLBACK = {
     walk: { x: 20, y: 290, w: 920, h: 200 },
@@ -29,7 +34,8 @@
   function layout() {
     var V = window.Assets && Assets.VILLAGE;
     syncOrder();
-    Lay = V && V.npcs && V.spots ? { walk: V.walk || FALLBACK.walk, spots: V.spots, npcs: V.npcs, colliders: V.colliders || [] } : FALLBACK;
+    if (ISO) { Lay = IV.layout(); A.layout = Lay; return; }
+    Lay = V && V.npcs && V.spots ?{ walk: V.walk || FALLBACK.walk, spots: V.spots, npcs: V.npcs, colliders: V.colliders || [] } : FALLBACK;
     A.layout = Lay;
   }
   function npcPos(id) { var n = Lay.npcs[id] || FALLBACK.npcs[id]; return { x: n.x, y: n.y }; }
@@ -37,6 +43,12 @@
 
   // Lista de interactuables (pies). El portal es un objeto sin NPC.
   var STATUE = { x: 790, y: 505 };   // P7: pies de la estatua del Hogar (el brasero de la P6.5 ocupaba el mismo sitio)
+  if (ISO) STATUE = G.AldeaMap.spots.statue;   // Fase 1: la estatua en su sitio del mapa nuevo (mundo)
+  // Mundo -> pantalla (coordenadas de la columna, donde dibuja y lee el puntero aldea.js). En la postal es la identidad: mismos números de siempre.
+  function scr(x, y) { if (typeof x === 'object') { y = x.y; x = x.x; } if (!ISO) return { x: x, y: y }; var p = IV.toScreen(x, y); return { x: p.x - (G.colOX || 0), y: p.y }; }
+  // Fase 1: con cámara, un NPC puede quedar arriba, bajo la barra de recursos o el aviso. Lo que se ancla a él (nombre, ladrido, marca, burbuja del Portal,
+  // caja de diálogo) no sube de esta línea (columna). En la postal no se usa.
+  function topLimit() { var ca = G.colAnchor(); return toastT > 0 && toast ? 124 : ca.T + 64; }
   function statueOn() { var S = G.Save.data, k = S.bossKills; return !!((k && k.cenizar > 0) || S.endingSeen); }   // v9 F3: aldea.js también lee endingSeen
   // v9 F3: NIVEL DE ALDEA 0..6 = nº de jefes vencidos (derivado de bossKills: no se guarda nada, las cuentas existentes lo reciben sin pérdida). Mejoras acumulativas.
   A.level = function () { var S = G.Save.data, k = S.bossKills || {}, n = G.Save.BOSSES.filter(function (b) { return (k[b] || 0) > 0; }).length; return ((k.cenizar || 0) > 0 || S.endingSeen) ? 6 : n; };   // tras Cenizar queda completa
@@ -63,6 +75,7 @@
     G.Tree.sync(); G.Save.save();
     var st = fromRun ? Lay.spots.portalReturn : (M.booted ? { x: M.x, y: M.y } : Lay.spots.marloStart);
     M.x = st.x; M.y = st.y; M.booted = true; M.moving = false;
+    if (ISO) { route = null; if (IV.open(isoCtx())) G.Save.save(); }   // Fase 1: parcelas (guardado village), colisiones y encuadre de la plaza sin barrido
     var S = G.Save.data, nAv = G.Tree.availableCount();
     var arr = G.Fte && G.Fte.arrival(); if (arr) flash(arr);   // T-F1-02: la llegada del NPC nuevo es el primer aviso
     var ef = G.Res && G.Res.first('esencia'); if (ef) ef.forEach(flash);   // T-F1-07: la Esencia se presenta al volver con Yarlak vencido (o con el Rango III ya comprado)
@@ -103,7 +116,7 @@
 
   function toPortal() {
     if (fade || mode !== 'walk') return;
-    fade = { t: 0, dur: 300, done: false, fn: function () { var sp = Lay.spots.portalReturn; M.x = sp.x; M.y = sp.y; panel = null; } };
+    fade = { t: 0, dur: 300, done: false, fn: function () { var sp = Lay.spots.portalReturn; M.x = sp.x; M.y = sp.y; panel = null; if (ISO) { route = null; IV.snap(M.x, M.y); } } };
     G.sfx('whoosh', { vol: 0.4 });
   }
 
@@ -149,7 +162,7 @@
     if (id === 'rufo' && S.brasas > 400) out.push('Veo Brasas en tu bolsillo, mapache. Mi carro tiene huecos...');
     return out;
   }
-  function who(it, color) { return { name: it.name, x: it.x, y: it.y - 96, color: color || COL[it.id] || '#a0481c', pitch: it.id === 'grum' ? -0.6 : it.id === 'ulalume' ? 0.6 : 0 }; }
+  function who(it, color) { var p = scr(it); if (ISO) p.y = Math.max(p.y, topLimit() + 96 + 166); return { name: it.name, x: p.x, y: p.y - 96, color: color || COL[it.id] || '#a0481c', pitch: it.id === 'grum' ? -0.6 : it.id === 'ulalume' ? 0.6 : 0 }; }
   function flag(k) { var f = G.Save.data.flags; var v = !!f[k]; f[k] = (f[k] || 0) + 1; return v; }
   function rot(k, arr) { var f = G.Save.data.flags, n = f[k] || 0; f[k] = n + 1; return arr[n % arr.length]; }
   function chat(it) { D.say(who(it), [rot('chat_' + it.id, chatLines(it.id))]); }
@@ -216,7 +229,7 @@
   // P7: la estatua del Hogar. Cuenta lo que has apagado (victorias, Peligro más alto, Insignia 'Brasa Primera') y cierra con el título
   function talkStatue(it) {
     var S = G.Save.data, k = S.bossKills, wins = G.Save.BOSSES.reduce(function (n, b) { return n + (k[b] || 0); }, 0), pel = Math.max.apply(null, G.Save.BOSSES.map(function (b) { return (G.Save.pelMax(b) - 1) * ((k[b] || 0) > 0 ? 1 : 0); })) + 1;
-    var w = who(it, '#ffd24a'); w.name = 'Estatua del Hogar'; w.y = it.y - 100;
+    var w = who(it, '#ffd24a'); w.name = 'Estatua del Hogar'; w.y = ISO ? w.y - 4 : scr(it).y - 100;
     D.say(w, ['Seis llamas en piedra: Pastor, Karceron, Letea, Yarlak, Melaria y, arriba, la Brasa Primera.', 'Placa: "Aquí volvió a arder el hogar de Rescoldo. ' + wins + ' jefes derribados, Peligro hasta ' + G.Boss.ROMAN[G.clamp(pel, 1, 5)] + '."'], [{ label: 'Adiós', fn: function () {} }]);
   }
   function talkCastana(it) {
@@ -291,6 +304,7 @@
 
   // ------------------------------------------------------------- Movimiento y colisión
   function blocked(x, y) {
+    if (ISO) { if (IV.blocked(x, y)) return true; var LI = ints(); for (var k = 0; k < LI.length; k++) if (LI[k].npc && Math.abs(x - LI[k].x) < 15 && Math.abs(y - LI[k].y) < 9) return true; return false; }   // Fase 1: obstáculos del mapa nuevo + NPC
     var w = Lay.walk;
     if (x < w.x + 10 || x > w.x + w.w - 10 || y < w.y || y > w.y + w.h) return true;
     var i, c, cols = Lay.colliders;
@@ -309,6 +323,7 @@
     var iy = (inp.held('KeyS', 'ArrowDown') ? 1 : 0) - (inp.held('KeyW', 'ArrowUp') ? 1 : 0);
     if (inp.joy && inp.joy.active) { ix += inp.joy.x; iy += inp.joy.y; }
     var l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; }
+    if (ISO) { moveIso(dt, ix, iy, l); return; }
     M.moving = l > 0.12;
     if (!M.moving) return;
     if (ix) M.dir = ix > 0 ? 1 : -1;
@@ -318,6 +333,54 @@
     if (!blocked(M.x, ny)) M.y = ny;
     M.t += dt;
   }
+  // ------------------------------------------------------------- Fase 1 (aldea nueva): joystick/teclado en dirección de PANTALLA y "toca para ir" con ruta A*
+  var route = null, tapMark = null;   // route: { pts: [{x, y}], goal: interactuable o null, stuck: ms }
+  function isoCtx() { return { statue: statueOn(), npcs: NO().map(npcPos), mx: M.x, my: M.y }; }
+  function moveIso(dt, ix, iy, l) {
+    var s = SPEED * dt / 1000, dx = 0, dy = 0;
+    if (l > 0.12) { route = null; var d = IV.dirToWorld(ix, iy), k = Math.min(1, l); dx = d.x * k; dy = d.y * k; }   // cualquier entrada cancela la ruta
+    else if (route) {
+      var wp = route.pts[0];
+      if (!wp) { arrive(); return; }
+      var ex = wp.x - M.x, ey = wp.y - M.y, dd = Math.hypot(ex, ey);
+      if (dd <= s) { if (!blocked(wp.x, wp.y)) { M.x = wp.x; M.y = wp.y; } route.pts.shift(); M.moving = true; M.t += dt; if (!route.pts.length) arrive(); return; }
+      dx = ex / dd; dy = ey / dd;
+    }
+    M.moving = !!(dx || dy);
+    if (!M.moving) return;
+    var sxd = IV.P.a * dx + IV.P.b * dy; if (Math.abs(sxd) > 0.05) M.dir = sxd > 0 ? 1 : -1;
+    if (smithBusy > 0) smithBusy -= dt;
+    var ox = M.x, oy = M.y, nx = M.x + dx * s, ny = M.y + dy * s;
+    if (!blocked(nx, M.y)) M.x = nx;
+    if (!blocked(M.x, ny)) M.y = ny;
+    M.t += dt;
+    if (route) {   // atascado (un NPC en medio, un destino inalcanzable): a los 400 ms se abandona la ruta (UX C5: nunca más de 1 s)
+      if (Math.hypot(M.x - ox, M.y - oy) < s * 0.25) { route.stuck += dt; if (route.stuck > 400) arrive(); } else route.stuck = 0;
+    }
+  }
+  function arrive() {
+    var r = route; route = null; M.moving = false;
+    if (r && r.goal && Math.hypot(r.goal.x - M.x, r.goal.y - M.y) <= RANGE + 12) talk(r.goal);   // tocar a alguien = ir y hablar (UX 2.3)
+  }
+  function goTo(it) {
+    if (Math.hypot(it.x - M.x, it.y - M.y) < RANGE) { route = null; M.moving = false; talk(it); return; }
+    var p = IV.path(M.x, M.y, it.x, it.y + 34, blocked); route = { pts: p.pts, goal: it, stuck: 0 }; tapMark = { x: it.x, y: it.y + 34, t: 0 };
+  }
+  function hitRect(it) {   // zona de toque en pantalla (lienzo): 96x96 sobre el sprite y, si tiene edificio, también su caja
+    var p = IV.toScreen(it.x, it.y), r = { x: p.x - 48, y: p.y - 88, w: 96, h: 96 }, b = IV.buildingOf(it.id);
+    if (b) { var q = IV.buildingRect(b), x0 = Math.min(r.x, q.x), y0 = Math.min(r.y, q.y); r = { x: x0, y: y0, w: Math.max(r.x + r.w, q.x + q.w) - x0, h: Math.max(r.y + r.h, q.y + q.h) - y0 }; }
+    return r;
+  }
+  function tapWorld(m) {
+    var sx = m.x + (G.colOX || 0), sy = m.y, L = ints(), best = null, bd = 1e9;
+    L.forEach(function (it) { var r = hitRect(it); if (sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) { var d = Math.hypot(sx - IV.toScreen(it.x, it.y).x, sy - (IV.toScreen(it.x, it.y).y - 40)); if (d < bd) { bd = d; best = it; } } });
+    if (best) { goTo(best); return best.id; }
+    var w = IV.toWorld(sx, sy), p = IV.path(M.x, M.y, w.x, w.y, blocked);
+    route = p.pts.length ? { pts: p.pts, goal: null, stuck: 0 } : null; tapMark = { x: w.x, y: w.y, t: 0 };
+    return 'suelo';
+  }
+  A.tapWorld = function (x, y) { if (!ISO) return null; return tapWorld({ x: x, y: y }); };   // pruebas: toque en coordenadas de columna
+  A.route = function () { return route ? { pts: route.pts.slice(), goal: route.goal && route.goal.id } : null; };
 
   // ------------------------------------------------------------- Botones de pantalla
   var R_TALK = { x: 850, y: 430, w: 96, h: 96 }, R_PORTAL = { x: 12, y: 462, w: 120, h: 66 }, R_MENU = { x: 882, y: 6, w: 66, h: 66 };
@@ -347,13 +410,22 @@
     layoutHud(); syncOrder(); if (!sceneDone && !G.Save.data.flags.smithMet && G.Armor.smithOn() && !fade) { startScene(); return; }
     var pc = npcPos('carapa'); if (NPC_ORDER.indexOf('carapa') >= 0 && Math.hypot(pc.x - M.x, pc.y - M.y) < 170 && time - (A._amb || -9999) > 1800) { A._amb = time; if (G.Armor) G.Armor.snd('amb'); }
     move(dt);
+    if (ISO) {
+      if (tapMark) { tapMark.t += dt; if (tapMark.t > 400) tapMark = null; }
+      if (mode === 'walk' && !D.active()) {
+        IV.follow(dt, M.x, M.y, !!(G.Cine && G.Cine.cfg().calm));
+        var vp = IV.visit(M.x, M.y); if (vp) { flash('Obra terminada: ' + vp.name + '.'); IV.sync(isoCtx()); G.Save.save(); }   // parcela en obras -> terminada al acercarse
+      }
+      if (mode !== 'walk' || D.active()) return;
+    }
     updateBarks();
     var tg = target();
     if (inp.hit('Tab')) toPortal();
     else if (inp.hit('Escape') || (click && U.inR(R_MENU, m))) openPanel('menu');
     else if (click && U.inR(R_PORTAL, m)) toPortal();
     else if (click && G.RetoUI && G.RetoUI.aldeaClick(m)) { M.moving = false; }   // v10: chips de la racha y del reto
-    else if ((inp.hit('KeyE', 'Enter') && tg) || (click && tg && U.inR(R_TALK, m))) { M.moving = false; talk(tg); }
+    else if ((inp.hit('KeyE', 'Enter') && tg) || (click && tg && U.inR(R_TALK, m))) { M.moving = false; route = null; talk(tg); }
+    else if (ISO && click) tapWorld(m);   // Fase 1: tocar el suelo lleva a Marlo; tocar a alguien (o su edificio) lo lleva y abre su diálogo
   };
   // Ladridos: al acercarte a un NPC dice una frase corta si tiene algo que contarte (máx. 1 cada 25 s por NPC)
   function barkFor(id) {
@@ -382,12 +454,13 @@
     if (!bark || D.active() || mode === 'panel') return;
     // PLAN-ALDEA A1: letra G.MIN_UI (17, antes 12 a mano) y por G.txt (lo ve el auditor de texto); la burbuja crece en proporción y las frases largas van en 2 líneas.
     // El borde inferior de la burbuja y el pico quedan donde estaban (p.y - 106).
-    var p = npcPos(bark.id), FS = G.MIN_UI || 17, LH = FS + 6, a = bark.t < 250 ? bark.t / 250 : bark.t > 3000 ? (3400 - bark.t) / 400 : 1;
+    var p = scr(npcPos(bark.id)), FS = G.MIN_UI || 17, LH = FS + 6, a = bark.t < 250 ? bark.t / 250 : bark.t > 3000 ? (3400 - bark.t) / 400 : 1;
     c.save(); c.globalAlpha = G.clamp(a, 0, 1); c.font = 'bold ' + FS + 'px "Courier New", monospace';
     var lines = barkLines(c, bark.text), tw = 0, i;
     for (i = 0; i < lines.length; i++) tw = Math.max(tw, c.measureText(lines[i]).width);
     tw = Math.ceil(tw) + 24;
     var bh = lines.length * LH + 12, bot = p.y - 106 - Math.sin(bark.t / 300) * 2, by = bot - bh, bx = G.clamp(p.x - tw / 2, 6, G.W - tw - 6);
+    if (ISO && (by < topLimit() || p.x < -(G.colOX || 0) || p.x > (G.colW || G.W) - (G.colOX || 0) || bot > G.H - 80)) { c.restore(); return; }   // Fase 1: NPC fuera de cuadro o bajo el HUD: sin ladrido
     c.fillStyle = '#fff6df'; c.strokeStyle = '#2a1d3a'; c.lineWidth = 3; D.rr(c, bx, by, tw, bh, 10); c.fill(); c.stroke();
     c.beginPath(); c.moveTo(p.x - 7, bot - 1); c.lineTo(p.x, bot + 9); c.lineTo(p.x + 7, bot - 1); c.closePath(); c.fillStyle = '#fff6df'; c.fill(); c.stroke();
     c.strokeStyle = '#fff6df'; c.lineWidth = 4; c.beginPath(); c.moveTo(p.x - 5, bot - 1); c.lineTo(p.x + 5, bot - 1); c.stroke();
@@ -409,7 +482,7 @@
       if (id === 'grum' && react.won && G.Tree.availableCount() > 0) fr = 1;
       if (id === 'vesper' && G.Quests.isReady()) fr = 1;
       var stagger = NPC_ORDER.indexOf(id) * 220, u = react.t - stagger; if (u < 0 || u > 5200) return;
-      var p = npcPos(id), a = u < 200 ? u / 200 : u > 4600 ? (5200 - u) / 600 : 1, by = Math.sin(now / 250 + p.x) * 3 - Math.min(10, u / 40);
+      var p = scr(npcPos(id)), a = u < 200 ? u / 200 : u > 4600 ? (5200 - u) / 600 : 1, by = Math.sin(now / 250 + p.x) * 3 - Math.min(10, u / 40);
       var cv = null; try { cv = Assets.sprite('emote', fr); } catch (e) { cv = null; }
       c.save(); c.globalAlpha = G.clamp(a, 0, 1);
       if (cv) c.drawImage(cv, Math.round(p.x + 22), Math.round(p.y - 106 + by));
@@ -476,8 +549,8 @@
   function workshopActor(now) {
     var eq = {}, ids = ['yelmo', 'peto', 'grebas', 'talisman'], A_ = G.Armor, open = NPC_ORDER.indexOf('carapa') >= 0;
     try { G.Save.data.armor.equipped.forEach(function (id, i) { var p = id && G.ArmorData.piece(id); eq[ids[i]] = p && p.set !== 'mini' ? { set: SET_ART[p.set] || 'aldeano', ref: Math.max(0, A_.baseRef(id)) } : null; }); } catch (e) { /* sin equipo */ }
-    var talk = D.active() && A.lastTarget && A.lastTarget.id === 'carapa';
-    return { y: 452, draw: function (c) { try { Assets.drawWorkshop(c, now, { open: open, carapa: open ? (talk ? { anim: 'talk', flip: M.x < 262 } : { flip: Math.hypot(262 - M.x, 452 - M.y) < 120 && M.x < 262 }) : false, equip: eq, hammer: open && smithBusy > 0 }); } catch (e2) { /* arte */ } } };
+    var talk = D.active() && A.lastTarget && A.lastTarget.id === 'carapa', cp = ISO ? npcPos('carapa') : { x: 262, y: 452 };   // Fase 1: en el mapa nuevo, sus pies (s = punto en pantalla; el arte es de la postal y se traslada)
+    return { x: cp.x, y: cp.y, draw: function (c, s) { try { if (s) c.translate(Math.round(s.x) - 262, Math.round(s.y) - 452); Assets.drawWorkshop(c, now, { open: open, carapa: open ? (talk ? { anim: 'talk', flip: M.x < cp.x } : { flip: Math.hypot(cp.x - M.x, cp.y - M.y) < 120 && M.x < cp.x }) : false, equip: eq, hammer: open && smithBusy > 0 }); } catch (e2) { /* arte */ } } };
   }
   var smithBusy = 0;
   // Sin el arte de assets_armor.js: toldo y armadilla de relleno (solo formas, para poder jugar)
@@ -497,7 +570,7 @@
   function drawBrasero(c, now) {
     var k = G.Save.data.bossKills; if (!k.melaria) return;
     if (statueOn() && window.Assets && Assets.drawHearthStatue) { Assets.drawHearthStatue(c, STATUE.x, STATUE.y, now, { lit: G.Save.FIVE.filter(function (b) { return k[b] > 0; }).length, final: true }); return; }
-    var x = 790, y = 505, fl = Math.sin(now / 90) * 3, done = (k.cenizar || 0) > 0;
+    var x = STATUE.x, y = STATUE.y, fl = Math.sin(now / 90) * 3, done = (k.cenizar || 0) > 0;   // (790, 505) en la postal
     c.save(); c.strokeStyle = '#1b1124'; c.lineWidth = 3; c.fillStyle = '#4a4352';
     c.beginPath(); c.moveTo(x - 22, y - 14); c.lineTo(x + 22, y - 14); c.lineTo(x + 14, y + 4); c.lineTo(x - 14, y + 4); c.closePath(); c.fill(); c.stroke(); c.fillRect(x - 4, y + 4, 8, 14); c.strokeRect(x - 4, y + 4, 8, 14);
     var g = c.createRadialGradient(x, y - 22, 4, x, y - 22, done ? 120 : 80); g.addColorStop(0, 'rgba(255,190,90,0.45)'); g.addColorStop(1, 'rgba(255,106,26,0)'); c.fillStyle = g; c.fillRect(x - 130, y - 150, 260, 220);
@@ -539,9 +612,61 @@
     c.restore();
   }
   function villageNpcs(now) { try { var a = window.Assets && Assets.cine3; return a && a.villageNpcs ? a.villageNpcs(A.level(), now) || {} : {}; } catch (e) { return {}; } }   // aldeanos animados según el nivel
+  // ------------------------------------------------------------- Fase 1: el mundo de la aldea nueva (lienzo entero, fuera de la columna) y sus rótulos
+  var worldDrawn = false;
+  function drawIsoWorld(c, now) {   // c en coordenadas de LIENZO
+    var tg = (mode === 'walk' && !D.active()) ? target() : null, talkTg = D.active() ? A.lastTarget : null;
+    var ov = Object.assign({}, villageNpcs(now), npcOverrides(talkTg || tg)), npcs = [];
+    NO().forEach(function (id) { var o = ov[id] || {}; if (id === 'carapa' || o.hidden) return; var p = npcPos(id); npcs.push({ id: id, x: p.x, y: p.y, o: o }); });   // Carapa va con su taller
+    var actors = [{ x: M.x, y: M.y, draw: function (g, s) { g.translate(Math.round(s.x - M.x), Math.round(s.y - M.y)); drawMarlo(g); } }];
+    if (window.Assets && Assets.drawWorkshop) actors.push(workshopActor(now));
+    if (G.Save.data.bossKills.melaria) actors.push({ x: STATUE.x, y: STATUE.y, draw: function (g, s) { g.translate(Math.round(s.x - STATUE.x), Math.round(s.y - STATUE.y)); drawBrasero(g, now); } });
+    var bf = Lay.spots.bonfire; if (G.RetoUI) actors.push({ x: bf.x, y: bf.y + 8, draw: function (g, s) { g.translate(Math.round(s.x) - 480, Math.round(s.y) - 410); G.RetoUI.drawVillage(g, now); } });   // cosméticos de la racha (arte de la postal, trasladado)
+    IV.drawWorld(c, { now: now, time: A.timeMode, npcs: npcs, actors: actors, mark: tapMark, calm: !!(G.Cine && G.Cine.cfg().calm) });
+  }
+  // Rótulos permanentes de los edificios (UX 5.3): madera #2a1d1a, texto #fff0c8 a 17 por G.txt. Nunca pisan el HUD, el nombre del objetivo, el ladrido,
+  // la burbuja del Portal ni otro rótulo: si chocan, se esconde el del lugar más lejano a Marlo. Coordenadas de columna.
+  function drawLabels(c, tg) {
+    if (!ISO || mode === 'panel' || D.active()) return;
+    var ca = G.colAnchor(), ox = G.colOX || 0, occ = [{ x: ca.L - 6, y: 0, w: 640, h: ca.T + 56 }, { x: ca.R - 66 * 3 - 40, y: 0, w: 66 * 3 + 60, h: ca.T + 72 }, R_MENU, R_PORTAL], i;   // barra de recursos y botones de sistema
+    if (tg) occ.push(R_TALK);
+    if (G.RetoUI && G.RetoUI.chipsOn()) { var cr = G.RetoUI.chipRects(); occ.push(cr.fire, cr.reto); }
+    var bb = G.RetoUI && G.RetoUI.portalBubble(); if (bb) occ.push(bb);
+    if (toastT > 0 && toast) occ.push({ x: -ox, y: 68, w: G.W + 2 * ox, h: 36 });
+    if (tg) { var tp = namePos(tg); occ.push({ x: tp.x - 130, y: tp.y - (tg.npc ? 96 : 140) - 16, w: 260, h: 32 }); }
+    if (bark) { var bp = scr(npcPos(bark.id)); occ.push({ x: bp.x - 190, y: bp.y - 106 - 66, w: 380, h: 78 }); }
+    var vis = NO(), mp = scr(M.x, M.y);
+    vis.forEach(function (id) { if (id === 'carapa') return; var p = scr(npcPos(id)); occ.push({ x: p.x - 28, y: p.y - 124, w: 56, h: 124 }); });   // cabezas y marcas "!" de los NPC
+    occ.push({ x: mp.x - 26, y: mp.y - 66, w: 52, h: 66 });   // Marlo
+    var L = IV.labels().filter(function (l) { return l.npc === 'portal' || vis.indexOf(l.npc) >= 0; })
+      .map(function (l) { return { text: l.text, x: l.x - ox, ys: [l.y].concat(l.alt || []), d: Math.hypot(l.wx - M.x, l.wy - M.y) }; }).sort(function (a, b) { return a.d - b.d; });
+    c.save(); c.font = 'bold ' + G.MIN_UI + 'px "Courier New", monospace';
+    L.forEach(function (l) {
+      var w = Math.ceil(c.measureText(l.text).width) + 16, h = 28, r = null;
+      for (var k = 0; k < l.ys.length && !r; k++) {
+        var q0 = { x: Math.round(l.x - w / 2), y: Math.round(l.ys[k] - h / 2), w: w, h: h }, okk = !(q0.x < 4 - ox || q0.x + q0.w > (G.colW || G.W) - ox - 4 || q0.y < 4 || q0.y + q0.h > G.H - 4);
+        for (i = 0; okk && i < occ.length; i++) { var q = occ[i]; if (q0.x < q.x + q.w && q0.x + q0.w > q.x && q0.y < q.y + q.h && q0.y + q0.h > q.y) okk = false; }
+        if (okk) { r = q0; l.y = l.ys[k]; }
+      }
+      if (!r) return;
+      occ.push(r);
+      c.fillStyle = '#2a1d1a'; c.fillRect(r.x, r.y, r.w, r.h); c.strokeStyle = '#8a6a4a'; c.lineWidth = 2; c.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+      G.txt(c, l.text, l.x, l.y, G.MIN_UI, '#fff0c8', 'center', '#2a1d1a');
+    });
+    c.restore();
+  }
   A.draw = function (c) {
     var now = Date.now(), tg = (mode === 'walk' && !D.active()) ? target() : null, talkTg = D.active() ? A.lastTarget : null;
     if (tg) A.lastTarget = tg;
+    if (ISO) {   // Fase 1: el mundo lo pinta drawSides (lienzo entero); si nadie lo ha pintado en este fotograma (fondo de otro panel, pruebas), aquí mismo
+      c.imageSmoothingEnabled = false;
+      if (!worldDrawn) { c.save(); c.translate(-(G.colOX || 0), 0); drawIsoWorld(c, now); c.restore(); }
+      worldDrawn = false;
+      drawMarks(c, now, tg); drawLabels(c, tg);
+      drawEmotes(c, now); drawBark(c);
+      drawHudLayer(c, tg);
+      return;
+    }
     var actors = [{ y: M.y, draw: drawMarlo }]; if (window.Assets && Assets.drawWorkshop) actors.push(workshopActor(now));
     var haveArt = window.Assets && Assets.drawVillage;
     c.imageSmoothingEnabled = false;
@@ -554,6 +679,9 @@
     if (G.RetoUI) G.RetoUI.drawVillage(c, now);   // v10: cosméticos de la racha
     drawMarks(c, now, tg);
     drawEmotes(c, now); drawBark(c);
+    drawHudLayer(c, tg);
+  };
+  function drawHudLayer(c, tg) {
     if (mode !== 'panel') drawTopHud(c);
     if (mode === 'walk' || D.active()) drawButtons(c, tg);
     D.draw(c);
@@ -574,7 +702,8 @@
       else if (id === 'carapa') { if (G.Armor.readyCount() > 0) kind = 'green'; else if (G.Armor.newSets() > 0 || G.Armor.pedReadyCount() > 0) kind = 'gold'; }
       if (!kind && G.Fte && G.Fte.isNew(id)) kind = 'gold';
       if (!kind || D.active() || mode === 'panel' || (tg && tg.id === id)) return;
-      var p = npcPos(id), cv = anim(kind === 'green' ? 'ui_mark_green' : 'ui_mark_gold', 'shine', now), by = Math.sin(now / 300) * 3;
+      var p = scr(npcPos(id)), cv = anim(kind === 'green' ? 'ui_mark_green' : 'ui_mark_gold', 'shine', now), by = Math.sin(now / 300) * 3;
+      if (ISO && p.y - 124 < topLimit()) return;   // Fase 1: marca bajo la barra de recursos o el aviso: no se pinta (el NPC está fuera de la zona útil)
       if (cv) c.drawImage(cv, Math.round(p.x - cv.width / 2), Math.round(p.y - 112 + by));
       else { c.fillStyle = kind === 'green' ? '#7dff9a' : '#ffd24a'; c.beginPath(); c.arc(p.x, p.y - 100 + by, 11, 0, 6.283); c.fill(); G.txt(c, '!', p.x, p.y - 99 + by, 16, '#1a1024', 'center', 'rgba(0,0,0,0)'); }
       if (id === 'grum' && T.availableCount() > 0) {   // número de mejoras forjables junto a la marca
@@ -582,16 +711,18 @@
         G.txt(c, String(T.availableCount()), p.x + 16, p.y - 97 + by, 11, '#102014', 'center', 'rgba(0,0,0,0)');
       }
     });
-    if (G.RetoUI && !D.active() && mode !== 'panel') G.RetoUI.drawPortalBubble(c, now, Lay.spots.portal, !!(tg && tg.id === 'portal'));   // v10 (D3): burbuja del reto del día sobre el Portal
+    if (G.RetoUI && !D.active() && mode !== 'panel') G.RetoUI.drawPortalBubble(c, now, portalAnchor(!!(tg && tg.id === 'portal')), !!(tg && tg.id === 'portal'));   // v10 (D3): burbuja del reto del día sobre el Portal
     if (tg && !D.active()) {
-      var nm = tg.name; G.txt(c, nm, tg.x, tg.y - (tg.npc ? 96 : 140), 13, '#ffe9a0', 'center');
-      var ky = G.Sys.isTouch() ? null : anim('ui_key_e', 'pulse', now), kx = tg.x, kyy = tg.y - (tg.npc ? 124 : 164);   // la tecla E solo en teclado: en táctil está el botón HABLAR
+      var tp = namePos(tg), nm = tg.name; G.txt(c, nm, tp.x, tp.y - (tg.npc ? 96 : 140), 13, '#ffe9a0', 'center');
+      var ky = G.Sys.isTouch() ? null : anim('ui_key_e', 'pulse', now), kx = tp.x, kyy = tp.y - (tg.npc ? 124 : 164);   // la tecla E solo en teclado: en táctil está el botón HABLAR
       if (G.Sys.isTouch()) { /* sin pista de tecla */ }
       else if (ky) c.drawImage(ky, Math.round(kx - ky.width / 2), Math.round(kyy - ky.height / 2 + Math.sin(now / 200) * 2));
       else { var sc = 1 + 0.08 * Math.sin(now / 200); c.save(); c.translate(kx, kyy); c.scale(sc, sc); c.fillStyle = '#fff6df'; c.strokeStyle = '#2a1d3a'; c.lineWidth = 3; c.fillRect(-14, -14, 28, 28); c.strokeRect(-14, -14, 28, 28); c.restore(); G.txt(c, 'E', kx, kyy + 1, 16, '#2a1d3a', 'center', '#fff6df'); }
     }
   }
 
+  function namePos(tg) { var p = scr(tg); if (ISO) p.y = tg.id === 'portal' ? portalAnchor(true).y : Math.max(p.y, topLimit() + 96 + 10); return p; }   // pies del objetivo para su nombre (Fase 1: bajo el HUD)
+  function portalAnchor(targeted) { var p = scr(Lay.spots.portal); if (ISO) p.y = Math.max(p.y, topLimit() + (targeted ? 212 : 182) + 2); return p; }   // burbuja del reto: nunca bajo el HUD
   function drawTopHud(c) {
     var S = G.Save.data, T = G.Tree, Q = G.Quests, ca = layoutHud(), x0 = ca.L, y1 = ca.T + 8, y2 = ca.T + 31;   // T-F1-08 fase 3: letra 17, posiciones medidas
     var fg = G.Fte && G.Fte.engaged(), showPF = !fg || G.Fte.npcVisible('grum'), showQ = !fg || G.Fte.npcVisible('vesper');   // T-F1-02: solo los recursos de los NPC presentes
@@ -621,6 +752,7 @@
   // T-F1-08: con la pantalla ancha (G.OX > 0) la aldea se ve a todo el ancho: franjas laterales con decorado propio (assets_village.js). En los paneles,
   // franjas como antes (borde estirado + velo: main.js sideFill). Lienzo en coordenadas de lienzo (fuera de G.column). Devuelve true si las ha pintado.
   A.drawSides = function (c) {
+    if (ISO) { drawIsoWorld(c, Date.now()); worldDrawn = true; return mode !== 'panel'; }   // Fase 1: el mundo a todo el lienzo (sin espejo lateral); con un panel, franjas como siempre
     if (!G.OX || mode === 'panel' || !(window.Assets && Assets.drawVillageSides)) return false;
     try { Assets.drawVillageSides(c, Date.now(), { time: A.timeMode }, G.OX, G.W); } catch (e) { return false; }
     return true;
@@ -630,8 +762,9 @@
   A.joyOK = function () { return G.state === 'aldea' && mode === 'walk' && !D.active() && !fade; };
   A.sysBarOK = function () { return G.state === 'aldea' && mode === 'walk' && !D.active() && !fade; };
   A.pos = M;
-  A.state = function () { return { mode: mode, panel: (G.Panels.current() || panel), dialog: D.active(), x: M.x, y: M.y, target: (target() || {}).id || null }; };
+  A.state = function () { var o = { mode: mode, panel: (G.Panels.current() || panel), dialog: D.active(), x: M.x, y: M.y, target: (target() || {}).id || null }; if (ISO) { o.iso = true; o.cam = { x: IV.cam.x, y: IV.cam.y }; o.route = !!route; } return o; };
   // Depuración/bot: teletransporta a Marlo junto a un interactuable
-  A.goto = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) { M.x = L.x; M.y = L.y + 34; } };
+  A.goto = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) { M.x = L.x; M.y = L.y + 34; if (ISO) { route = null; IV.snap(M.x, M.y); } } };
+  A.ints = function () { return ints(); };   // pruebas (Fase 1): interactuables visibles en coordenadas de mundo
   A.talk = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) talk(L); };
 })();

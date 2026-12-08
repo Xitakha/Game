@@ -50,9 +50,14 @@
       bossKills: {}, trophies: {}, bossSeen: {}, biome: 'bosque',
       loadouts: [null, null, null],            // v3: { name, anchors: [ids], dish: id|null, len: 7|9|10 }
       ach: {}, combosSeen: {}, manualSeen: {}, cooked: 0, lossStreak: 0,
-      peligro: { pastor: 1, karceron: 1, letea: 1, yarlak: 1, melaria: 1, cenizar: 1 }, endingSeen: false, cine: freshCine(), portalSeen: { bosque: 1 }, peligroSel: {}, pelWins: {}, hunts: {}, practice: {}, daily: freshDaily() };   // v4 (J3)   // v4: jefes vencidos por id, trofeos acumulados, intro ya vista, destino elegido en el Portal
+      peligro: { pastor: 1, karceron: 1, letea: 1, yarlak: 1, melaria: 1, cenizar: 1 }, endingSeen: false, cine: freshCine(), portalSeen: { bosque: 1 }, peligroSel: {}, pelWins: {}, hunts: {}, practice: {}, daily: freshDaily(), village: freshVillage() };   // v4 (J3)   // v4: jefes vencidos por id, trofeos acumulados, intro ya vista, destino elegido en el Portal
   }
 
+  // PLAN-ALDEA Fase 1 (v13, sin subir versión): aldea nueva. seen = la aldea nueva ya se abrió alguna vez (las parcelas de antes salen terminadas);
+  // plots = jefe -> { s: 1 en obras | 2 terminada, t: día } (bloqueada = jefe sin vencer, no se guarda); deco = 'x,y' -> id de prop (futuro, máx. 200); opt = preferencias 0/1.
+  // Mapas y no listas (clean() corta las listas a 64). Un juego anterior conserva el campo (clean copia las claves desconocidas). v = versión del subcampo.
+  function freshVillage() { return { v: 1, seen: 0, plots: {}, deco: {}, opt: {} }; }
+  S.freshVillage = freshVillage;
   function freshCine() { return { introSeen: false, introVer: 1, entrySeen: {}, epilogueSeen: false, creditsSeen: false }; }
   // v13 (T-F1-05 / T-F1-06): reto diario, objetivos y racha. Sin textos largos: el texto para compartir se genera al vuelo
   function freshDaily() {
@@ -145,8 +150,9 @@
     map(d, 'parts', 0, BIG); map(d, 'cards', 0, L.MAXRANK || 3);
     ['bossKills', 'trophies', 'trophiesEver', 'insignias', 'insigniasEver', 'elites', 'bossSeen', 'ach', 'combosSeen', 'manualSeen', 'portalSeen', 'ever'].forEach(function (k) { map(d, k, 0, HUGE); });
     map(d, 'peligro', 1, 5); map(d, 'peligroSel', 0, 5);
-    ['pf', 'nodes', 'quest', 'shop', 'pending', 'flags', 'pelWins', 'hunts', 'practice', 'stats', 'armor', 'cine', 'settings', 'daily'].forEach(function (k) { obj(d, k); });
+    ['pf', 'nodes', 'quest', 'shop', 'pending', 'flags', 'pelWins', 'hunts', 'practice', 'stats', 'armor', 'cine', 'settings', 'daily', 'village'].forEach(function (k) { obj(d, k); });
     if (isObj(d.daily)) dailyRules(d.daily, num, map, obj, bad);
+    if (isObj(d.village)) villageRules(d.village, num, map, obj, bad);
     if (isObj(d.pf)) { num(d.pf, 'earned', 0, L.PF_CAP || 24, 'pf.'); num(d.pf, 'frag', 0, BIG, 'pf.'); }
     if (isObj(d.stats)) { num(d.stats, 'playMs', 0, HUGE, 'stats.'); num(d.stats, 'dailyRuns', 0, BIG, 'stats.'); }
     if (isObj(d.flags) && isObj(d.flags.fte)) {   // T-F1-02: estado de la primera sesión (flags.fte)
@@ -174,6 +180,19 @@
       if (l.name != null && (typeof l.name !== 'string' || l.name.length > 24)) { bad.push('loadouts[' + i + '].name'); l.name = 'LOADOUT ' + (i + 1); }
       if (typeof l.name === 'string') l.name = l.name.toUpperCase().replace(/[^A-Z0-9 ÁÉÍÓÚÑ-]/g, '').slice(0, 12) || 'LOADOUT ' + (i + 1);   // mismo filtro que al renombrar (panels.js)
     });
+  }
+  // PLAN-ALDEA Fase 1: rangos del campo village. Parcelas solo de jefes conocidos (s 1-2, día 0-1e6); deco como mucho 200 entradas de texto; opt 0/1
+  function villageRules(V, num, map, obj, bad) {
+    var P = 'village.';
+    num(V, 'v', 1, 99, P); num(V, 'seen', 0, 1, P); ['plots', 'deco', 'opt'].forEach(function (k) { obj(V, k, P); });
+    if (isObj(V.plots)) for (var id in V.plots) {
+      var pl = V.plots[id];
+      if (S.BOSSES.indexOf(id) < 0 || !isObj(pl)) { bad.push(P + 'plots.' + id); delete V.plots[id]; continue; }
+      num(pl, 's', 1, 2, P + 'plots.' + id + '.'); num(pl, 't', 0, 1e6, P + 'plots.' + id + '.');
+      if (pl.s == null) pl.s = 1;
+    }
+    if (isObj(V.deco)) { var ks = Object.keys(V.deco); ks.forEach(function (k, i) { if (i >= 200 || typeof V.deco[k] !== 'string') { bad.push(P + 'deco.' + k.slice(0, 12)); delete V.deco[k]; } }); }
+    map(V, 'opt', 0, 1, P);
   }
   // v13: rangos del campo daily (3.2 punto 4). Días 0-1e6, semana 0-2e5, racha 0-1e5, Leña 0-2, puntos 0-1e7, medalla 0-3, Peligro 2-4
   function dailyRules(dy, num, map, obj, bad) {
@@ -465,7 +484,8 @@
     if (!d) d = fresh();
     var f = fresh();
     for (var k in f) if (d[k] == null) d[k] = f[k];
-    ['pf', 'nodes', 'ever', 'elites', 'quest', 'shop', 'pending', 'flags', 'bossKills', 'trophies', 'bossSeen', 'ach', 'combosSeen', 'manualSeen', 'peligro', 'peligroSel', 'pelWins', 'hunts', 'practice', 'insignias', 'portalSeen', 'trophiesEver', 'insigniasEver', 'stats', 'armor', 'cine', 'daily'].forEach(function (key) { if (typeof d[key] !== 'object' || !d[key] || (key === 'daily' && Array.isArray(d[key]))) d[key] = f[key]; });
+    ['pf', 'nodes', 'ever', 'elites', 'quest', 'shop', 'pending', 'flags', 'bossKills', 'trophies', 'bossSeen', 'ach', 'combosSeen', 'manualSeen', 'peligro', 'peligroSel', 'pelWins', 'hunts', 'practice', 'insignias', 'portalSeen', 'trophiesEver', 'insigniasEver', 'stats', 'armor', 'cine', 'daily', 'village'].forEach(function (key) { if (typeof d[key] !== 'object' || !d[key] || ((key === 'daily' || key === 'village') && Array.isArray(d[key]))) d[key] = f[key]; });
+    var vg = d.village, fv = freshVillage(); for (var vk in fv) if (vg[vk] == null || typeof vg[vk] !== typeof fv[vk] || (typeof fv[vk] === 'object' && Array.isArray(vg[vk]))) vg[vk] = fv[vk];   // Fase 1: subcampos de village
     var dy = d.daily, fd = freshDaily(), dk;   // v13: subcampos que falten con los valores por defecto (como cine)
     for (dk in fd) if (dy[dk] == null || typeof dy[dk] !== typeof fd[dk] || (dk !== 'maxDay' && (typeof dy[dk] !== 'object' || Array.isArray(dy[dk])))) dy[dk] = fd[dk];
     ['reto', 'obj', 'streak'].forEach(function (sk) { var a = dy[sk], b = fd[sk]; for (var q in b) { if (a[q] === undefined || (b[q] !== null && typeof b[q] === 'object' && (a[q] === null || typeof a[q] !== 'object' || Array.isArray(a[q]) !== Array.isArray(b[q])))) a[q] = b[q]; } });
