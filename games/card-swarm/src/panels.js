@@ -37,8 +37,8 @@
     if (name === 'manual') G.Manual.open('panel');
     if (name === 'forge') G.Tree.open();
     if (name === 'armor') G.Smith.open();
-    if (name === 'rufo') st.rt = 0;
-    if (name === 'portal') st.pv = null;
+    if (name === 'rufo') st.rt = G.Aldea && G.Aldea.iso ? (st.rt || 0) : 0;   // PLAN-ALDEA Fase 3 (aldea nueva): Rufo se abre en la última pestaña usada en la sesión
+    if (name === 'portal') { st.pv = null; if (G.Aldea && G.Aldea.iso) st.ptab = 0; }   // Fase 3: el Portal de la aldea nueva se abre en DESTINO
     if (name === 'vesper') { G.Quests.seen(); st.vt = st.vt || 0; huntFix(); }
     if (name === 'logros') { st.lsel = 0; st.lscroll = 0; G.Ach.markSeen(); }
     if (name === 'archive') { st.edit = false; st.lo = st.lo || 0; }
@@ -1087,7 +1087,7 @@
     inst: { p: 1, x: 150, y: 152, w: 320, h: 66 }, bak: { p: 1, x: 490, y: 152, w: 320, h: 66 },
     exp: { p: 1, x: 150, y: 224, w: 320, h: 66 }, imp: { p: 1, x: 490, y: 224, w: 320, h: 66 },
     priv: { p: 1, x: 150, y: 296, w: 320, h: 66 }, err: { p: 1, x: 490, y: 296, w: 320, h: 66 },
-    vibe: { p: 1, x: 150, y: 368, w: 320, h: 66 },
+    vibe: { p: 1, x: 150, y: 368, w: 320, h: 66 }, hand: { p: 1, x: 490, y: 368, w: 320, h: 66 },   // hand: PLAN-ALDEA Fase 3, solo con la aldea nueva
     man: { x: 826, y: 80, w: 120, h: 66 }, back: { x: 14, y: 442, w: 120, h: 66 }
   };
   P.setRects = function () { return { tabs: STAB, sb: SB, vol: [0, 1, 2].map(function (i) { return [setRect(i, 0), setRect(i, 1)]; }) }; };   // pruebas
@@ -1113,6 +1113,7 @@
     if (sOn(SB.soft)) { S.settings.softIce = S.settings.softIce ? 0 : 1; G.Save.save(); G.sfx('card_select', { vol: 0.5 }); }
     if (sOn(SB.lightstorm)) { S.settings.lightStorm = S.settings.lightStorm ? 0 : 1; G.Save.save(); G.sfx('card_select', { vol: 0.5 }); }
     if (sOn(SB.vibe) && G.fx.vibeSupported()) { S.settings.vibe = G.fx.vibeOn() ? 0 : 1; G.Save.save(); G.sfx('card_select', { vol: 0.5 }); G.fx.vibe('fuse'); }
+    if (G.Aldea.iso && sOn(SB.hand)) { G.Aldea.setLeftHand(!G.Aldea.leftHand()); G.Save.save(); G.sfx('card_select', { vol: 0.5 }); }   // Fase 3: mano izquierda (village.opt.left)
     if (sOn(SB.cine)) { cur = 'cine'; }
     if (sOn(SB.err)) { cur = 'errlog'; st.errMsg = ''; }
     if (sOn(SB.priv)) { cur = 'privacy'; st.privMsg = ''; st.privView = false; }
@@ -1149,6 +1150,7 @@
       U.button(c, SB.imp, 'Importar guardado', { size: 17, color: '#4a3a66', hot: '#6a5a86', border: '#8a7aa6' });
       U.button(c, SB.priv, 'Privacidad', { size: 17, color: '#4a3a66', hot: '#6a5a86', border: '#8a7aa6', sub: G.Track && G.Track.state().consent === true ? 'permiso: SÍ' : 'permiso: NO' });
       U.button(c, SB.err, 'Informe de errores', { size: 17, color: '#4a3a66', hot: '#6a5a86', border: '#8a7aa6', sub: window.Diag && Diag.count() ? Diag.count() + ' guardados' : 'sin errores' });
+      if (G.Aldea.iso) U.button(c, SB.hand, 'Mano: ' + (G.Aldea.leftHand() ? 'IZQUIERDA' : 'DERECHA'), { size: 17, color: G.Aldea.leftHand() ? on : off, sub: 'Botones de la aldea' });
       if (G.fx.vibeSupported()) U.button(c, SB.vibe, 'Vibración: ' + (G.fx.vibeOn() ? 'SÍ' : 'NO'), { size: 17, color: G.fx.vibeOn() ? on : off, sub: 'Golpe, fusión y jefe' });
       if (!G.Sys.isTouch()) G.txt(c, 'Q / E: cambiar de página', 480, 456, 12, '#9a8fb0', 'center');
     }

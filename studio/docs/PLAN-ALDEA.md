@@ -31,6 +31,7 @@ Presupuestos: 60 fps, ≤8 ms de CPU p95 en teléfono real, ≤17 MB de memoria 
 - **Fase 2, arte** (`assets_village_iso.js`, contrato `A.layout` con campo `grid`): suelo, edificios en 3/4 con 3 estados desde datos ya guardados, luces precalculadas de noche.
   - **HECHA (2026-12-08, director de arte).** Resultado y medidas en la sección 3.3.
 - **Fase 3, UX:** botón PORTAL directo, LUGARES, diálogos, avisos, joystick global, mano izquierda, modo calmado.
+  - **HECHA (2026-12-08, programador).** Resultado y medidas en la sección 3.4.
 - **Fase 4, activación:** quitar el flag, conservar la postal clásica en Ajustes, grupo de tests `aldea` nuevo (no confundir con el grupo `iso`, que prueba la PWA), adaptar `wide §8`, `daily` y `fte`; vigilar `text`.
 - **Fase 5 (posterior):** 6 parcelas, una por jefe (bloqueada → en obras → terminada). Si el dueño quiere construcción pagada con Brasas, hace falta diseño de juego y balance antes.
 
@@ -163,6 +164,41 @@ CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine` debe cambiar.
   4. Las cifras son de un navegador sin pantalla: falta medir en el teléfono de referencia.
   5. El rótulo de la Fragua no sale en el encuadre de apertura cuando la plaza está llena (Grum, aviso y burbujas); aparece al acercarse.
   6. Los datos del mapa ganan `h`, `top` y `parts`: si programación mueve un edificio o una parcela, también hay que mover sus piezas.
+
+### 3.4 Fase 3: resultado (2026-12-08)
+- **Dónde**: `?dev=1&aldea=iso`, como las fases 1 y 2. Casi todo en `src/aldea.js` (bloque "Fase 3"); ganchos en `dialog.js` (`D.tray`), `main.js` (`G.Aldea.joyAt`), `reto_ui.js` (`G.Aldea.isoChips`), `panels.js` y `tree.js`. Sin la bandera todos valen `null` y la aldea clásica no cambia (ver "Pruebas").
+- **Lo que hay** (detalle en el README del juego, "Fase 3"):
+  - **PORTAL** único, 180x96 abajo a la derecha, con el resumen de la salida debajo ("Bosque · 9 min"). Un toque: fundido de 300 ms, Marlo ante el arco y el panel del Portal abierto en DESTINO.
+  - **LUGARES** (120x96, a la izquierda de PORTAL) desde la 2.ª llegada de una cuenta nueva: Portal, lo listo, lo nuevo, el resto y "Próximo: <parcela>" con su requisito. Cada fila abre directamente su panel.
+  - **Diálogos**: bandeja fija de opciones de 260x66 abajo a la derecha (la principal abajo), elegibles desde el primer carácter; tocar fuera = "Adiós". Las frases de cierre (forja, Taller, encargo) son ladridos que no bloquean.
+  - **Avisos**: máximo 2 por llegada, por prioridad; una cuenta antigua en su primera visita ve uno solo. **Marcas con forma** (✓ verde, ! dorado, número en píldora) y flechas de borde para lo que queda fuera de cámara (máximo 3).
+  - **Escena de Carapa**: no bloquea al entrar; aviso y marca, y empieza al acercarse al taller (o al tocarla o desde LUGARES).
+  - **Joystick en toda la pantalla** (salvo botones). **Mano izquierda** en Ajustes > PARTIDA Y DATOS: refleja PORTAL, LUGARES, HABLAR, bandeja, lista y chips; se guarda en `village.opt.left` (campo ya existente de v13, 0/1), sin subir versión ni migrar.
+  - **Modo calmado**: cámara sin suavizado, marcas, flechas, ladridos y emotes quietos; fundidos en vez de barridos.
+  - **Marlo nunca bajo los botones** (riesgo del borde sur de 3.2): la cámara baja hasta `G.AldeaIso.padB` lógicos más allá del borde del mapa (el arte ya pinta bosque ahí); en el borde sur los pies quedan al menos 12 por encima de PORTAL, también con muesca.
+  - **Velocidad de Marlo**: sigue en 280, en un único parámetro (`G.AldeaIso.SPEED`, `src/aldea_iso.js`), pendiente de la decisión del dueño.
+- **Toques medidos** (bot con toques reales, 844x390 táctil):
+
+| Acción | Criterio | Medido |
+|---|---|---|
+| Salir a jugar al empezar la sesión | 2 | **2** (PORTAL, SALIR); PORTAL abre el panel en 206-229 ms desde 5 sitios del mapa (C1: <= 400) |
+| Comprar a Rufo | 4 | **4** tocándolo (Rufo, Comerciar, COMPRAR en la pestaña recordada, X); por LUGARES también 4, más un arrastre de la lista si Rufo no está entre las 5 primeras filas |
+| Forjar | 5 | **5** (Grum, Forjar, nodo, FORJAR, X); por LUGARES igual |
+| Entregar encargo | 2 | **2** (Vesper, Entregar) |
+| Reto diario | 3 | **3** (chip, JUGAR, SÍ) |
+| Cuenta nueva, 3 primeros minutos | sin cambios | sin cambios: la aldea nueva solo existe con la bandera y el grupo `fte` no cambia |
+
+- **Medidas** (headless, GPU por software, 844x390 DPR 2, fotograma completo = `update` + `drawSides` + `column(draw)` con vaciado del lienzo; `node tools/card-swarm-bot/aldea_perf_f3.js <url>`): p95 **2,3-5,7 ms** en ALTA y BAJA, niveles 0 y 6, día y noche, caminando, con LUGARES abierta y con la bandeja (presupuesto 8 ms). Montón JS tras GC **14,0-14,1 MB** (<= 17).
+- **Pruebas**:
+  - Grupo `aldea`: de 80 a 133 comprobaciones (toques de cada criterio con toques reales, PORTAL <= 400 ms, bandeja, cupo de avisos, Carapa, LUGARES, joystick global y que no nace en un botón, mano izquierda con reflejo, guardado y recarga, modo calmado, zonas seguras con muesca, Marlo fuera de los botones, auditor de texto a 844x390 y 740x360 en HUD, LUGARES, bandeja, mano izquierda y flechas, determinismo sin `G.rng`, coste del fotograma, 0 errores de consola y bandera apagada = HUD, diálogo, joystick y Ajustes clásicos).
+  - Aldea clásica comparada con HEAD píxel a píxel (844x390, 1280x720 y 740x360; sin parámetros, con `?dev=1`, con `?aldea=iso` sin `dev` y con `?wide=0`; inicio, Marlo movido, diálogo, Ajustes, Rufo, detalle de la forja y 6 jefes de noche; reloj y azar fijados): idéntica salvo la escena de noche con 6 jefes, donde difieren 86-245 de ~600.000 muestras en como mucho 2/255, igual que entre dos cargas de HEAD.
+  - `tests.js all`: **1554/1554 OK**; hashes `seed`, `diff`, `wide`, `cine` y `daily` sin cambios; `sw.js` regenerado con `stamp.py`; guardado v13.
+- **Riesgos y pendientes**:
+  1. La lista de LUGARES enseña 5 filas: con todo abierto, los lugares sin marca más a la derecha del mapa (Rufo, Vesper sin novedades) piden un arrastre. Si molesta, se puede acortar la fila a 56 o quitar "Próximo".
+  2. No están hechas: la pulsación larga con rótulo y estado, la mano "Toca a Lanudo" y el latido de PORTAL de la primera llegada, el máximo de 1 parcela anunciada visible (el arte de la Fase 2 dibuja el cartel de todas las bloqueadas) ni la ficha de parcela al tocar su cartel. Son de UX 2.3, 3.1-3.2 y 3.5 y no estaban en el encargo de esta fase.
+  3. La bandeja de opciones, a la derecha, puede tapar a un personaje que esté en el borde derecho de la pantalla mientras se habla; la caja del texto ya se aparta y la cámara baja al hablante si está arriba.
+  4. Las cifras son de un navegador sin pantalla: falta medir en el teléfono de referencia.
+  5. Velocidad de Marlo 280 frente a 190 de la UX: decisión del dueño tras probar (cambiar `G.AldeaIso.SPEED`).
 
 ## 4. Criterios de aceptación (resumen)
 - Salir a jugar al empezar la sesión: 2 toques. Comprar a Rufo: 4. Forjar: 5. Entregar encargo: 2. Reto diario: 3.

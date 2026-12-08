@@ -274,6 +274,7 @@
       return { x: (e.clientX - r.left) * G.W / r.width, y: (e.clientY - r.top) * G.H / r.height };
     }
     function joyOK(p) {
+      if (G.state === 'aldea' && G.Aldea.joyAt) return !(G.Sys && G.Sys.onButton(p)) && G.Aldea.joyAt(p);   // PLAN-ALDEA Fase 3 (solo la aldea nueva): joystick en toda la pantalla salvo los botones
       if (p.x >= G.W / 2) return false;
       if (G.Sys && G.Sys.onButton(p)) return false;
       if (G.state === 'play') return true;

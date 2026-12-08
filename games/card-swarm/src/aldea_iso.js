@@ -9,9 +9,12 @@
   'use strict';
   var G = window.G, MAP = G.AldeaMap, IV = G.AldeaIso = {};
   IV.on = /[?&]aldea=iso(&|$)/.test((window.Dev && Dev.search) || '');
-  IV.SPEED = 280;     // mundo/s: cruzar el interior caminable (1632) en horizontal tarda 5,8 s (<= 6 s, PLAN-ALDEA 2)
+  // VELOCIDAD DE MARLO (mundo/s): el único sitio donde se fija (aldea.js la copia). 280 = cruzar el interior caminable (1632) en 5,8 s (<= 6 s, PLAN-ALDEA 2).
+  // Pendiente de decisión del dueño tras probar (la especificación de UX pedía 190): para cambiarla basta con tocar este número.
+  IV.SPEED = 280;
   IV.RANGE = 64;      // alcance de interacción (mundo); el clásico usa 56 px de pantalla
   IV.FEET = 7;        // medio ancho de los pies de Marlo (como aldea.js)
+  IV.padB = 0;        // Fase 3: margen extra de la cámara bajo el borde sur (lógicos); lo fija aldea.js según la fila de botones
   var T = MAP.TILE, GW = MAP.GW, GH = MAP.GH, WW = GW * T, WH = GH * T, FEET = IV.FEET;
   var P = null, cam = { x: 0, y: 0 }, CX = 0, CY = 0;   // CX/CY: cámara redondeada a píxel (la usan el dibujo y toScreen)
   IV.cam = cam;
@@ -151,7 +154,7 @@
   IV.clampCam = function () {
     var vw = viewW(), vh = G.H;
     cam.x = P.W <= vw ? (P.W - vw) / 2 : G.clamp(cam.x, 0, P.W - vw);
-    cam.y = P.H <= vh ? (P.H - vh) / 2 : G.clamp(cam.y, 0, P.H - vh);
+    cam.y = P.H <= vh ? (P.H - vh) / 2 : G.clamp(cam.y, 0, P.H - vh + IV.padB);   // Fase 3: padB = margen bajo el borde sur para que la fila de botones no tape a Marlo
     CX = Math.round(cam.x); CY = Math.round(cam.y);
   };
   function want(mx, my, cx, cy) {   // cámara mínima que deja los pies de Marlo dentro de la zona muerta

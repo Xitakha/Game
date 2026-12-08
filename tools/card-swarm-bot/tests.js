@@ -297,7 +297,7 @@ async function village() {
 // OJO: distinto del grupo 'iso', que prueba la PWA. Matriz, colisiones, cámara, ruta, determinismo (sin G.rng), guardado village, bandera apagada = postal,
 // interacciones de siempre alcanzables, textos (auditor) y 0 errores de consola.
 async function aldea() {
-  console.log('--- aldea nueva (PLAN-ALDEA Fase 1, ?dev=1&aldea=iso): matriz, colisiones, cámara, toque para ir, determinismo, guardado village, bandera apagada, interacciones y textos');
+  console.log('--- aldea nueva (PLAN-ALDEA fases 1-3, ?dev=1&aldea=iso): matriz, colisiones, cámara, toque para ir, determinismo, guardado village, bandera apagada, interacciones, textos, arte y UX de una mano (toques, PORTAL, LUGARES, bandeja, avisos, joystick, mano izquierda)');
   const b = await launch(), STEP = 1000 / 60;
   const tapFn = pg => E(pg, () => { window.tapAt = (x, y) => { const ox = G.OX || 0; return G.column(null, () => G.Aldea.tapWorld(x - ox, y)); }; });   // toque en el lienzo (x de lienzo; G.OX se lee FUERA de la columna)
   const run = (pg, n, joy) => E(pg, ([n, joy, STEP]) => { if (joy) G.input.joy = { active: true, id: 1, ox: 100, oy: 400, x: joy[0], y: joy[1] }; for (let i = 0; i < n; i++) G.column(null, () => G.Aldea.update(STEP)); G.input.joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 }; }, [n, joy || null, STEP]);
@@ -366,9 +366,9 @@ async function aldea() {
     }
     // la cámara se recoloca con otro ancho (giro / pantalla completa)
     const W0 = G.W; G.W = 960; IV.clampCam(); const c960 = { cx: IV.cam.x, max: P.W - 960 }; G.W = W0; IV.clampCam();
-    return { res, maxX: P.W - G.W, maxY: P.H - G.H, W: G.W, c960 };
+    return { res, maxX: P.W - G.W, maxY: P.H - G.H + IV.padB, W: G.W, c960 };   // Fase 3: padB = margen bajo el borde sur para que la fila de botones no tape a Marlo
   }, [STEP]);
-  ok(r.res.every(q => q.cx >= 0 && q.cx <= r.maxX + 1e-9 && q.cy >= 0 && q.cy <= r.maxY + 1e-9) && r.c960.cx >= 0 && r.c960.cx <= r.c960.max, `cámara siempre dentro del mapa (4 esquinas, plaza, Portal, sur; también con G.W 960): x 0..${r.maxX}, y 0..${r.maxY.toFixed(0)}`);
+  ok(r.res.every(q => q.cx >= 0 && q.cx <= r.maxX + 1e-9 && q.cy >= 0 && q.cy <= r.maxY + 1e-9) && r.c960.cx >= 0 && r.c960.cx <= r.c960.max, `cámara siempre dentro del mapa (4 esquinas, plaza, Portal, sur; también con G.W 960; abajo, más el margen de la fila de botones): x 0..${r.maxX}, y 0..${r.maxY.toFixed(0)}`);
   ok(r.res.every(q => q.sx > 0.2 * r.W && q.sx < 0.8 * r.W && q.sy > 100 && q.sy < 454), 'Marlo siempre en pantalla, bajo la barra de recursos y por encima de la fila de botones (y < 454): ' + r.res.map(q => Math.round(q.sx) + ',' + Math.round(q.sy)).join(' '));
   for (const fromRun of [false, true]) {
     r = await E(pg, fr => { G.Aldea.pos.booted = false; G.Aldea.open(fr); G.Dialog.close(); const IV = G.AldeaIso, S = G.AldeaMap.spots, N = G.AldeaMap.npcs, f = p => IV.toScreen(p.x, p.y); return { W: G.W, pts: { Marlo: f(G.Aldea.pos), Portal: f(S.portal), fogata: f(S.bonfire), Grum: f(N.grum), Vesper: f(N.vesper), Lanudo: f(N.lanudo) } }; }, fromRun);
@@ -474,13 +474,11 @@ async function aldea() {
   ok(Object.values(r.out).every(Boolean), 'tocar a cada uno lo alcanza andando y abre su diálogo (con su opción de siempre) o el panel del Portal: ' + JSON.stringify(r.out));
   ok(Object.values(r.time).every(t => t <= 6), 'desde el Portal, cualquier lugar abierto a 6 s o menos andando (s): ' + JSON.stringify(r.time));
   ok(Object.values(r.pans).every(Boolean), 'paneles de siempre (forja, Tablón, Rufo, Archivo, cocina, Taller, logros) se abren en la escena nueva');
-  // botón PORTAL (teletransporte) + HABLAR -> panel del Portal, y salir a jugar
+  // botón PORTAL (Fase 3: un solo toque abre el panel, con Marlo ante el arco) y salir a jugar
   await E(pg, () => { G.Aldea.pos.x = 600; G.Aldea.pos.y = 1000; G.AldeaIso.snap(600, 1000); });
   const hr = await E(pg, () => G.column(null, () => JSON.parse(JSON.stringify(G.Aldea.hudRects())))); await tap(pg, hr.portal.x + 20, hr.portal.y + 20); await sleep(pg, 500);
-  r = await E(pg, () => ({ st: G.Aldea.state(), cam: { x: G.AldeaIso.cam.x, y: G.AldeaIso.cam.y } }));
-  ok(r.st.target === 'portal', 'botón PORTAL: Marlo aparece ante el Portal (y la cámara con él) ' + JSON.stringify(r) + ' ' + (await E(pg, () => G.state)));
-  const hr2 = await E(pg, () => G.column(null, () => JSON.parse(JSON.stringify(G.Aldea.hudRects())))); await tap(pg, hr2.talk.x + 40, hr2.talk.y + 40); await sleep(pg, 300);
-  ok((await E(pg, () => G.Aldea.state().panel)) === 'portal', 'HABLAR junto al Portal abre su panel');
+  r = await E(pg, () => ({ st: G.Aldea.state(), pr: G.AldeaMap.spots.portalReturn, cam: { x: G.AldeaIso.cam.x, y: G.AldeaIso.cam.y } }));
+  ok(r.st.panel === 'portal' && Math.hypot(r.st.x - r.pr.x, r.st.y - r.pr.y) < 1, 'botón PORTAL: Marlo aparece ante el Portal (y la cámara con él) y el panel ya está abierto ' + JSON.stringify(r));
   const go = await E(pg, () => G.Panels.portalRects().go); await sleep(pg, 250); await tap(pg, go.x + go.w / 2, go.y + go.h / 2); await sleep(pg, 400);
   ok(['play', 'cards'].includes(await E(pg, () => G.state)), 'SALIR A LA EXPEDICIÓN desde la escena nueva arranca la partida');
   await done(pg, 'aldea-interacciones');
@@ -575,6 +573,305 @@ async function aldea() {
   });
   ok(r.st === 2 && r.bakes <= 1, 'parcela terminada al acercarse: sin rehornear el suelo entero más de una vez (' + r.bakes + ')');
   await done(pg, 'aldea-arte');
+
+  // 9. Fase 3 (UX, ALDEA-ISO-UX 2.4-2.6, 3.3-3.4, 5.4, 5.6 y 6.1): toques de las acciones frecuentes contados con toques reales (touchscreen), PORTAL directo,
+  // LUGARES, bandeja de opciones desde el primer carácter, cupo de 2 avisos, marcas con forma, joystick en toda la pantalla, mano izquierda, modo calmado,
+  // botones en zonas seguras sin tapar a Marlo, textos (auditor) y bandera apagada = clásica idéntica.
+  const HR = p => E(p, () => G.column(null, () => JSON.parse(JSON.stringify(G.Aldea.hudRects()))));
+  const mid = q => [q.x + q.w / 2, q.y + q.h / 2];
+  const drag = (p, x0, y0, dx, dy, ms) => E(p, async ([x0, y0, dx, dy, ms]) => {
+    const cv = document.getElementById('game'), rc = cv.getBoundingClientRect(), X = x => rc.left + x * rc.width / G.W, Y = y => rc.top + y * rc.height / 540;
+    const ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { pointerType: 'touch', pointerId: 7, clientX: X(x), clientY: Y(y), bubbles: true, cancelable: true, isPrimary: true }));
+    const m0 = { x: G.Aldea.pos.x, y: G.Aldea.pos.y }; ev('pointerdown', x0, y0); ev('pointermove', x0 + dx, y0 + dy); const on = G.input.joy.active;
+    await new Promise(res => setTimeout(res, ms)); ev('pointerup', x0 + dx, y0 + dy);
+    return { on, dx: G.Aldea.pos.x - m0.x, dy: G.Aldea.pos.y - m0.y };
+  }, [x0, y0, dx, dy, ms]);
+  const settle = (p, n = 8) => E(p, n => new Promise(res => { let k = 0; const f = () => (++k >= n ? res() : requestAnimationFrame(f)); requestAnimationFrame(f); }), n);
+  // camina (pasos manuales, además del bucle) hasta que se abre un diálogo o un panel
+  const walkTo = p => E(p, ([STEP]) => { let t = 0; while (!G.Dialog.active() && G.Aldea.state().mode === 'walk' && t < 9000) { G.column(null, () => G.Aldea.update(STEP)); t += STEP; } return t; }, [STEP]);
+  const ACC = `reset=1&cine=0&aldea=iso&give=all:30,brasas:2000&pf=12`;
+  const setupAcc = p => E(p, () => { const S = G.Save.data; S.bossKills = { pastor: 1, karceron: 1 }; S.flags.smithMet = 1; S.flags.smithGift = 1; S.runs = 6; S.village = { v: 1, seen: 1, plots: {}, deco: {}, opt: {} }; G.Aldea.pos.booted = false; G.Aldea.open(false); G.Dialog.close(); });
+  // (a) Salir a jugar al empezar la sesión: PORTAL + SALIR = 2 toques; PORTAL abre el panel en <= 400 ms desde 5 sitios del mapa (C1)
+  pg = await mk(b, ACC); await sleep(pg, 700); await setupAcc(pg); await settle(pg);
+  let hq = await HR(pg), times = [];
+  for (const [x, y] of [[1104, 664], [400, 300], [1850, 300], [420, 1000], [1800, 1020]]) {
+    await E(pg, ([x, y]) => { G.Panels.closeAll(); G.Aldea.setPanel(null); G.Aldea.pos.x = x; G.Aldea.pos.y = y; G.AldeaIso.snap(x, y); }, [x, y]); await settle(pg, 3);
+    const t0 = Date.now(); await pg.touchscreen.tap(...Object.values(await gp(pg, ...mid(hq.portal)))); let ms = -1;
+    for (let i = 0; i < 40; i++) { if ((await E(pg, () => G.Aldea.state().panel)) === 'portal') { ms = Date.now() - t0; break; } await sleep(pg, 20); }
+    times.push(ms); await sleep(pg, 300);   // deja terminar el fundido
+  }
+  ok(times.every(t => t >= 0 && t <= 400), 'C1: 1 toque en PORTAL abre el panel del Portal en <= 400 ms desde 5 sitios del mapa (ms): ' + times.join(', '));
+  await E(pg, () => { G.Panels.closeAll(); G.Aldea.setPanel(null); G.Aldea.pos.booted = false; G.Aldea.open(false); G.Dialog.close(); }); await settle(pg);
+  let nt = 0; const T = async (p, q) => { nt++; await tap(p, ...mid(q)); };
+  await T(pg, hq.portal); await sleep(pg, 400);
+  r = await E(pg, () => ({ panel: G.Aldea.state().panel, tab: G.Panels.portalRects && 1 }));
+  const goR = await E(pg, () => G.Panels.portalRects().go); await T(pg, goR); await sleep(pg, 400);
+  ok(r.panel === 'portal' && ['play', 'cards'].includes(await E(pg, () => G.state)) && nt === 2, `salir a jugar al empezar la sesión: ${nt} toques (PORTAL, SALIR A LA EXPEDICIÓN)`);
+  await done(pg, 'aldea-f3-portal');
+
+  // (b) Comprar a Rufo: tocarlo, Comerciar, COMPRAR, X = 4 (pestaña recordada en la sesión); por LUGARES también 4. (c) Forjar: Grum, Forjar, nodo, FORJAR, X = 5.
+  // (d) Entregar encargo: Vesper, Entregar = 2 (la frase de cierre ya no bloquea). (e) Reto diario: chip, JUGAR, SÍ = 3.
+  pg = await mk(b, ACC); await sleep(pg, 700); await setupAcc(pg); await settle(pg);
+  await E(pg, () => { G.Aldea.openPanel('rufo'); G.Panels.rufoTab(2); G.Panels.closeAll(); G.Aldea.setPanel(null); });   // visita anterior: la última pestaña usada fue COMPRAR
+  const tapIt = async (p, id) => { const s = await E(p, id => { const it = G.Aldea.ints().find(q => q.id === id), sc = G.AldeaIso.toScreen(it.x, it.y - 40); return { x: sc.x - (G.OX || 0), y: sc.y }; }, id); nt++; await tap(p, s.x, s.y); };
+  const buyRufo = async (viaLug) => {
+    await E(pg, () => { const S = G.Save.data; S.shop.tonic = 0; S.pending.tonic = 0; G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close(); G.Aldea.goto('rufo'); G.Aldea.pos.y -= 60; G.AldeaIso.snap(G.Aldea.pos.x, G.Aldea.pos.y); }); await settle(pg, 4);
+    nt = 0; hq = await HR(pg);
+    let drags = 0;
+    if (viaLug) {   // Rufo (sin marca) va de los últimos: si no se ve, un arrastre vertical desplaza la lista (no es un toque)
+      await T(pg, hq.lugares); await sleep(pg, 150); let row = (await HR(pg)).rows.find(q => q.id === 'rufo');
+      if (!row.r) { const L = (await HR(pg)).list; await drag(pg, L.x + (await E(pg, () => G.OX || 0)) + 200, L.y + L.h - 30, 0, -200, 120); drags++; await sleep(pg, 150); row = (await HR(pg)).rows.find(q => q.id === 'rufo'); }
+      if (!row.r) return { err: 'fila de Rufo fuera de la lista' }; await T(pg, row.r); await sleep(pg, 500);
+    }
+    else { await tapIt(pg, 'rufo'); await sleep(pg, 120); await walkTo(pg); const tr = (await HR(pg)).tray[0]; await T(pg, tr); await sleep(pg, 200); }
+    const st1 = await E(pg, () => G.Aldea.state().panel);
+    const it = await E(pg, () => G.Panels.rufoRects().item(0)); await T(pg, it); await sleep(pg, 150);
+    const bought = await E(pg, () => G.Save.data.shop.tonic === 1);
+    await T(pg, { x: 890, y: 0, w: 66, h: 66 }); await sleep(pg, 200);
+    return { st1, bought, closed: (await E(pg, () => G.Aldea.state().mode)) === 'walk', n: nt, drags };
+  };
+  r = await buyRufo(false);
+  ok(r.st1 === 'rufo' && r.bought && r.closed && r.n === 4, 'comprar un Tónico a Rufo tocándolo: ' + r.n + ' toques (Rufo, Comerciar, COMPRAR en la pestaña recordada, X) ' + JSON.stringify(r));
+  r = await buyRufo(true);
+  ok(r.st1 === 'rufo' && r.bought && r.closed && r.n === 4, 'comprar un Tónico a Rufo por LUGARES: ' + r.n + ' toques (LUGARES, Rufo, COMPRAR, X)' + (r.drags ? ' + ' + r.drags + ' arrastre para desplazar la lista' : '') + ' ' + JSON.stringify(r));
+  // forja
+  const forge = async (viaLug) => {
+    const nd = await E(pg, () => { const T_ = G.Tree; G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close(); const n = T_.NODES.find(x => x.type !== 'root' && x.type !== 'M' && T_.status(x) === 'avail' && !T_.afford(x)); if (n) T_.setTab(n.tree); G.Aldea.goto('vesper'); return n && n.id; });   // la forja se abre en la última pestaña usada
+    if (!nd) return { err: 'sin nodo forjable' };
+    await settle(pg, 4); nt = 0; hq = await HR(pg);
+    if (viaLug) { await T(pg, hq.lugares); await sleep(pg, 150); const row = (await HR(pg)).rows.find(q => q.id === 'grum'); await T(pg, row.r); await sleep(pg, 500); }
+    else { await tapIt(pg, 'grum'); await sleep(pg, 120); await walkTo(pg); await T(pg, (await HR(pg)).tray[0]); await sleep(pg, 200); }
+    const st1 = await E(pg, () => G.Aldea.state().panel);
+    const pos = await E(pg, id => G.Tree.rects().pos(id), nd); await T(pg, { x: pos.x - 5, y: pos.y - 5, w: 10, h: 10 }); await sleep(pg, 150);
+    await T(pg, await E(pg, () => G.Tree.rects().buy)); await sleep(pg, 150);
+    const owned = await E(pg, id => G.Tree.owned(id), nd);
+    await T(pg, { x: 890, y: 0, w: 66, h: 66 }); await sleep(pg, 250);
+    const s2 = await E(pg, () => ({ mode: G.Aldea.state().mode, dlg: G.Dialog.active() }));
+    return { nd, st1, owned, closed: s2.mode === 'walk' && !s2.dlg, n: nt };
+  };
+  r = await forge(false);
+  ok(r.st1 === 'forge' && r.owned && r.closed && r.n === 5, 'forjar un nodo tocando a Grum: ' + r.n + ' toques (Grum, Forjar, nodo, FORJAR, X) y "Eso aguantará." no bloquea ' + JSON.stringify(r));
+  r = await forge(true);
+  ok(r.st1 === 'forge' && r.owned && r.closed && r.n === 5, 'forjar un nodo por LUGARES: ' + r.n + ' toques (LUGARES, Grum, nodo, FORJAR, X) ' + JSON.stringify(r));
+  // encargo
+  r = await E(pg, () => { const Q = G.Quests, S = G.Save.data; G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close(); if (Q.active()) S.quest.active = null; const d = Q.board().find(q => q.kind !== 'clean') || Q.board()[0]; Q.accept(d.id); S.quest.prog = S.quest.prog || {}; S.quest.prog[d.id] = d.goal; G.Aldea.goto('portal'); return { id: d.id, ready: Q.isReady(), b0: S.brasas }; });
+  await settle(pg, 4); nt = 0;
+  await tapIt(pg, 'vesper'); await sleep(pg, 120); const tv = await walkTo(pg);
+  const opt0 = await E(pg, () => G.Dialog.active()); await T(pg, (await HR(pg)).tray[0]); await sleep(pg, 250);
+  const qd = await E(pg, () => ({ act: !!G.Quests.active(), dlg: G.Dialog.active(), mode: G.Aldea.state().mode, toasts: G.Aldea.toasts() }));
+  ok(r.ready && opt0 && !qd.act && !qd.dlg && qd.mode === 'walk' && nt === 2 && qd.toasts.length >= 1, `entregar un encargo: ${nt} toques (Vesper, Entregar); la recompensa sale como aviso y nada queda bloqueando ` + JSON.stringify(qd));
+  await done(pg, 'aldea-f3-toques');
+  // reto diario: chip RETO DEL DÍA, JUGAR, SÍ (la confirmación protege el único intento con premio)
+  pg = await mk(b, ACC); await sleep(pg, 700);
+  await E(pg, () => { const S = G.Save.data; S.runs = 5; S.flags.smithMet = 1; S.flags.smithGift = 1; G.Daily.forceOfficial = true; G.Daily.setNow(Date.UTC(2026, 10, 14, 12)); G.Aldea.open(false); G.Dialog.close(); }); await settle(pg);
+  nt = 0; const chR = await E(pg, () => G.column(null, () => G.RetoUI.chipRects().reto)); await T(pg, chR); await sleep(pg, 300);
+  const R0 = await E(pg, () => G.RetoUI.rects()); await T(pg, R0.go); await sleep(pg, 400); await T(pg, R0.yes); await sleep(pg, 400);
+  r = await E(pg, () => ({ d: !!G.daily, off: G.daily && G.daily.official }));
+  ok(r.d && r.off && nt === 3, `reto diario: ${nt} toques (chip RETO DEL DÍA, JUGAR, SÍ)`);
+  await done(pg, 'aldea-f3-reto');
+
+  // (f) Opciones desde el primer carácter, bandeja abajo a la derecha (principal abajo, Adiós arriba), toque fuera = Adiós, sin tapar al hablante
+  pg = await mk(b, ACC + '&speed=0'); await sleep(pg, 700); await setupAcc(pg);
+  r = await E(pg, () => {
+    const out = {}; G.Aldea.goto('grum'); G.Aldea.talk('grum'); const n0 = G.Dialog.active();
+    const tr = G.column(null, () => G.Aldea.hudRects().tray), ca = G.column(null, () => G.colAnchor());
+    out.tray = tr[0].x + tr[0].w === ca.R && tr[0].y + tr[0].h === ca.B - 96 - 12 && tr[1].y + tr[1].h + 8 === tr[0].y && tr.every(q => q.w === 260 && q.h === 66);
+    // primer carácter: un toque en la opción 0 (Forjar) ya abre la forja
+    G.input.mouse.x = tr[0].x + 40 + (G.OX || 0); G.input.mouse.y = tr[0].y + 30; G.input.pressed.Mouse0 = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {};
+    out.first = n0 && G.Aldea.state().panel === 'forge';
+    G.Panels.closeAll(); G.Aldea.setPanel(null);
+    // toque en el mundo con un diálogo abierto: lo cierra y Marlo no se mueve
+    G.Aldea.talk('grum'); const x0 = G.Aldea.pos.x; G.input.mouse.x = 300 + (G.OX || 0); G.input.mouse.y = 470; G.input.pressed.Mouse0 = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {};
+    for (let i = 0; i < 20; i++) G.column(null, () => G.Aldea.update(16));
+    out.closed = !G.Dialog.active() && G.Aldea.pos.x === x0 && !G.Aldea.state().route;
+    return out;
+  });
+  ok(r.tray && r.first && r.closed, 'diálogo: bandeja de opciones de 260x66 abajo a la derecha (la principal abajo, junto al pulgar), opciones elegibles desde el primer carácter y toque fuera = Adiós sin mover a Marlo ' + JSON.stringify(r));
+  await done(pg, 'aldea-f3-dialogo');
+
+  // (g) Cupo de avisos: llegada con todo pendiente (jefe nuevo, encargo listo, piezas, mejoras, logros, reto y objetivos) -> 2 avisos, por prioridad; cuenta antigua en su 1.ª visita: 1 aviso.
+  // Carapa: su escena ya no bloquea al entrar (PORTAL a 1 toque) y salta al acercarse a su taller.
+  pg = await mk(b, ACC + '&speed=0'); await sleep(pg, 700);
+  r = await E(pg, () => {
+    const S = G.Save.data, Q = G.Quests, out = {};
+    S.village = { v: 1, seen: 1, plots: {}, deco: {}, opt: {} }; S.runs = 9; S.bossKills = { pastor: 1 }; S.flags.smithMet = 1; S.flags.smithGift = 1;
+    G.Aldea.open(false); G.Dialog.close();
+    S.bossKills.karceron = 1; const d = Q.board()[0]; Q.accept(d.id); S.quest.prog = S.quest.prog || {}; S.quest.prog[d.id] = d.goal; S.ach = {};
+    G.Daily.forceOfficial = true; G.Daily.setNow(Date.UTC(2026, 10, 14, 12)); G.won = true;
+    let all = []; const fl = G.Aldea.flash; G.Aldea.open(true); out.full = G.Aldea.toasts();
+    const R = () => { for (let i = 0; i < 400; i++) G.column(null, () => G.Aldea.update(16)); }; let seen = out.full.slice(); for (let k = 0; k < 4; k++) { R(); G.Aldea.toasts().forEach(t => { if (!seen.includes(t)) seen.push(t); }); }
+    out.seen = seen; G.Dialog.close();
+    // cuenta antigua que entra por 1.ª vez en la aldea nueva: un único aviso
+    S.village = { v: 1, seen: 0, plots: {}, deco: {}, opt: {} }; G.Aldea.open(true); out.legacy = G.Aldea.toasts(); G.Dialog.close();
+    return out;
+  });
+  ok(r.seen.length <= 2 && r.full.length === 2 && /Rescoldo mejora/.test(r.full[0]), 'C7: llegada con todo pendiente: ' + r.seen.length + ' avisos en total (máx. 2), primero el desbloqueo: ' + JSON.stringify(r.seen));
+  ok(r.legacy.length === 1 && /Rescoldo ha crecido/.test(r.legacy[0]), 'C13: cuenta con progreso en su 1.ª visita a la aldea nueva: un solo aviso (' + r.legacy.join(' | ') + ')');
+  r = await E(pg, ([STEP]) => {
+    const S = G.Save.data, out = {}; S.flags.smithMet = 0; S.flags.smithGift = 0; S.bossKills = { pastor: 1 }; G.Aldea.pos.booted = false; G.Aldea.open(false); G.Dialog.close();
+    for (let i = 0; i < 30; i++) G.column(null, () => G.Aldea.update(STEP));
+    out.blocked = G.Dialog.active(); out.toasts = G.Aldea.toasts(); out.lug = G.Aldea.lugares().find(q => q.id === 'carapa');
+    G.Aldea.goto('carapa'); for (let i = 0; i < 3; i++) G.column(null, () => G.Aldea.update(STEP));
+    out.scene = G.Dialog.active() && !!S.flags.smithMet; G.Dialog.close();
+    return out;
+  }, [STEP]);
+  ok(!r.blocked && r.lug && r.lug.kind === 'gold' && r.scene && r.toasts.some(t => /Carapa ha llegado/.test(t)), 'escena de Carapa: no bloquea al entrar (aviso y marca "!" dorada en LUGARES) y se abre al acercarse a su taller ' + JSON.stringify(r));
+  await done(pg, 'aldea-f3-avisos');
+
+  // (h) LUGARES: aparece desde la 2.ª llegada de la cuenta nueva; Portal primero, luego listo (✓), nuevo (!), el resto y "Próximo" (no se toca); fila -> panel principal sin saludo
+  pg = await mk(b, ACC + '&speed=0'); await sleep(pg, 700);
+  r = await E(pg, () => {
+    const S = G.Save.data, out = {};
+    S.flags.fte = { v: 1, step: 'village', runs: 1, seen: {}, legacy: 0 }; S.runs = 1; S.bossKills = {}; G.Aldea.open(true); G.Dialog.close();
+    out.fte1 = G.Aldea.lugaresOn(); out.fteNames = G.Aldea.lugares().map(q => q.id).join();
+    S.flags.fte = { v: 1, step: 'done', legacy: 1 }; S.runs = 6; S.bossKills = { pastor: 1, karceron: 1 }; S.flags.smithMet = 1; S.village.seen = 1; G.Aldea.open(false); G.Dialog.close();
+    out.on = G.Aldea.lugaresOn(); out.rows = G.Aldea.lugares();
+    const rank = k => k === 'green' ? 0 : k === 'gold' ? 1 : 2, mid = out.rows.slice(1).filter(q => !q.off).map(q => rank(q.kind));
+    out.order = out.rows[0].id === 'portal' && mid.every((v, i) => !i || mid[i - 1] <= v) && out.rows[out.rows.length - 1].off && /^Próximo: /.test(out.rows[out.rows.length - 1].name) && /Vence a Letea/.test(out.rows[out.rows.length - 1].st);
+    out.status = out.rows.every(q => !q.kind || (q.kind === 'green' ? /^Listo/.test(q.st) : q.st === 'Nuevo'));
+    const PAN = { grum: 'forge', vesper: 'vesper', rufo: 'rufo', ulalume: 'archive', castana: 'cook', carapa: 'armor', portal: 'portal' }; out.pan = {};
+    for (const id of Object.keys(PAN)) { G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close(); G.Aldea.goPlace(id); for (let i = 0; i < 30; i++) G.column(null, () => G.Aldea.update(16)); out.pan[id] = G.Aldea.state().panel === PAN[id] && !G.Dialog.active(); }
+    G.Panels.closeAll(); G.Aldea.setPanel(null); G.Aldea.goPlace('lanudo'); for (let i = 0; i < 30; i++) G.column(null, () => G.Aldea.update(16)); out.lanudo = G.Dialog.active(); G.Dialog.close();
+    return out;
+  });
+  ok(!r.fte1 && r.on, 'LUGARES: oculto en la 1.ª llegada de la cuenta nueva (' + r.fteNames + ') y visible después');
+  ok(r.order && r.status, 'LUGARES: Portal primero, después lo listo (✓ "Listo"), lo nuevo (! "Nuevo"), el resto, y "Próximo: <parcela>" con su requisito (no se toca): ' + r.rows.map(q => q.id + (q.kind ? ':' + q.kind : '')).join(' '));
+  ok(Object.values(r.pan).every(Boolean) && r.lanudo, 'LUGARES: cada fila abre directamente su panel (forja, Tablón, Rufo, Archivo, cocina, Taller, Portal); Lanudo, su diálogo ' + JSON.stringify(r.pan));
+  await done(pg, 'aldea-f3-lugares');
+
+  // (i) Joystick en toda la pantalla (también en la mitad derecha), nunca desde un botón; mano izquierda (Ajustes, guardado en village.opt.left); modo calmado
+  pg = await mk(b, ACC); await sleep(pg, 700); await setupAcc(pg); await settle(pg);
+  const W = await E(pg, () => G.W), OX = await E(pg, () => G.OX || 0);
+  await E(pg, () => { G.Aldea.pos.x = 1104; G.Aldea.pos.y = 700; G.AldeaIso.snap(1104, 700); });
+  const jR = await drag(pg, W * 0.8, 250, -70, 0, 400), jL = await drag(pg, W * 0.2, 250, 70, 0, 400);
+  hq = await HR(pg); const jB = await drag(pg, hq.portal.x + OX + 90, hq.portal.y + 40, -70, -40, 200);
+  ok(jR.on && jR.dx < -40 && jL.on && jL.dx > 40, `joystick en toda la pantalla: arrastre desde la mitad derecha (${Math.round(jR.dx)}) y desde la izquierda (${Math.round(jL.dx)}) mueven a Marlo`);
+  ok(!jB.on, 'el joystick no nace sobre un botón (PORTAL)');
+  // mano izquierda desde Ajustes (página PARTIDA Y DATOS): refleja PORTAL, LUGARES, HABLAR, bandeja, lista y chips (C14)
+  const hR = await HR(pg);
+  await E(pg, () => { G.Aldea.openPanel('settings'); G.Panels.setTab(1); }); await settle(pg, 3);
+  const sbHand = await E(pg, () => G.Panels.setRects().sb.hand); await tap(pg, ...mid(sbHand)); await sleep(pg, 200);
+  const snapS = await TC.snap(pg, 1); const handTxt = snapS.texts.filter(t => /^Mano: /.test(t.s)).map(t => t.s);
+  await E(pg, () => { G.Panels.closeAll(); G.Aldea.setPanel(null); }); await settle(pg, 3);
+  const hL = await HR(pg), ca = await E(pg, () => G.column(null, () => G.colAnchor()));
+  const mir = q => ({ x: ca.L + (ca.R - q.x - q.w), y: q.y, w: q.w, h: q.h }), same = (a, c) => ['x', 'y', 'w', 'h'].every(k => Math.abs(a[k] - c[k]) < 1e-6);
+  const pairs = [['portal', hR.portal, hL.portal], ['lugares', hR.lugares, hL.lugares], ['talk', hR.talk, hL.talk], ['lista', hR.list, hL.list], ['fuego', hR.chips.fire, hL.chips.fire], ['reto', hR.chips.reto, hL.chips.reto]].concat(hR.tray.map((q, i) => ['bandeja' + i, q, hL.tray[i]]));
+  const badM = pairs.filter(([n, a, c]) => !same(mir(a), c)).map(p => p[0]);
+  const leftSaved = await E(pg, () => ({ opt: G.Save.data.village.opt, v: G.Save.data.v, val: G.Save.validate(JSON.parse(JSON.stringify(G.Save.data)), true).err || null }));
+  ok(handTxt.join() === 'Mano: IZQUIERDA' && badM.length === 0, 'mano izquierda (Ajustes > Mano): todos los rectángulos reflejados con x\' = ca.L + (ca.R - x - w) ' + (badM.length ? '-> fallan ' + badM.join(',') : '(' + pairs.length + ')'));
+  ok(leftSaved.opt.left === 1 && leftSaved.v === 13 && !leftSaved.val, 'mano izquierda guardada en village.opt.left (campo ya existente, guardado v13 válido también al importar) ' + JSON.stringify(leftSaved));
+  const hlTxt = await (async () => { await pg.goto(`${base}/index.html?dev=1&nosw=1&cine=0&aldea=iso${WX}`); await sleep(pg, 900); return E(pg, () => G.Aldea.leftHand()); })();
+  ok(hlTxt === true, 'la mano izquierda se conserva al recargar');
+  // modo calmado: con Marlo quieto la cámara no se mueve; andando, la sigue sin retardo
+  r = await E(pg, ([STEP]) => {
+    G.Cine.setCalm(true); G.Aldea.open(false); G.Dialog.close(); const IV = G.AldeaIso, M = G.Aldea.pos, out = {};
+    let c0 = IV.cam.x + ',' + IV.cam.y, moved = 0; for (let i = 0; i < 180; i++) { G.column(null, () => G.Aldea.update(STEP)); if (IV.cam.x + ',' + IV.cam.y !== c0) moved++; }
+    out.still = moved; G.input.joy = { active: true, id: 1, ox: 100, oy: 400, x: 1, y: 0 }; const sx = [];
+    for (let i = 0; i < 160; i++) { G.column(null, () => G.Aldea.update(STEP)); sx.push(IV.toScreen(M.x, M.y).x); }
+    G.input.joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
+    const tail = sx.slice(60); out.lag = Math.max(...tail) - Math.min(...tail); G.Cine.setCalm(false); return out;
+  }, [STEP]);
+  ok(r.still === 0 && r.lag < 1, `modo calmado: cámara quieta con Marlo quieto (${r.still} cambios en 3 s) y, andando, sin retardo (Marlo fijo en pantalla: ${r.lag.toFixed(2)} px)`);
+  await done(pg, 'aldea-f3-joystick-mano');
+
+  // (j) Botones en las zonas seguras (también con muesca), tamaños mínimos, y Marlo nunca bajo la fila de botones (borde sur, PLAN-ALDEA 3.2)
+  pg = await mk(b, ACC + '&speed=0'); await sleep(pg, 700); await setupAcc(pg);
+  r = await E(pg, ([STEP]) => {
+    const out = { bad: [], under: [] }, IV = G.AldeaIso, M = G.Aldea.pos, w = G.AldeaMap.walk;
+    for (const safe of [null, { l: 44, r: 44, t: 0, b: 21 }]) for (const left of [false, true]) {
+      if (safe) G.safe = safe; G.Aldea.setLeftHand(left); G.Aldea.open(false); G.Dialog.close();
+      const h = G.column(null, () => G.Aldea.hudRects()), ca = G.column(null, () => G.colAnchor()), tag = (safe ? 'muesca' : 'normal') + (left ? '-izq' : '');
+      const rs = { portal: h.portal, lugares: h.lugares, talk: h.talk, list: h.list, fire: h.chips.fire, reto: h.chips.reto, t0: h.tray[0], t2: h.tray[2] };
+      for (const [k, q] of Object.entries(rs)) if (q.x < ca.L - 1e-6 || q.x + q.w > ca.R + 1e-6 || q.y < ca.T - 1e-6 || q.y + q.h > ca.B + 1e-6 || Math.min(q.w, q.h) < 66) out.bad.push(tag + ':' + k);
+      if (h.portal.h < 96 || h.lugares.h < 96 || h.talk.w < 96) out.bad.push(tag + ':alto');
+      const btn = [h.portal, h.lugares, h.chips.fire, h.chips.reto];
+      for (const [x, y] of [[w.x + 12, w.y + w.h - 4], [w.x + w.w - 12, w.y + w.h - 4], [1104, w.y + w.h - 4], [1700, w.y + w.h - 4], [600, w.y + w.h - 4]]) {
+        M.x = x; M.y = y; IV.snap(x, y); for (let i = 0; i < 90; i++) G.column(null, () => G.Aldea.update(STEP));
+        const s = IV.toScreen(M.x, M.y), mb = { x: s.x - (G.OX || 0) - 26, y: s.y - 70, w: 52, h: 76 };   // Marlo (cuerpo + sombra), en columna
+        if (btn.some(q => mb.x < q.x + q.w && mb.x + mb.w > q.x && mb.y < q.y + q.h && mb.y + mb.h > q.y) || s.y > h.portal.y - 12) out.under.push(tag + '@' + x + ':' + Math.round(s.y));
+      }
+    }
+    G.safe = { l: 0, r: 0, t: 0, b: 0 }; G.Aldea.setLeftHand(false); return out;
+  }, [STEP]);
+  ok(r.bad.length === 0, 'PORTAL, LUGARES, HABLAR, bandeja, lista y chips dentro de las zonas seguras (también con muesca y con mano izquierda), lado menor >= 66 y PORTAL/LUGARES de 96 de alto' + (r.bad.length ? ' -> ' + r.bad.join(', ') : ''));
+  ok(r.under.length === 0, 'Marlo nunca queda bajo la fila de botones: en el borde sur sus pies quedan al menos 12 por encima de PORTAL y no se solapa con ningún botón' + (r.under.length ? ' -> ' + r.under.join(', ') : ''));
+  await done(pg, 'aldea-f3-zonas');
+
+  // (k) Textos (auditor) de lo nuevo: PORTAL con su resumen, LUGARES abierta, bandeja de opciones, marcas con número, mano izquierda, a 844x390 y 740x360; sin pistas de teclado
+  for (const [w, h] of [[844, 390], [740, 360]]) {
+    pg = await mkV(b, `reset=1&cine=0&speed=0&aldea=iso&give=all:40,brasas:900&pf=3`, w, h);
+    const rep = async (name) => { const d = await TC.snap(pg, 1); const iss = TC.analyze(d, { minSize: TC.MIN_MENU, minReal: 11 }); ok(d.texts.length > 3 && iss.length === 0 && !kbdHints(d).length && d.texts.every(t => t.size >= 16.5), `${w}x${h} ${name}: ${d.texts.length} textos, ${iss.length} problemas` + (iss.length ? ' -> ' + iss.slice(0, 3).map(i => i.msg).join(' | ') : '')); return d; };
+    await E(pg, () => { const S = G.Save.data; S.bossKills = { pastor: 1, karceron: 1, letea: 1 }; S.flags.smithMet = 1; S.runs = 4; S.peligroSel = { letea: 3 }; S.peligro = Object.assign({}, S.peligro, { letea: 3 }); S.biome = 'asfodelo'; S.len = 10; G.Aldea.open(false); G.Dialog.close(); });
+    let d = await rep('HUD (PORTAL con resumen, LUGARES, chips)');
+    ok(d.texts.some(t => t.s === 'PORTAL') && d.texts.some(t => /^Asf.delo · 10/.test(t.s)) && d.texts.some(t => t.s === 'LUGARES'), `${w}x${h}: PORTAL con el resumen de la salida (${d.texts.filter(t => /Asf.delo/.test(t.s)).map(t => t.s).join()})`);
+    await E(pg, () => { G.column(null, () => { const q = G.Aldea.hudRects().lugares; G.input.mouse.x = q.x + 30 + (G.OX || 0); G.input.mouse.y = q.y + 30; }); G.input.pressed.Mouse0 = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {}; });
+    await rep('LUGARES abierta');
+    await E(pg, () => { G.input.pressed.Escape = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {}; G.Aldea.goto('grum'); G.Aldea.talk('grum'); });
+    await rep('diálogo con bandeja');
+    await E(pg, () => { G.Dialog.close(); G.Aldea.setLeftHand(true); G.Aldea.goto('vesper'); G.Aldea.talk('vesper'); }); await rep('mano izquierda: diálogo con bandeja');
+    await E(pg, () => { G.Dialog.close(); G.column(null, () => { const q = G.Aldea.hudRects().lugares; G.input.mouse.x = q.x + 30 + (G.OX || 0); G.input.mouse.y = q.y + 30; }); G.input.pressed.Mouse0 = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {}; });
+    await rep('mano izquierda: LUGARES');
+    await E(pg, () => { G.input.pressed.Escape = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {}; G.Aldea.setLeftHand(false); G.Aldea.pos.x = 1850; G.Aldea.pos.y = 1000; G.AldeaIso.snap(1850, 1000); });
+    await rep('flechas de borde (lugares fuera de cámara)');
+    await done(pg, 'aldea-f3-textos-' + w);
+  }
+
+  // (l) Bandera apagada: nada de la Fase 3 existe y la aldea clásica sigue igual (HUD, diálogo, joystick en la mitad izquierda, Ajustes sin "Mano")
+  pg = await mk(b, 'reset=1&cine=0'); await sleep(pg, 700);
+  r = await E(pg, () => { G.Aldea.open(false); G.Dialog.close(); const h = G.column(null, () => G.Aldea.hudRects()), ca = G.column(null, () => G.colAnchor()); return { keys: Object.keys(h).join(), portal: h.portal, ca, tray: G.Dialog.tray, joyAt: typeof G.Aldea.joyAt, chips: G.Aldea.isoChips, left: G.Aldea.leftHand(), lug: G.Aldea.lugaresOn() }; });
+  ok(r.keys === 'menu,portal,talk' && r.portal.x === r.ca.L && r.portal.w === 120 && r.portal.h === 66 && r.tray === null && r.joyAt === 'undefined' && r.chips === null && !r.left && !r.lug, 'sin la bandera: HUD clásico (PORTAL 120x66 abajo a la izquierda), sin bandeja, sin joystick global, sin LUGARES ni mano izquierda ' + JSON.stringify(r));
+  const W2 = await E(pg, () => G.W);
+  r = await drag(pg, W2 * 0.8, 300, -70, 0, 150);
+  const rl = await drag(pg, W2 * 0.2, 300, 70, 0, 150);
+  ok(!r.on && rl.on, 'sin la bandera: el joystick sigue naciendo solo en la mitad izquierda');
+  await E(pg, () => { G.Aldea.openPanel('settings'); G.Panels.setTab(1); }); await settle(pg, 3);
+  const st0 = await TC.snap(pg, 1);
+  ok(!st0.texts.some(t => /^Mano/.test(t.s)), 'sin la bandera: Ajustes sin el botón "Mano"');
+  await done(pg, 'aldea-f3-bandera-apagada');
+
+  // (m) Determinismo y coste del HUD nuevo: sin G.rng (PORTAL, LUGARES, accesos directos, bandeja, avisos, flechas, mano izquierda, joystick global)
+  // y fotograma completo con vaciado del lienzo en los 3 estados del HUD (caminar, LUGARES abierta, diálogo con bandeja), nivel 6 de noche
+  pg = await mk(b, ACC + '&speed=0'); await sleep(pg, 700);
+  r = await E(pg, async ([STEP]) => {
+    let n = 0; const raw = G.rng; G.rng = function () { n++; return raw.apply(this, arguments); };
+    const fr = () => new Promise(res => requestAnimationFrame(res)), out = {};
+    const click = q => { G.column(null, () => { G.input.mouse.x = q.x + 20 + (G.OX || 0); G.input.mouse.y = q.y + 20; }); G.input.pressed.Mouse0 = true; G.column(null, () => G.Aldea.update(STEP)); G.input.pressed = {}; };
+    try {
+      const S = G.Save.data; G.Save.BOSSES.forEach(k => S.bossKills[k] = 1); S.flags.smithMet = 1; S.runs = 40; S.village = { v: 1, seen: 0, plots: {}, deco: {}, opt: {} };
+      G.won = true; G.Aldea.open(true); G.Dialog.close(); G.Aldea.timeMode = 'noche';
+      for (const left of [false, true]) {
+        G.Aldea.setLeftHand(left);
+        click(G.column(null, () => G.Aldea.hudRects().lugares)); for (let i = 0; i < 3; i++) await fr();
+        for (const id of ['grum', 'vesper', 'rufo', 'ulalume', 'castana', 'carapa', 'lanudo', 'estatua', 'portal']) { G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close(); G.Aldea.goPlace(id); for (let i = 0; i < 25; i++) G.column(null, () => G.Aldea.update(STEP)); await fr(); }
+        G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close();
+        click(G.column(null, () => G.Aldea.hudRects().portal)); for (let i = 0; i < 25; i++) G.column(null, () => G.Aldea.update(STEP)); await fr(); G.Panels.closeAll(); G.Aldea.setPanel(null);
+        G.Aldea.goto('grum'); G.Aldea.talk('grum'); await fr(); G.Dialog.close();
+        G.Aldea.pos.x = 1850; G.Aldea.pos.y = 1000; G.AldeaIso.snap(1850, 1000); for (let i = 0; i < 3; i++) await fr();
+        G.Aldea.joyAt({ x: G.W * 0.8, y: 250 });
+      }
+      G.Aldea.setLeftHand(false);
+    } finally { G.rng = raw; }
+    out.n = n;
+    // coste: fotograma completo como main.js, con vaciado; 3 tandas de 120 y la mejor p95 (el navegador de pruebas comparte CPU)
+    const cv = document.getElementById('game'), c = cv.getContext('2d'), rs = G.rs || 1, flush = () => c.getImageData(0, 0, 1, 1);
+    const frame = () => { c.setTransform(rs, 0, 0, rs, 0, 0); c.imageSmoothingEnabled = false; G.minFont = G.MIN_UI; const sides = G.Aldea.drawSides(c); G.column(c, () => G.Aldea.draw(c)); if (!sides && G.sideFill) G.sideFill(c); };
+    out.p95 = {};
+    for (const hud of ['caminar', 'lugares', 'dialogo']) {
+      G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close(); G.Aldea.open(false); G.Dialog.close(); G.Aldea.timeMode = 'noche';
+      if (hud === 'lugares') click(G.column(null, () => G.Aldea.hudRects().lugares));
+      if (hud === 'dialogo') { G.Aldea.goto('grum'); G.Aldea.talk('grum'); }
+      const P = [];
+      for (let k = 0; k < 3; k++) {
+        const T = []; for (let i = 0; i < 150; i++) { if (hud === 'caminar') G.input.joy = { active: true, id: 1, ox: 100, oy: 400, x: Math.cos(i / 30), y: Math.sin(i / 30) }; G.column(null, () => G.Aldea.update(STEP)); const a = performance.now(); frame(); flush(); if (i >= 30) T.push(performance.now() - a); }
+        G.input.joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 }; T.sort((x, y) => x - y); P.push(T[Math.floor(T.length * 0.95)]); await fr();
+      }
+      out.p95[hud] = +Math.min(...P).toFixed(2);
+    }
+    G.Dialog.close(); return out;
+  }, [STEP]);
+  ok(r.n === 0, 'determinismo (Fase 3): PORTAL, LUGARES y sus 9 accesos, bandeja, avisos, flechas de borde, mano izquierda y joystick global sin llamar a G.rng: ' + r.n);
+  ok(Object.values(r.p95).every(v => v <= 16), 'fotograma completo con el HUD nuevo, nivel 6 de noche, con vaciado: p95 ' + JSON.stringify(r.p95) + ' ms (presupuesto 8 ms en el teléfono; sin GPU se tolera x2)');
+  await done(pg, 'aldea-f3-coste');
 
   // 8. Coste y memoria a tamaño de móvil (844x390, dpr 2): ALTA <= 9 MB y BAJA <= 3,5 MB de lienzos; montón JS <= 17 MB; dibujo del arte medido con vaciado del lienzo
   const bm = await pwLaunch({ args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });

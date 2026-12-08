@@ -342,6 +342,7 @@
 
   // ============================================================= Aldea: chips de la racha y del reto (abajo, junto al botón PORTAL), marcas y cosméticos
   function chipRects() {
+    if (G.Aldea && G.Aldea.isoChips) return G.Aldea.isoChips();   // PLAN-ALDEA Fase 3 (solo la aldea nueva): abajo a la izquierda desde el borde (o reflejados con mano izquierda)
     var ca = G.colAnchor(), y = ca.B - 66, x = ca.L + 128;
     return { fire: { x: x, y: y, w: 236, h: 66 }, reto: { x: x + 244, y: y, w: 230, h: 66 } };
   }
