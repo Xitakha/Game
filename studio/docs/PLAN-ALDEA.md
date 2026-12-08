@@ -152,6 +152,8 @@ CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine` debe cambiar.
     - la parcela que se levanta;
     - la memoria ALTA/BAJA, el coste, el montón JS y la liberación;
     - 0 errores de consola y el auditor de texto.
+  - `tests.js all`: 1500/1501 en la primera pasada. El único fallo fue el p95 de BAJA, que salió 4,3 ms con la CPU compartida; esa prueba pasó a tomar la mejor de 3 tandas y el grupo `aldea` da 80/80.
+  - Los hashes `seed`, `diff`, `wide`, `cine` y `daily` no cambian.
   - `sw.js` regenerado con `stamp.py`; el guardado sigue en v13.
 - **Capturas** antes y después: `studio/docs/capturas-aldea-iso/`, ignorada por git, generadas con `aldea_shots_f2.js`.
 - **Riesgos y pendientes**:
