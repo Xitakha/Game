@@ -381,6 +381,7 @@
   G.D = G.diffProfile('alta');
   G.startGame = function () {
     try { Assets.unlock(); } catch (e) { /* sin audio */ }
+    try { if (Assets.villageIso) Assets.villageIso.free(); } catch (eV) { /* arte de la aldea nueva: libera sus lienzos (~8 MB) durante la partida; se rehornea al volver */ }
     // v10 (T-F1-05): reto diario. G.Daily.prepare fija la semilla del día, quita la inmortalidad, instala el kit de la semana (G.Kit) y deja las reglas en G.daily (null en cualquier otra salida)
     var drq = G.launchReq && G.launchReq.daily ? G.launchReq : null;
     if (G.Daily) G.Daily.prepare(drq); else G.daily = null;

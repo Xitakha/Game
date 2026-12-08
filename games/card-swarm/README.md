@@ -361,3 +361,77 @@ Diseño: `DESIGN-v10-retencion.md` (sección 8, "Estado de la implementación", 
 - **Rótulos** (nombre de cada edificio, placa 17 lóg) evitan HUD, botones, avisos, burbujas y cabezas; si no caben no salen.
 - **No llama a `G.rng`** (pruebas con contador). Lo que no hay todavía: arte final (Fase 2), mejoras de nivel `villageRebuild` en la vista nueva, botón PORTAL directo, LUGARES, joystick global y mano izquierda (Fase 3).
 - **Pruebas**: `node tools/card-swarm-bot/tests.js aldea <url>` (60 comprobaciones: bandera apagada, matriz, colisiones, cámara, toque para ir, cruce ≤6 s, determinismo, migración `village`, interacciones con todos los NPC / Portal / reto diario, auditor de texto a 844x390 y 740x360). Medida: `node tools/card-swarm-bot/aldea_perf_f1.js <url>`.
+
+## Aldea nueva: Fase 2 de PLAN-ALDEA (arte, `studio/docs/PLAN-ALDEA.md` 3.3)
+- **Cómo verla**: igual que la Fase 1, `index.html?dev=1&aldea=iso&nosw=1&cine=0`. Día / ocaso / noche con el botón de hora de siempre. Sin la bandera no se carga nada: `Assets.villageIso` no hornea ni crea lienzos, y la aldea clásica sale igual que antes (comparada píxel a píxel con HEAD a 844x390 y 1280x720, niveles 0 / 3 / 6, día y noche).
+- **Archivo**: `src/assets_village_iso.js` (`Assets.villageIso`; la guía de estilo corta está en su cabecera y en `ASSETS_API.md`, "Aldea nueva"). `G.AldeaIso.drawWorld` le pasa el dibujo; si falla, vuelven las cajas de la Fase 1 y el error va a `Diag`.
+- **Suelo** horneado una vez a baja resolución y ampliado por un factor entero sin suavizado (alineado a píxel de dispositivo): hierba, caminos, plaza empedrada, aro del brasero, umbrales, sombras de contacto, macizos de flores (nivel 1+), el suelo de cada parcela y el borde del bosque. Al terminar una parcela se rehornea solo su trozo.
+- **Edificios en 3/4** (Fragua, Tablón, Portal, Archivo, Mercado, Cocina, Taller de Carapa), horneados como sprites y copiados 1:1. **3 estados** sacados solo de datos ya guardados (`G.AldeaIso.artState()`):
+
+  | Edificio | Se basa en | E1 | E2 |
+  |---|---|---|---|
+  | Fragua | Rango de forja | R2 | R3 |
+  | Tablón | encargos entregados | 5 | 15 |
+  | Portal | biomas abiertos | 2 | Cenizar vencido |
+  | Archivo | mazos guardados / fusiones vistas | 1 / 5 | 3 / 12 |
+  | Mercado | salidas | 15 | 40 |
+  | Cocina | platos | 10 | 30 |
+  | Taller | Carapa en la aldea / piezas fabricadas | puesto | 4 piezas: cabaña con vitrina |
+
+  Cada estado se distingue por forma y no solo por color: tejado, anexo, rótulo colgante con icono, piedras de bioma en el arco, cúpula y cartas, toldo y cajas, chimenea.
+- **Mejoras de nivel (`villageRebuild`) en la vista nueva**:
+
+  | Nivel | Mejora |
+  |---|---|
+  | 1 | macizos de flores |
+  | 2 | brasero mayor y aro de piedras |
+  | 3 | guirnaldas de farolillos |
+  | 4 | estandartes del Archivo y humo del Tablón |
+  | 5 | mariposas |
+  | 6 | pétalos y luz cálida |
+
+- **6 parcelas**: la bloqueada lleva valla y un cartel con la silueta de su jefe (gris si aún no lo has visto). En obras: andamio, tablones y martillo. Al terminarla se levanta en 2,5 s; con Reducir destellos aparece con un fundido. Motivo de cada una:
+
+  | Parcela | Motivo |
+  |---|---|
+  | Redil | ovejas, abrevadero y cayado |
+  | Memorial | campana y lápidas |
+  | Estanque | estanque y faroles de piedra |
+  | Leñera | leña y hoguera azul |
+  | Colmenar | colmenas, miel y abejas |
+  | Mirador | pabellón y estandarte |
+
+  Sus piezas tienen colisión.
+- **Noche y ocaso**:
+  - El tinte y los charcos de luz van horneados: el suelo con el velo ya agujereado por cada luz, y los sprites entintados con su ventana encendida.
+  - Lo único que se dibuja en vivo son 2 halos y el halo de cada farol.
+  - Los personajes no se entintan, para que se lean bien.
+  - El puesto de Carapa se pinta aparte a 10 fps (5 en BAJA) y se entinta.
+- **Nada tapa a Marlo**: si queda detrás de un edificio o de una pieza alta, se repinta encima a media opacidad.
+- **BAJA / Reducir destellos**:
+
+  | | BAJA | Reducir destellos |
+  |---|---|---|
+  | Sprites | escala 0,75 | — |
+  | Fotogramas | menos (remolino del Portal, estandartes) | remolino quieto |
+  | Efectos que quita | humo, abejas, mariposas, pétalos y el halo vivo de los faroles | parpadeo, pétalos, mariposas y chispas |
+  | Otros | — | martillo lento |
+- **Memoria y vida**:
+  - Al empezar una expedición (`G.startGame`) se liberan todos sus lienzos con `Assets.villageIso.free()`; se rehornean al volver.
+  - No llama a `G.rng` ni a `Math.random`: todo sale de hashes de posición y del reloj.
+- **Medido** (headless, GPU por software, 844x390 DPR 2, con vaciado del lienzo):
+
+  | | ALTA | BAJA |
+  |---|---|---|
+  | Arte, media | 1,4-2,0 ms | 1,2-1,8 ms |
+  | Arte, p95 | 1,5-2,4 ms | 1,4-3,0 ms, con ruido |
+  | Fotograma completo, p95 | 2,2-4,4 ms | 1,7-5,3 ms |
+  | Noche, p95 | 2,2-4,4 ms, antes 8,4-9,8 | — |
+  | Lienzos | 6,4-7,8 MB | 2,4-3,0 MB |
+  | Horneado del suelo | 4-8 ms | — |
+
+  El montón JS en la aldea es de 13,3-13,8 MB tras GC.
+- **Pruebas y medidas**:
+  - `tests.js aldea`: las 80 comprobaciones incluyen el contrato `A.layout`, los 3 estados, las parcelas, el determinismo, la memoria ALTA/BAJA, el coste y la liberación.
+  - Medida: `node tools/card-swarm-bot/aldea_perf_f2.js <url>`.
+  - Capturas: `node tools/card-swarm-bot/aldea_shots_f2.js despues <url>`, que guarda en `studio/docs/capturas-aldea-iso/`, ignorada por git.

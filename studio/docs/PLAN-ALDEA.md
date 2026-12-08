@@ -29,6 +29,7 @@ Presupuestos: 60 fps, ≤8 ms de CPU p95 en teléfono real, ≤17 MB de memoria 
 - **Fase 1, núcleo detrás de `?aldea=iso` (solo con `?dev=1`):** rejilla y matriz mundo↔pantalla, z-sort, cámara, movimiento y colisiones, caché del suelo, campo `village` en el guardado v13 (sin subir versión). La aldea nunca llama a `G.rng` (se abre al arrancar, incluso con `?direct=1`, `main.js:711`).
   - **HECHA (2026-12-08, programador).** Resultado y medidas en la sección 3.2. Incluye ya los datos y el guardado de las 6 parcelas (bloqueada / en obras / terminada) y el grupo de tests `aldea`.
 - **Fase 2, arte** (`assets_village_iso.js`, contrato `A.layout` con campo `grid`): suelo, edificios en 3/4 con 3 estados desde datos ya guardados, luces precalculadas de noche.
+  - **HECHA (2026-12-08, director de arte).** Resultado y medidas en la sección 3.3.
 - **Fase 3, UX:** botón PORTAL directo, LUGARES, diálogos, avisos, joystick global, mano izquierda, modo calmado.
 - **Fase 4, activación:** quitar el flag, conservar la postal clásica en Ajustes, grupo de tests `aldea` nuevo (no confundir con el grupo `iso`, que prueba la PWA), adaptar `wide §8`, `daily` y `fte`; vigilar `text`.
 - **Fase 5 (posterior):** 6 parcelas, una por jefe (bloqueada → en obras → terminada). Si el dueño quiere construcción pagada con Brasas, hace falta diseño de juego y balance antes.
@@ -85,6 +86,81 @@ CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine` debe cambiar.
 - Montón JS tras GC: postal 12,8 MB, nueva 12,7 MB (≤17 MB). A* de esquina a esquina: mediana 0,2 ms, máx. 0,9 ms.
 - Pruebas: grupo `aldea` 60/60; `tests.js all` 1481/1481 OK; hashes `seed`, `diff`, `wide`, `cine` y `daily` sin cambios (además, volcado de hashes de 21 partidas con semilla a 844x390 y 1280x720, normal y `wide=1`, byte a byte igual que HEAD); `sw.js` regenerado con `stamp.py`.
 - **Pendiente para fases siguientes / riesgos**: las mejoras por nivel (`villageRebuild`) no se ven aún en la vista nueva (Fase 2); joystick solo en la mitad izquierda y sin botón PORTAL directo (Fase 3); los pies de Marlo pueden llegar a y≈438 de 540 en el borde sur (los botones empiezan en 462); la escena de Carapa puede saltar con Carapa fuera de cuadro (la burbuja se recoloca, pero no se ve a quien habla); velocidad 280 frente a la de 190 del documento de UX.
+
+### 3.3 Fase 2: resultado (2026-12-08)
+- **Dónde**:
+  - `src/assets_village_iso.js` (`Assets.villageIso`, solo arte; la guía corta está en su cabecera y en `ASSETS_API.md`, "Aldea nueva").
+  - Ganchos en `aldea_iso.js`:
+    - `IV.artState()`, que da los estados desde el guardado;
+    - colisiones de las piezas de parcela;
+    - `plotDone` al terminar una parcela;
+    - `drawWorld` delega en el arte y, si falla, vuelve a las cajas de la Fase 1;
+    - el rótulo puede ir también en el suelo ante la puerta.
+  - `aldea_map.js`:
+    - `h` y `top` de cada edificio;
+    - `parts` de cada parcela, con su colisión.
+  - `aldea.js`: `hero` en Marlo y `tint` en el taller.
+  - `main.js`: `G.startGame` libera los lienzos.
+  - Ver: `index.html?dev=1&aldea=iso&nosw=1&cine=0`.
+- **Lo que hay**:
+  - **Suelo** horneado en lienzo pequeño y ampliado por un factor entero sin suavizado.
+  - **7 edificios en 3/4 con 3 estados** cada uno, que salen solo de datos ya guardados:
+    - Fragua: Rango de forja R2 / R3;
+    - Tablón: 5 / 15 encargos;
+    - Portal: 2 biomas / Cenizar;
+    - Archivo: 1 / 3 mazos o 5 / 12 fusiones;
+    - Mercado: 15 / 40 salidas;
+    - Cocina: 10 / 30 platos;
+    - Taller: puesto / 4 piezas fabricadas.
+  - **Mejoras de nivel 1-6** visibles: flores, brasero y aro, farolillos, estandartes y humo, mariposas, pétalos y luz cálida.
+  - **6 parcelas** con motivo propio en los 3 estados; el cartel de la bloqueada lleva la silueta de su jefe.
+  - **Personajes y accesorios** de siempre dentro del orden por profundidad.
+  - **Fantasma de Marlo** cuando queda tapado.
+- **Noche**:
+  - Tinte y luces precalculados: velo del suelo con los charcos de luz recortados, y sprites entintados al hornearlos.
+  - En vivo solo van 2 halos y el halo de cada farol.
+  - **El p95 de noche del fotograma completo baja de 8,4-9,8 ms a 2,2-4,4 ms.**
+- **Determinismo**:
+  - 0 llamadas a `G.rng` dibujando 7 edificios y 6 parcelas en 3 estados, con niveles 0 y 6, de día, ocaso y noche (test).
+  - Mismo estado y mismo instante dan los mismos píxeles, también tras liberar y rehornear.
+
+**Medidas** (Chromium sin pantalla con GPU por software, 844x390 táctil DPR 2, con vaciado del lienzo; `node tools/card-swarm-bot/aldea_perf_f2.js <url>`; niveles 0 y 6, día / ocaso / noche, con y sin Reducir destellos):
+
+| | ALTA | BAJA | Presupuesto |
+|---|---|---|---|
+| Arte por fotograma, media | 1,35-1,96 ms | 1,19-1,82 ms | — |
+| Arte por fotograma, p95 | 1,5-2,4 ms | 1,4-3,0 ms (ruido; típico ≤2,0) | 4 / 2 ms |
+| Fotograma completo, p95 | 2,2-4,4 ms | 1,7-5,3 ms | 16,7 ms (60 fps) |
+| Lienzos del arte | 6,4-7,8 MB | 2,4-3,0 MB | 9 / 3,5 MB |
+| Horneado del suelo (una vez) | 4,4-8,4 ms | 4,1-7,7 ms | — |
+| Montón JS tras GC en la aldea | 13,3-13,8 MB | 13,3-13,8 MB | 17 MB |
+
+- Los ms son relativos: la GPU es por software, así que hay que confirmarlos en el teléfono. En BAJA, un p95 por encima de 2 ms aparece en algunas tandas y no en otras con el mismo estado; es ruido de la máquina.
+- Cambios para BAJA:
+  - sprites a escala 0,75;
+  - menos fotogramas animados;
+  - sin halo vivo de los faroles;
+  - el taller se entinta a 5 fps.
+- Al salir de expedición, los lienzos vuelven a 0.
+- Con la bandera apagada no se crea ni un lienzo. La aldea clásica es igual a HEAD píxel a píxel: comparada a 844x390 DPR 2 y 1280x720, niveles 0 / 3 / 6, de día y de noche. Las únicas diferencias son 13-15 px de una columna del borde, que también cambian entre dos cargas de HEAD.
+- **Pruebas**:
+  - El grupo `aldea` pasa de 60 a 80 comprobaciones. Las nuevas cubren:
+    - el contrato `A.layout` (rejilla, huellas bloqueadas, colisionadores);
+    - los estados desde el guardado;
+    - los 3 dibujos distintos por edificio y por parcela;
+    - el determinismo;
+    - la parcela que se levanta;
+    - la memoria ALTA/BAJA, el coste, el montón JS y la liberación;
+    - 0 errores de consola y el auditor de texto.
+  - `sw.js` regenerado con `stamp.py`; el guardado sigue en v13.
+- **Capturas** antes y después: `studio/docs/capturas-aldea-iso/`, ignorada por git, generadas con `aldea_shots_f2.js`.
+- **Riesgos y pendientes**:
+  1. Los personajes no se entintan de noche: se leen mejor, pero quedan algo más claros que el escenario. Es una decisión de jugabilidad.
+  2. La estatua tampoco se entinta, porque es emisiva.
+  3. En BAJA los sprites se amplían con suavizado y quedan algo blandos.
+  4. Las cifras son de un navegador sin pantalla: falta medir en el teléfono de referencia.
+  5. El rótulo de la Fragua no sale en el encuadre de apertura cuando la plaza está llena (Grum, aviso y burbujas); aparece al acercarse.
+  6. Los datos del mapa ganan `h`, `top` y `parts`: si programación mueve un edificio o una parcela, también hay que mover sus piezas.
 
 ## 4. Criterios de aceptación (resumen)
 - Salir a jugar al empezar la sesión: 2 toques. Comprar a Rufo: 4. Forjar: 5. Entregar encargo: 2. Reto diario: 3.

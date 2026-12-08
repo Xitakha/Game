@@ -31,6 +31,7 @@
   IV.unproj = function (X, Y) { X -= P.ox; Y -= P.oy; return { x: (P.d * X - P.b * Y) / P.det, y: (-P.c * X + P.a * Y) / P.det }; };
   IV.toScreen = function (x, y, z) { return { x: P.a * x + P.b * y + P.ox - CX, y: P.c * x + P.d * y + P.oy - CY - (z || 0) }; };
   IV.toWorld = function (sx, sy) { return IV.unproj(sx + CX, sy + CY); };
+  IV.camPx = function () { return { x: CX, y: CY }; };   // cámara redondeada (px de pantalla del mapa): el arte alinea el suelo con ella
   IV.depth = function (x, y) { return P.c * x + P.d * y; };
   // Vector de pantalla (joystick / teclado) -> dirección de mundo de longitud 1: "arriba" en el joystick es arriba en la pantalla con cualquier matriz
   IV.dirToWorld = function (jx, jy) { var u = (P.d * jx - P.b * jy) / P.det, v = (-P.c * jx + P.a * jy) / P.det, l = Math.hypot(u, v); return l > 1e-6 ? { x: u / l, y: v / l } : { x: 0, y: 0 }; };
@@ -49,6 +50,21 @@
   // 0 = bloqueada (jefe sin vencer), 1 = en obras (vencido, aún sin visitar), 2 = terminada
   IV.plotState = function (p) { if (typeof p === 'string') p = MAP.plots.filter(function (q) { return q.id === p || q.boss === p; })[0]; if (!p || !bossWon(p.boss)) return 0; var r = village().plots[p.boss]; return r && r.s === 2 ? 2 : 1; };
   function plotSig() { return MAP.plots.map(IV.plotState).join(''); }
+  // Fase 2: estados del arte, SOLO de datos ya guardados (sin economía nueva). Cada edificio 0..2 (E0, E1, E2):
+  //  Fragua = Rango de forja (nodos R2 / R3 del tronco), Tablón = encargos entregados (5 / 15), Portal = biomas abiertos (2+) / Cenizar vencido,
+  //  Archivo = mazos guardados (1 / 3) o fusiones vistas (5 / 12), Mercado = salidas (15 / 40), Cocina = platos cocinados (10 / 30),
+  //  Taller = Carapa en la aldea / 4 piezas fabricadas. level = nivel de aldea (jefes vencidos, aldea.js), plots = estado de las 6 parcelas.
+  IV.artState = function () {
+    var S = G.Save.data, n = function (o) { return o && typeof o === 'object' ? Object.keys(o).length : 0 }, sum = function (o) { var t = 0; for (var k in (o || {})) t += +o[k] || 0; return t; };
+    var nodes = S.nodes || {}, quests = sum(S.quest && S.quest.done), combos = n(S.combosSeen), lo = (S.loadouts || []).filter(Boolean).length, bio = S.portalSeen || {};
+    var arm = S.armor || {}, crafts = (arm.stats && arm.stats.crafts) || 0, smith = !!(G.Armor && G.Armor.smithOn && G.Armor.smithOn()), k = S.bossKills || {}, cen = (k.cenizar || 0) > 0 || !!S.endingSeen;
+    var sets = []; try { Object.keys(arm.owned || {}).forEach(function (id) { var p = G.ArmorData.piece(id); if (p && p.set !== 'mini' && sets.indexOf(p.set) < 0) sets.push(p.set); }); } catch (e) { /* sin datos de armadura */ }
+    var biomes = {}; Object.keys(bio).forEach(function (b) { if (bio[b]) biomes[b] = 1; });
+    return { level: G.Aldea && G.Aldea.level ? G.Aldea.level() : 0, statue: cen, plots: MAP.plots.map(IV.plotState), seen: S.bossSeen || {}, biomes: biomes, sets: sets,
+      b: { forge: nodes.R3 ? 2 : nodes.R2 ? 1 : 0, board: quests >= 15 ? 2 : quests >= 5 ? 1 : 0, portal: cen ? 2 : n(biomes) >= 2 ? 1 : 0,
+        archive: (lo >= 3 || combos >= 12) ? 2 : (lo >= 1 || combos >= 5) ? 1 : 0, cart: (S.runs || 0) >= 40 ? 2 : (S.runs || 0) >= 15 ? 1 : 0,
+        tent: (S.cooked || 0) >= 30 ? 2 : (S.cooked || 0) >= 10 ? 1 : 0, workshop: !smith ? 0 : crafts >= 4 ? 2 : 1 } };
+  };
 
   // ================================================================ Colisiones: rectángulos precisos + rejilla para la ruta
   var RECTS = [], GRID = new Uint8Array(GW * GH), statueOn = false, npcBoxes = [];
@@ -58,8 +74,12 @@
     MAP.buildings.forEach(function (b) { R.push({ id: b.id, x: b.r[0], y: b.r[1], w: b.r[2] - b.r[0], h: b.r[3] - b.r[1] }); });
     MAP.props.forEach(function (p) { if (p.col) R.push({ id: p.id, x: p.x + p.col[0], y: p.y + p.col[1], w: p.col[2], h: p.col[3] }); });
     if (statueOn) { var st = MAP.spots.statue, sc = MAP.statue.col; R.push({ id: 'statue', x: st.x + sc[0], y: st.y + sc[1], w: sc[2], h: sc[3] }); }
-    MAP.plots.forEach(function (p) { if (IV.plotState(p) === 0) R.push({ id: 'plot_' + p.id, x: p.r[0], y: p.r[1], w: p.r[2] - p.r[0], h: p.r[3] - p.r[1] }); });   // solar vallado
-    RECTS = R; IV.rects = R;
+    MAP.plots.forEach(function (p) {
+      var st = IV.plotState(p);
+      if (st === 0) R.push({ id: 'plot_' + p.id, x: p.r[0], y: p.r[1], w: p.r[2] - p.r[0], h: p.r[3] - p.r[1] });   // solar vallado
+      else ((p.parts && p.parts[st]) || []).forEach(function (q, n) { if (q.col) R.push({ id: 'plot_' + p.id + '_' + n, x: q.x + q.col[0], y: q.y + q.col[1], w: q.col[2], h: q.col[3] }); });   // Fase 2: piezas de la obra / de la parcela terminada
+    });
+    RECTS = R; IV.rects = R; if (LAYOUT) LAYOUT.colliders = R;
     // rejilla (A*): celda bloqueada si sale del interior o si un obstáculo (inflado con los pies) toca la celda. Conservadora: el centro de una celda libre es seguro.
     var w = MAP.walk, all = R.concat(npcBoxes);
     for (var gy = 0; gy < GH; gy++) for (var gx = 0; gx < GW; gx++) {
@@ -173,12 +193,15 @@
   IV.visit = function (mx, my) {
     for (var i = 0; i < MAP.plots.length; i++) {
       var p = MAP.plots[i]; if (IV.plotState(p) !== 1) continue;
-      if (mx > p.r[0] - 96 && mx < p.r[2] + 96 && my > p.r[1] - 96 && my < p.r[3] + 96) { var r = village().plots[p.boss] || (village().plots[p.boss] = { t: day() }); r.s = 2; ground = null; return p; }
+      if (mx > p.r[0] - 96 && mx < p.r[2] + 96 && my > p.r[1] - 96 && my < p.r[3] + 96) { var r = village().plots[p.boss] || (village().plots[p.boss] = { t: day() }); r.s = 2; ground = null; if (Art()) Art().plotDone(p, Date.now()); return p; }
     }
     return null;
   };
   // Para aldea.js: contrato A.layout {walk, spots, npcs, colliders} + grid
-  IV.layout = function () { return { walk: MAP.walk, spots: MAP.spots, npcs: MAP.npcs, colliders: [], grid: { tile: T, w: GW, h: GH, cells: GRID }, iso: true }; };
+  var LAYOUT = null;
+  IV.layout = function () { LAYOUT = { walk: MAP.walk, spots: MAP.spots, npcs: MAP.npcs, colliders: RECTS, grid: { tile: T, w: GW, h: GH, cells: GRID }, iso: true }; return LAYOUT; };   // colliders = rectángulos vivos (se actualizan en build)
+  function Art() { return window.Assets && Assets.villageIso && Assets.villageIso.drawWorld ? Assets.villageIso : null; }   // Fase 2: arte definitivo (assets_village_iso.js)
+  IV.art = Art;
 
   // ================================================================ Arte provisional: suelo horneado UNA vez (lienzo de P.W x P.H lógicos, 1x)
   var ground = null, bakedSig = '';
@@ -231,7 +254,8 @@
     IV.stats.bakes++; IV.stats.bakeMs = performance.now() - t0;
     return cv;
   }
-  IV.ground = function () { if (ground && plotSig() + (statueOn ? 'S' : '') !== bakedSig) ground = null; return ground || bake(); };   // se rehornea solo si cambia el estado de una parcela
+  function oldGround() { if (ground && plotSig() + (statueOn ? 'S' : '') !== bakedSig) ground = null; return ground || bake(); }   // arte provisional de la Fase 1 (reserva sin assets_village_iso.js)
+  IV.ground = function () { var a = Art(); return a ? a.ground() : oldGround(); };   // suelo horneado (con el arte de la Fase 2, el suyo: null hasta el primer dibujo)
 
   // Brillo precalculado (un lienzo de 128x128; se dibuja escalado en modo aditivo): sin createRadialGradient por fotograma
   var GLOW = null;
@@ -292,8 +316,9 @@
   // o: { now, time ('dia'|'ocaso'|'noche'), npcs: [{id, x, y, o: {anim, flip}}], actors: [{x, y, draw(c, s)}], mark: {x, y, t} }
   // c en coordenadas de LIENZO (fuera de G.column). Pinta el suelo (copia del horneado), los objetos ordenados por profundidad y el tinte de la hora.
   IV.drawWorld = function (c, o) {
-    o = o || {}; var now = o.now || 0, vw = viewW(), vh = G.H, gc = IV.ground(), i;
-    IV.clampCam();
+    o = o || {}; IV.clampCam();
+    var art = Art(); if (art) { try { if (art.drawWorld(c, IV, o)) return; } catch (eA) { if (window.Diag) Diag.log(eA && eA.message, { kind: 'aldea-arte', stack: eA && eA.stack }); } }   // Fase 2: arte definitivo; si falla, las cajas de la Fase 1
+    var now = o.now || 0, vw = viewW(), vh = G.H, gc = oldGround(), i;
     c.save();
     c.imageSmoothingEnabled = true;
     var sw = Math.min(vw, gc.width - CX), sh = Math.min(vh, gc.height - CY);
@@ -335,15 +360,15 @@
   IV.labels = function () {
     var out = [];
     MAP.buildings.forEach(function (b) {
-      var cx = (b.r[0] + b.r[2]) / 2, fr = IV.toScreen(cx, b.r[3], b.h || 70), bk = IV.toScreen(cx, b.r[1], b.h || 70);
-      // posiciones candidatas: sobre la puerta (fachada, bajo el borde del tejado; el taller: encima de su toldo) y, si ahí estorba, encima del tejado
-      out.push({ id: b.id, npc: b.npc, text: b.name, x: Math.round(fr.x), y: Math.round(fr.y + (b.h ? 18 : -36)), alt: [Math.round(Math.min(bk.y, fr.y) - 18)], wx: cx, wy: b.r[3] });
+      var cx = (b.r[0] + b.r[2]) / 2, fr = IV.toScreen(cx, b.r[3], b.h || 70), bk = IV.toScreen(cx, b.r[3], (b.top || b.h || 70) + 4), ft = IV.toScreen(cx, b.r[3]);
+      // posiciones candidatas: sobre la puerta (fachada, bajo el borde del tejado; el taller: encima de su toldo), si ahí estorba encima del tejado y, si no, en el suelo ante la puerta
+      out.push({ id: b.id, npc: b.npc, text: b.name, x: Math.round(fr.x), y: Math.round(fr.y + (b.h ? 18 : -36)), alt: [Math.round(Math.min(bk.y, fr.y) - 14), Math.round(ft.y + 20)], wx: cx, wy: b.r[3] });
     });
     return out;
   };
   // Caja en pantalla de un edificio (para tocarlo): rect que envuelve huella y fachada
   IV.buildingRect = function (b) {
-    var q = corners(b.r), h = b.h || 90, xs = q.map(function (p) { return p.x; }), ys = q.map(function (p) { return p.y; });
+    var q = corners(b.r), xs = q.map(function (p) { return p.x; }), ys = q.map(function (p) { return p.y; }), h = b.top ? Math.max(0, b.top - (Math.max.apply(null, ys) - Math.min.apply(null, ys))) : (b.h || 90);
     return { x: Math.min.apply(null, xs), y: Math.min.apply(null, ys) - h, w: Math.max.apply(null, xs) - Math.min.apply(null, xs), h: Math.max.apply(null, ys) - Math.min.apply(null, ys) + h };
   };
   IV.buildingOf = function (npc) { return MAP.buildings.filter(function (b) { return b.npc === npc; })[0] || null; };
