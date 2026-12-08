@@ -27,6 +27,7 @@ Presupuestos: 60 fps, ≤8 ms de CPU p95 en teléfono real, ≤17 MB de memoria 
   - Captura de referencia "antes" en `studio/docs/capturas-aldea-iso/`.
   - **HECHA (2026-12-08, programador).** Resultado y medidas en la sección 3.1.
 - **Fase 1, núcleo detrás de `?aldea=iso` (solo con `?dev=1`):** rejilla y matriz mundo↔pantalla, z-sort, cámara, movimiento y colisiones, caché del suelo, campo `village` en el guardado v13 (sin subir versión). La aldea nunca llama a `G.rng` (se abre al arrancar, incluso con `?direct=1`, `main.js:711`).
+  - **HECHA (2026-12-08, programador).** Resultado y medidas en la sección 3.2. Incluye ya los datos y el guardado de las 6 parcelas (bloqueada / en obras / terminada) y el grupo de tests `aldea`.
 - **Fase 2, arte** (`assets_village_iso.js`, contrato `A.layout` con campo `grid`): suelo, edificios en 3/4 con 3 estados desde datos ya guardados, luces precalculadas de noche.
 - **Fase 3, UX:** botón PORTAL directo, LUGARES, diálogos, avisos, joystick global, mano izquierda, modo calmado.
 - **Fase 4, activación:** quitar el flag, conservar la postal clásica en Ajustes, grupo de tests `aldea` nuevo (no confundir con el grupo `iso`, que prueba la PWA), adaptar `wide §8`, `daily` y `fte`; vigilar `text`.
@@ -59,6 +60,31 @@ CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine` debe cambiar.
 - Avisos de nivel (`aldea.js`, `LV_TXT`) rehechos para que digan lo que dibuja el arte (`assets_cine3.js`, `villageRebuildLevels`): 1 tejados nuevos y flores, 2 brasero que crece, 3 farolillos y macetas, 4 estandartes y chimenea, 5 aldeanos animados, 6 sin cambio. Antes describían la capa de reserva sin arte (farolillos, vallado, flores...).
 - Ladridos de los personajes a `G.MIN_UI` (17, antes 12 a mano) y por `G.txt` (los ve el auditor de texto). La burbuja crece en proporción, su borde inferior y el pico quedan donde estaban, y las frases de más de ~340 lóg se parten en 2 líneas (la de Vesper con los objetivos del día). Auditoría con `textcheck` (16,5 lóg / 11 px reales a 740x360): 0 avisos con un ladrido de 1 y de 2 líneas visible.
 - Captura de referencia "antes": ya estaba en `studio/docs/capturas-aldea-iso/antes-*.jpg`.
+
+### 3.2 Fase 1: resultado (2026-12-08)
+- **Dónde**: `?dev=1&aldea=iso` (sin `?dev=1` se ignora). Código: `src/aldea_map.js` (datos), `src/aldea_iso.js` (núcleo) y `src/aldea.js` (todo detrás de `ISO`). Sin la bandera, la aldea clásica es **idéntica píxel a píxel** a HEAD (18 capturas: 844x390, 1280x720, 740x360; inicio, Marlo movido, 6 jefes vencidos; con `?dev=1` solo y con `?aldea=iso` sin `dev`; reloj y bucle fijados) y `G.AldeaIso` no hace ni una llamada.
+- **Mapa**: 69x38 baldosas de 32 = 2208x1216 de mundo, 2208x754 en pantalla con `K = 0,62` (~2,2 x 1,4 pantallas de 960x540). Plaza encuadrada al abrir y cabe en una pantalla. Edificios en sus posiciones lógicas (Fragua, Tablón, Portal, Archivo, Mercado, Cocina, Taller de Carapa), 7 NPC, accesorios con sprites existentes, estatua y 6 parcelas.
+- **Matriz única** (`setProj('inclinada' | 'rombo')`): ida y vuelta exacta en ambas; z-sort por `c·x + d·y` (en rombo la clave de orden es aproximada para cajas grandes, sin partir).
+- **Movimiento**: tocar suelo -> A* (rejilla 32, 8 vecinos, sin cortar esquinas, máx. 2000 nodos, suavizado por línea de visión); tocar NPC / Portal / estatua -> va y habla al llegar; joystick y teclas cancelan la ruta. Colisión con rectángulos exactos y deslizamiento. **Velocidad 280** (antes 190): es lo que hace falta para cruzar el mapa en ≤6 s (cruce de borde a borde andable, 1614 de mundo: **5,77 s**).
+- **Cámara**: zona muerta 40 % x 30 %, suavizado `1 − 0,85^(dt/16,7)` (instantáneo en modo calmado), límites del mapa; probada en 7 puntos y con pantalla ancha.
+- **Suelo** horneado una vez (2208x754, 6,4 MB de imagen, ~4 ms); se rehace solo si cambia el estado de una parcela.
+- **Guardado**: `village: { v: 1, seen, plots: { jefe: { s: 1 obras | 2 terminada, t: día } }, deco, opt }` en v13 sin subir versión; ausente = por defecto; `validate`/`adopt`/import estricto lo cubren. Bloqueada = jefe sin vencer (no se guarda). Las cuentas con jefes ya vencidos ven sus parcelas terminadas en la primera apertura; un jefe nuevo deja la parcela en obras hasta que Marlo pasa cerca.
+- **Interacciones**: Grum, Vesper, Rufo, Ulalume, Lanudo, Castaña, Carapa, la estatua, el Portal (diálogo y botón PORTAL del HUD), los paneles y el chip del reto diario, todos alcanzables en ≤6 s desde el Portal (test).
+- **Rótulos** de edificios en placa a 17 lóg que esquivan HUD, botones, avisos, burbujas y cabezas.
+
+**Medidas** (Chromium sin pantalla, GPU por software, 844x390 táctil DPR 2; fotograma completo = `update` + `drawSides` + `column(draw)` + relleno lateral, con vaciado del lienzo por `getImageData`; 400 fotogramas andando; `node tools/card-swarm-bot/aldea_perf_f1.js <url>`):
+
+| Fotograma (ms) | Postal media | Postal p95 | Nueva media | Nueva p95 |
+|---|---|---|---|---|
+| Nivel 0, día | 16,0 | 20,6 | 5,3 | 7,1 |
+| Nivel 0, noche | 26,5 | 42,5 | 6,4 | 9,8 |
+| Nivel 6, día | 17,2 | 22,9 | 5,3 | 7,7 |
+| Nivel 6, noche | 26,3 | 30,8 | 6,6 | 8,4-8,9 |
+
+- Cifras relativas (GPU por software): la vista nueva cuesta ~1/3 de la postal. De noche el p95 roza o pasa los 8 ms en esta máquina (tinte + halos aditivos); la Fase 2 (luces precalculadas) debe bajarlo y hay que confirmarlo en el teléfono.
+- Montón JS tras GC: postal 12,8 MB, nueva 12,7 MB (≤17 MB). A* de esquina a esquina: mediana 0,2 ms, máx. 0,9 ms.
+- Pruebas: grupo `aldea` 60/60; `tests.js all` 1481/1481 OK; hashes `seed`, `diff`, `wide`, `cine` y `daily` sin cambios (además, volcado de hashes de 21 partidas con semilla a 844x390 y 1280x720, normal y `wide=1`, byte a byte igual que HEAD); `sw.js` regenerado con `stamp.py`.
+- **Pendiente para fases siguientes / riesgos**: las mejoras por nivel (`villageRebuild`) no se ven aún en la vista nueva (Fase 2); joystick solo en la mitad izquierda y sin botón PORTAL directo (Fase 3); los pies de Marlo pueden llegar a y≈438 de 540 en el borde sur (los botones empiezan en 462); la escena de Carapa puede saltar con Carapa fuera de cuadro (la burbuja se recoloca, pero no se ve a quien habla); velocidad 280 frente a la de 190 del documento de UX.
 
 ## 4. Criterios de aceptación (resumen)
 - Salir a jugar al empezar la sesión: 2 toques. Comprar a Rufo: 4. Forjar: 5. Entregar encargo: 2. Reto diario: 3.
