@@ -550,7 +550,7 @@
     var eq = {}, ids = ['yelmo', 'peto', 'grebas', 'talisman'], A_ = G.Armor, open = NPC_ORDER.indexOf('carapa') >= 0;
     try { G.Save.data.armor.equipped.forEach(function (id, i) { var p = id && G.ArmorData.piece(id); eq[ids[i]] = p && p.set !== 'mini' ? { set: SET_ART[p.set] || 'aldeano', ref: Math.max(0, A_.baseRef(id)) } : null; }); } catch (e) { /* sin equipo */ }
     var talk = D.active() && A.lastTarget && A.lastTarget.id === 'carapa', cp = ISO ? npcPos('carapa') : { x: 262, y: 452 };   // Fase 1: en el mapa nuevo, sus pies (s = punto en pantalla; el arte es de la postal y se traslada)
-    return { x: cp.x, y: cp.y, draw: function (c, s) { try { if (s) c.translate(Math.round(s.x) - 262, Math.round(s.y) - 452); Assets.drawWorkshop(c, now, { open: open, carapa: open ? (talk ? { anim: 'talk', flip: M.x < cp.x } : { flip: Math.hypot(cp.x - M.x, cp.y - M.y) < 120 && M.x < cp.x }) : false, equip: eq, hammer: open && smithBusy > 0 }); } catch (e2) { /* arte */ } } };
+    return { x: cp.x, y: cp.y, tint: [-102, -162, 204, 174], tintId: 'taller', draw: function (c, s) { try { if (s) c.translate(Math.round(s.x) - 262, Math.round(s.y) - 452); Assets.drawWorkshop(c, now, { open: open, carapa: open ? (talk ? { anim: 'talk', flip: M.x < cp.x } : { flip: Math.hypot(cp.x - M.x, cp.y - M.y) < 120 && M.x < cp.x }) : false, equip: eq, hammer: open && smithBusy > 0 }); } catch (e2) { /* arte */ } } };
   }
   var smithBusy = 0;
   // Sin el arte de assets_armor.js: toldo y armadilla de relleno (solo formas, para poder jugar)
@@ -618,7 +618,7 @@
     var tg = (mode === 'walk' && !D.active()) ? target() : null, talkTg = D.active() ? A.lastTarget : null;
     var ov = Object.assign({}, villageNpcs(now), npcOverrides(talkTg || tg)), npcs = [];
     NO().forEach(function (id) { var o = ov[id] || {}; if (id === 'carapa' || o.hidden) return; var p = npcPos(id); npcs.push({ id: id, x: p.x, y: p.y, o: o }); });   // Carapa va con su taller
-    var actors = [{ x: M.x, y: M.y, draw: function (g, s) { g.translate(Math.round(s.x - M.x), Math.round(s.y - M.y)); drawMarlo(g); } }];
+    var actors = [{ x: M.x, y: M.y, hero: true, draw: function (g, s) { g.translate(Math.round(s.x - M.x), Math.round(s.y - M.y)); drawMarlo(g); } }];   // hero: el arte lo repinta translúcido si queda detrás de un edificio
     if (window.Assets && Assets.drawWorkshop) actors.push(workshopActor(now));
     if (G.Save.data.bossKills.melaria) actors.push({ x: STATUE.x, y: STATUE.y, draw: function (g, s) { g.translate(Math.round(s.x - STATUE.x), Math.round(s.y - STATUE.y)); drawBrasero(g, now); } });
     var bf = Lay.spots.bonfire; if (G.RetoUI) actors.push({ x: bf.x, y: bf.y + 8, draw: function (g, s) { g.translate(Math.round(s.x) - 480, Math.round(s.y) - 410); G.RetoUI.drawVillage(g, now); } });   // cosméticos de la racha (arte de la postal, trasladado)

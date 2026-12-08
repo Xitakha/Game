@@ -203,6 +203,56 @@ Ancla = bottom-center salvo cielo/suelo (origen 0,0 a 960x540). Tamano final:
 
 
 ---
+# Aldea nueva (vista inclinada) (src/assets_village_iso.js, tras assets_village.js; solo arte, PLAN-ALDEA Fase 2)
+Solo se usa con `?dev=1&aldea=iso`. Los datos del mapa y de las colisiones siguen en `aldea_map.js` y `aldea_iso.js`. El contrato de datos es `G.Aldea.layout`: `{ walk, spots, npcs, colliders, grid: { tile, w, h, cells }, iso: true }`. Este archivo solo dibuja.
+
+**API de `Assets.villageIso`**:
+
+| Función o campo | Qué hace |
+|---|---|
+| `drawWorld(ctx, IV, o)` | Devuelve `true` si ha dibujado. Solo dibuja con `IV.P.name === 'inclinada'`; con el rombo devuelve `false` y dibuja el núcleo. `IV` es `G.AldeaIso`. `o = { now, time: 'dia' \| 'ocaso' \| 'noche', npcs, actors, mark, calm }`. Pinta el suelo, los objetos de pie ordenados por profundidad (edificios, accesorios, piezas de parcela, guirnaldas, NPC y actores), el fantasma de Marlo si queda tapado, las partículas y los halos. |
+| `plotDone(p, now)` | El núcleo la llama cuando una parcela pasa a terminada. Rehornea solo ese trozo de suelo y anima "se levanta" durante 2,5 s. |
+| `ground()` | Devuelve el lienzo del suelo, o `null` si aún no se ha dibujado. |
+| `mem()` | Devuelve `{ canvases, bytes, mb, ground, gs, gk, bs, by: { suelo, b, p, g, ban, sw, actor, tinte, azul, halo } }`. |
+| `free()` | Suelta todos los lienzos. Lo llama `G.startGame`. |
+| `stats` | `{ groundBakes, groundMs, spriteBakes, spriteMs, lastBakeMs, lastDrawMs }`. |
+| `buildingSig(id)` | Huella de los píxeles del sprite del edificio, para las pruebas. |
+| `BUILD_IDS`, `PIECES` | Listas de ids de edificios y de piezas. |
+
+**Datos que lee**:
+- `IV.artState()` (en `aldea_iso.js`) devuelve `{ level, statue, plots[6], seen, biomes, sets, b: { forge, board, portal, archive, cart, tent, workshop } }`. Los estados `b` van de 0 a 2 y salen del guardado; la tabla está en el README, Fase 2.
+- Edificios del mapa: `h` es la altura del alero (los rótulos van debajo) y `top` la altura total del sprite (rótulo alternativo y caja de toque).
+- Parcelas: `parts[1|2] = [{ k, x, y, w?, col? }]`. `k` es una pieza de `PIECES`; una entrada sin `k` es solo colisión.
+- Actores (`aldea.js`):
+  - `hero: true` marca a Marlo para el fantasma.
+  - `tint: [x, y, w, h]` y `tintId` piden entintado de noche en un lienzo propio a 10 fps. Hoy solo lo usa el taller.
+
+**Guía corta** (la versión completa está en la cabecera del archivo):
+
+| Aspecto | Regla |
+|---|---|
+| Vista | Inclinada, K = 0,62. El suelo va aplastado; lo que está de pie, no. Edificios en 3/4: fachada sur más tejado visto desde arriba, sin caras laterales. |
+| Contorno | `#1b1124`. Edificios a 3 lóg, accesorios a 2-2,4. Líneas interiores a 1-1,2 con un 40-45 % de alfa. |
+| Color | Plano, con 1 sombra y 1 brillo. Luz desde arriba a la izquierda. |
+| Sombras | De contacto, horneadas en el suelo. |
+| Tamaño | Edificios de 200 lóg de alto como mucho. |
+| Letreros | Con icono, sin texto en el mundo. Los rótulos a 17 los pinta `aldea.js`. |
+| Noche | Tinte y luces horneados. Los personajes nunca se entintan. |
+
+**Coste y variantes**:
+
+| Calidad | Arte por fotograma | Lienzos |
+|---|---|---|
+| ALTA | 4 ms como mucho | 9 MB como mucho |
+| BAJA | 2 ms como mucho | 3,5 MB como mucho |
+
+- BAJA:
+  - suelo y sprites a menor escala;
+  - menos fotogramas de remolino, estandartes y llama azul;
+  - sin humo, bichos ni halo vivo de los faroles;
+  - el taller se entinta a 5 fps.
+- Reducir destellos: sin parpadeo, pétalos, mariposas ni chispas; remolino quieto.
+
 # Jefes v4 (J1): Pastor Corrupto, centauro-carnero (src/assets_boss.js, cargado tras assets_village.js; solo arte, sin logica)
 Script clasico que extiende `window.Assets`. Estilo del juego (contorno grueso, color plano + sombra + brillo). Tamanos "final" = base x2. Todo mira a la DERECHA (el dibujo compuesto voltea con `facing`). `t` SIEMPRE en ms. Diseno: `DESIGN-v4-jefes.md` 3.2. Vista previa: `tools/asset-preview/index.html?game=card-swarm` -> seccion "Jefe" (selector de ataque/progreso, fase, vel., salto, herido/furia/desesperado/ventana/aturdido/inmune/rugido, partes rotas, muerte, anclajes). Capturas: `studio/docs/capturas-jefes-j1/`.
 

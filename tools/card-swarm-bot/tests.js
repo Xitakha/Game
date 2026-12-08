@@ -305,17 +305,20 @@ async function aldea() {
   let pg = await mk(b, 'reset=1&cine=0&speed=0'); await sleep(pg, 600);
   let r = await E(pg, async () => {
     const IV = G.AldeaIso, n = {};
-    ['drawWorld', 'toScreen', 'toWorld', 'blocked', 'open', 'sync', 'follow', 'path', 'ground', 'labels', 'snap', 'visit', 'layout'].forEach(k => { const f = IV[k]; IV[k] = function () { n[k] = (n[k] || 0) + 1; return f.apply(this, arguments); }; });
+    ['drawWorld', 'toScreen', 'toWorld', 'blocked', 'open', 'sync', 'follow', 'path', 'ground', 'labels', 'snap', 'visit', 'layout', 'artState'].forEach(k => { const f = IV[k]; IV[k] = function () { n[k] = (n[k] || 0) + 1; return f.apply(this, arguments); }; });
+    const VI = Assets.villageIso; ['drawWorld', 'plotDone', 'ground', 'buildingSig'].forEach(k => { const f = VI[k]; VI[k] = function () { n['VI.' + k] = (n['VI.' + k] || 0) + 1; return f.apply(this, arguments); }; });
     G.Aldea.open(false); G.Dialog.close();
     const st = Object.keys(G.Aldea.state()).join(), x = G.Aldea.pos.x, y = G.Aldea.pos.y;
     G.input.joy = { active: true, id: 1, ox: 100, oy: 400, x: 0.7, y: -0.7 };
     for (let i = 0; i < 40; i++) await new Promise(res => requestAnimationFrame(res));
     G.input.joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
     G.Aldea.goto('grum'); G.Aldea.talk('grum'); for (let i = 0; i < 5; i++) await new Promise(res => requestAnimationFrame(res)); G.Dialog.close();
-    return { on: IV.on, iso: G.Aldea.iso, lay: !!G.Aldea.layout.iso, walk: G.Aldea.layout.walk.w, st, x, y, calls: n, bakes: IV.stats.bakes, v: G.Save.data.village, ver: G.Save.data.v };
+    G.Aldea.timeMode = 'noche'; for (let i = 0; i < 5; i++) await new Promise(res => requestAnimationFrame(res)); G.Aldea.timeMode = 'dia';
+    const m = VI.mem();
+    return { on: IV.on, iso: G.Aldea.iso, lay: !!G.Aldea.layout.iso, walk: G.Aldea.layout.walk.w, st, x, y, calls: n, bakes: IV.stats.bakes + VI.stats.groundBakes + VI.stats.spriteBakes, vi: m.canvases, v: G.Save.data.village, ver: G.Save.data.v };
   });
   ok(!r.on && r.iso === null && !r.lay && r.walk === 920 && r.st === 'mode,panel,dialog,x,y,target' && r.x === 470 && r.y === 440, 'sin ?aldea=iso: postal clásica (franja 920x200, Marlo en (470, 440), estado de siempre)');
-  ok(Object.keys(r.calls).length === 0 && r.bakes === 0, 'sin ?aldea=iso la aldea no llama a nada de aldea_iso.js ni hornea su suelo' + (Object.keys(r.calls).length ? ' -> ' + JSON.stringify(r.calls) : ''));
+  ok(Object.keys(r.calls).length === 0 && r.bakes === 0 && r.vi === 0, 'sin ?aldea=iso la aldea no llama a nada de aldea_iso.js ni de assets_village_iso.js, no hornea nada y no crea lienzos (también de noche)' + (Object.keys(r.calls).length ? ' -> ' + JSON.stringify(r.calls) : ''));
   ok(r.ver === 13 && JSON.stringify(r.v) === '{"v":1,"seen":0,"plots":{},"deco":{},"opt":{}}', 'guardado v13 (sin subir versión) con village por defecto y sin tocar: ' + JSON.stringify(r.v));
   await done(pg, 'aldea-bandera-apagada');
   pg = await mk(b, 'nodev&aldea=iso&cine=0'); await sleep(pg, 600);
@@ -503,6 +506,103 @@ async function aldea() {
     await E(pg, () => { G.Aldea.talk('lanudo'); }); await sleep(pg, 1500); await rep('diálogo de Lanudo');
     await done(pg, 'aldea-textos-' + w);
   }
+
+  // 7. Fase 2 (arte, src/assets_village_iso.js): contrato A.layout, 3 estados por edificio, parcelas, determinismo, coste y memoria
+  pg = await mk(b, 'reset=1&cine=0&speed=0&aldea=iso&give=all:30&pf=3'); await sleep(pg, 600);
+  r = await E(pg, () => {
+    G.Aldea.open(false); G.Dialog.close();
+    const L = G.Aldea.layout, IV = G.AldeaIso, MAP = G.AldeaMap, gr = L && L.grid;
+    const keys = ['walk', 'spots', 'npcs', 'colliders', 'grid'].every(k => L && L[k]);
+    const cells = gr && gr.cells && gr.cells.length === gr.w * gr.h && gr.tile > 0;
+    const cell = (x, y) => gr.cells[Math.floor(y / gr.tile) * gr.w + Math.floor(x / gr.tile)];
+    const foot = MAP.buildings.every(q => cell((q.r[0] + q.r[2]) / 2, (q.r[1] + q.r[3]) / 2) === 1);
+    const col = L.colliders === IV.rects && L.colliders.every(q => [q.x, q.y, q.w, q.h].every(Number.isFinite) && q.w > 0 && q.h > 0);
+    const plaza = cell(1104, 700) === 0;
+    return { keys, cells, foot, col, plaza, iso: L.iso === true, n: L.colliders.length };
+  });
+  ok(r.keys && r.cells && r.iso, 'contrato A.layout (aldea nueva): walk, spots, npcs, colliders y grid {tile, w, h, cells}');
+  ok(r.foot && r.col && r.plaza, `A.layout: huellas de edificios bloqueadas en la rejilla, ${r.n} colisionadores válidos (los mismos que usa el núcleo) y la plaza libre`);
+  // estados del arte SOLO de datos guardados (IV.artState)
+  r = await E(pg, () => {
+    const S = G.Save.data, IV = G.AldeaIso, out = [];
+    out.push(IV.artState().b);
+    S.nodes = Object.assign({}, S.nodes, { R2: 1 }); S.quest.done = { a: 5 }; S.portalSeen = { bosque: 1, cripta: 1 }; S.loadouts = [{ n: 1 }]; S.runs = 15; S.cooked = 10; S.flags.smithMet = 1;
+    out.push(IV.artState().b);
+    S.nodes.R3 = 1; S.quest.done = { a: 9, b: 6 }; S.bossKills.cenizar = 1; S.loadouts = [{ n: 1 }, { n: 2 }, { n: 3 }]; S.runs = 40; S.cooked = 30; S.armor.stats.crafts = 4;
+    out.push(IV.artState().b);
+    return out.map(o => ['forge', 'board', 'portal', 'archive', 'cart', 'tent', 'workshop'].map(k => o[k]).join(''));
+  });
+  ok(r.join() === '0000000,1111111,2222222', 'estados de los 7 edificios derivados del guardado (rango de forja, encargos, biomas/Cenizar, mazos, salidas, platos, Taller): ' + r.join(' / '));
+  // 3 estados distintos por edificio (huella de píxeles del sprite horneado) + determinismo (sin G.rng) + mismo dibujo dos veces
+  r = await E(pg, () => {
+    const IV = G.AldeaIso, VI = Assets.villageIso, MAP = G.AldeaMap, real = IV.artState, cv = document.createElement('canvas'); cv.width = G.W; cv.height = G.H; const c = cv.getContext('2d');
+    let n = 0; const raw = G.rng; G.rng = function () { n++; return raw.apply(this, arguments); };
+    const sig = {}, plots = {}, same = {}, err = [];
+    const hashCv = () => { const d = c.getImageData(0, 0, cv.width, cv.height).data; let h = 2166136261; for (let i = 0; i < d.length; i += 16) { h ^= d[i] + d[i + 1] * 3 + d[i + 2] * 7; h = Math.imul(h, 16777619); } return h >>> 0; };
+    try {
+      for (const time of ['dia', 'ocaso', 'noche']) for (const lv of [0, 6]) for (let s = 0; s <= 2; s++) {
+        IV.artState = function () { const a = real(); a.level = lv; Object.keys(a.b).forEach(k => a.b[k] = s); a.plots = a.plots.map(() => s); a.biomes = s ? { bosque: 1, cripta: 1 } : {}; return a; };   // coherente: E1 del Portal = 2 biomas abiertos
+        for (const bd of MAP.buildings) {
+          IV.snap((bd.r[0] + bd.r[2]) / 2, bd.r[3]); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+          try { VI.drawWorld(c, IV, { now: 1000, time }); } catch (e) { err.push(bd.id + ':' + e.message); }
+          if (time === 'dia' && lv === 0) (sig[bd.id] = sig[bd.id] || [])[s] = VI.buildingSig(bd.id);
+        }
+        for (const p of MAP.plots) {
+          IV.snap((p.r[0] + p.r[2]) / 2, p.r[3]); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+          try { VI.drawWorld(c, IV, { now: 1000, time }); } catch (e) { err.push(p.id + ':' + e.message); }
+          if (time === 'dia' && lv === 0) (plots[p.id] = plots[p.id] || [])[s] = hashCv();
+        }
+      }
+      // mismo estado dibujado dos veces, la segunda tras liberar y volver a hornear: píxeles idénticos
+      IV.artState = real; IV.snap(1104, 700);
+      for (const k of [0, 1]) { if (k) VI.free(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); VI.drawWorld(c, IV, { now: 1234, time: 'noche' }); same[k] = hashCv(); }
+    } finally { G.rng = raw; IV.artState = real; }
+    return { n, sig, plots, same: same[0] === same[1], err };
+  });
+  const dist = Object.entries(r.sig).filter(([id]) => id !== 'workshop').map(([id, s]) => [id, s[0] && s[1] && s[2] && new Set(s).size === 3]);
+  ok(dist.length === 6 && dist.every(d => d[1]), 'Fragua, Tablón, Portal, Archivo, Mercado y Cocina: 3 estados con dibujos distintos ' + JSON.stringify(Object.fromEntries(dist)));
+  ok(r.sig.workshop && !r.sig.workshop[0] && !r.sig.workshop[1] && r.sig.workshop[2], 'Taller de Carapa: E0 sin Carapa, E1 el puesto de siempre (actor), E2 la cabaña con vitrina (sprite propio)');
+  ok(Object.values(r.plots).length === 6 && Object.values(r.plots).every(h => new Set(h).size === 3), '6 parcelas: bloqueada / en obras / terminada se ven distintas, cada una con su motivo');
+  ok(r.n === 0 && r.err.length === 0, `arte determinista: 7 edificios y 6 parcelas x 3 estados x niveles 0/6 x día/ocaso/noche sin llamar a G.rng (${r.n}) y sin errores` + (r.err.length ? ' -> ' + r.err.slice(0, 3).join(' | ') : ''));
+  ok(r.same, 'mismo estado y mismo instante: píxeles idénticos también tras liberar y volver a hornear');
+  // la parcela que se termina se levanta (2,5 s) y rehornea solo su trozo de suelo
+  r = await E(pg, async () => {
+    const VI = Assets.villageIso, S = G.Save.data; G.Aldea.open(false); G.Dialog.close(); await new Promise(res => requestAnimationFrame(res)); await new Promise(res => requestAnimationFrame(res));
+    const b0 = VI.stats.groundBakes; S.bossKills.melaria = 1; S.village.plots = {}; G.Aldea.open(true); G.Dialog.close();
+    const p = G.AldeaMap.plots.find(q => q.boss === 'melaria'); G.Aldea.pos.x = (p.r[0] + p.r[2]) / 2; G.Aldea.pos.y = p.r[3] + 40; G.AldeaIso.snap(G.Aldea.pos.x, G.Aldea.pos.y);
+    G.column(null, () => G.Aldea.update(16)); for (let i = 0; i < 4; i++) await new Promise(res => requestAnimationFrame(res));
+    return { st: G.AldeaIso.plotState(p), bakes: VI.stats.groundBakes - b0 };
+  });
+  ok(r.st === 2 && r.bakes <= 1, 'parcela terminada al acercarse: sin rehornear el suelo entero más de una vez (' + r.bakes + ')');
+  await done(pg, 'aldea-arte');
+
+  // 8. Coste y memoria a tamaño de móvil (844x390, dpr 2): ALTA <= 9 MB y BAJA <= 3,5 MB de lienzos; montón JS <= 17 MB; dibujo del arte medido con vaciado del lienzo
+  const bm = await pwLaunch({ args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });
+  for (const [q, cap, ms] of [['alta', 9, 4], ['baja', 3.5, 2]]) {
+    const ctx = await bm.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), p2 = await ctx.newPage(); p2.errs = []; p2.ctx = ctx;
+    p2.on('console', m => { if (m.type() === 'error') p2.errs.push(m.text()); }); p2.on('pageerror', e => p2.errs.push('PAGEERR ' + e.message));
+    await p2.goto(`${base}/index.html?dev=1&nosw=1&cine=0&reset=1&aldea=iso&q=${q}${WX}`); await sleep(p2, 1200);
+    r = await E(p2, async () => {
+      const ids = G.Save.BOSSES, S = G.Save.data; ids.forEach(k => S.bossKills[k] = 1); S.runs = 40; S.cooked = 30; S.nodes = Object.assign({}, S.nodes, { R2: 1, R3: 1 }); S.quest.done = { a: 15 }; S.armor.stats.crafts = 6; S.flags.smithMet = 1;
+      S.village = { v: 1, seen: 1, plots: {}, deco: {}, opt: {} }; ids.forEach(k => S.village.plots[k] = { s: 2, t: 1 });
+      const VI = Assets.villageIso, M = G.Aldea.pos, art = [], fr = () => new Promise(res => requestAnimationFrame(res));
+      G.Aldea.open(false); G.Dialog.close();
+      for (const tm of ['dia', 'ocaso', 'noche']) { G.Aldea.timeMode = tm; for (const p of [[400, 300], [1800, 300], [1800, 1000], [400, 1000], [1104, 650]]) { M.x = p[0]; M.y = p[1]; G.AldeaIso.snap(M.x, M.y); for (let i = 0; i < 24; i++) await fr(); } }
+      // coste del arte por fotograma (de noche, la plaza): drawWorld + vaciado (getImageData de 1 px obliga a terminar el dibujo)
+      const c = G.ctx || document.getElementById('game').getContext('2d'), IV = G.AldeaIso; M.x = 1104; M.y = 650; IV.snap(M.x, M.y); for (let i = 0; i < 10; i++) await fr();
+      const tr = c.getTransform(), P = [];   // 3 tandas de 60 y la mejor p95: el navegador de pruebas comparte CPU con otras páginas (ruido)
+      for (let k = 0; k < 3; k++) { const T = []; for (let i = 0; i < 60; i++) { c.save(); const t0 = performance.now(); VI.drawWorld(c, IV, { now: 5000 + i * 16, time: 'noche', npcs: [], actors: [] }); c.getImageData(0, 0, 1, 1); T.push(performance.now() - t0); c.restore(); c.setTransform(tr); } T.sort((a, b) => a - b); P.push(T[Math.floor(T.length * 0.95)]); await fr(); }
+      if (window.gc) { gc(); gc(); } await fr();
+      return { m: VI.mem(), p95: Math.min(...P), heap: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : 0 };
+    });
+    ok(r.m.mb <= cap && r.m.canvases > 0, `${q.toUpperCase()}: lienzos del arte de la aldea ${r.m.mb} MB (<= ${cap}) en ${r.m.canvases} lienzos tras recorrer el mapa de día, ocaso y noche ` + JSON.stringify(r.m.by));
+    ok(r.p95 <= ms * 2, `${q.toUpperCase()}: arte de la aldea de noche p95 ${r.p95.toFixed(2)} ms con vaciado (mejor de 3 tandas; presupuesto ${ms} ms en móvil; en el navegador de pruebas sin GPU se tolera x2)`);
+    ok(r.heap > 0 && r.heap <= 17, `${q.toUpperCase()}: montón JS en la aldea ${r.heap.toFixed(1)} MB (<= 17)`);
+    r = await E(p2, () => { G.Aldea.timeMode = 'dia'; G.startGame(); return Assets.villageIso.mem().canvases; });
+    ok(r === 0, `${q.toUpperCase()}: al salir de expedición se liberan los lienzos del arte de la aldea (${r})`);
+    await done(p2, 'aldea-memoria-' + q);
+  }
+  await bm.close();
   await b.close();
 }
 

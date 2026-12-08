@@ -23,13 +23,14 @@
     },
     // Edificios provisionales (cajas en 3/4). Los nombres son el vocabulario de ALDEA-ISO-UX 5.3.
     buildings: [
-      { id: 'forge', name: 'Fragua', npc: 'grum', r: [704, 416, 864, 512], h: 104, wall: '#8a5a40', side: '#5e3a2a', roof: '#b8452c' },
-      { id: 'board', name: 'Tablón', npc: 'vesper', r: [1248, 448, 1344, 512], h: 70, wall: '#9a7a4a', side: '#6a5232', roof: '#7a4a28' },
-      { id: 'portal', name: 'Portal', npc: 'portal', r: [1424, 448, 1584, 544], h: 138, wall: '#6a5a58', side: '#4a3e40', roof: '#9a8a86', glow: '#50ebd7' },
-      { id: 'archive', name: 'Archivo', npc: 'ulalume', r: [1040, 256, 1168, 384], h: 168, wall: '#6a5a8a', side: '#4a3e66', roof: '#8a6ab8' },
-      { id: 'cart', name: 'Mercado', npc: 'rufo', r: [1248, 768, 1376, 832], h: 58, wall: '#a8783a', side: '#7a5428', roof: '#d8b070' },
-      { id: 'tent', name: 'Cocina', npc: 'castana', r: [832, 768, 960, 864], h: 84, wall: '#c07a8a', side: '#8a5060', roof: '#e8a0b0' },
-      { id: 'workshop', name: 'Taller', npc: 'carapa', r: [448, 608, 640, 672], h: 0, kind: 'workshop' }   // arte existente (Assets.drawWorkshop) con un adaptador
+      // h = altura del alero en pantalla (rótulo justo debajo), top = alto total del dibujo (Fase 2: zona para tocar y rótulo alternativo encima)
+      { id: 'forge', name: 'Fragua', npc: 'grum', r: [704, 416, 864, 512], h: 76, top: 184, wall: '#8a5a40', side: '#5e3a2a', roof: '#b8452c' },
+      { id: 'board', name: 'Tablón', npc: 'vesper', r: [1248, 448, 1344, 512], h: 96, top: 140, wall: '#9a7a4a', side: '#6a5232', roof: '#7a4a28' },
+      { id: 'portal', name: 'Portal', npc: 'portal', r: [1424, 448, 1584, 544], h: 150, top: 176, wall: '#6a5a58', side: '#4a3e40', roof: '#9a8a86', glow: '#50ebd7' },
+      { id: 'archive', name: 'Archivo', npc: 'ulalume', r: [1040, 256, 1168, 384], h: 112, top: 206, wall: '#6a5a8a', side: '#4a3e66', roof: '#8a6ab8' },
+      { id: 'cart', name: 'Mercado', npc: 'rufo', r: [1248, 768, 1376, 832], h: 64, top: 120, wall: '#a8783a', side: '#7a5428', roof: '#d8b070' },
+      { id: 'tent', name: 'Cocina', npc: 'castana', r: [832, 768, 960, 864], h: 58, top: 128, wall: '#c07a8a', side: '#8a5060', roof: '#e8a0b0' },
+      { id: 'workshop', name: 'Taller', npc: 'carapa', r: [448, 608, 640, 672], h: 0, kind: 'workshop' }   // arte existente (Assets.drawWorkshop) con un adaptador; caseta de E2 detrás (assets_village_iso.js)
     ],
     // Props: spr = sprite existente de la aldea (ancla abajo-centro), col = [dx, dy, w, h] colisión relativa a los pies (mundo)
     props: [
@@ -48,13 +49,30 @@
     ],
     statue: { col: [-40, -26, 80, 30] },   // base de la estatua del Hogar (tras vencer a Cenizar), pies en spots.statue
     // 6 parcelas, una por jefe (ALDEA-ISO-ARTE 3.3). acc = color de acento de su jefe
+    // parts[1] = obra (andamio y tablas), parts[2] = parcela terminada: piezas de pie con ancla (pies, mundo) y colisión opcional [dx, dy, w, h]. El arte (k) en
+    // assets_village_iso.js; aldea_iso.js añade sus colisiones. El centro de cada parcela queda libre en obras (se puede pasear por ella).
     plots: [
-      { id: 'redil', boss: 'pastor', name: 'Redil', r: [320, 736, 544, 928], acc: '#9a6ad0' },
-      { id: 'memorial', boss: 'karceron', name: 'Memorial de cadenas', r: [320, 224, 544, 384], acc: '#ff7a2a' },
-      { id: 'estanque', boss: 'letea', name: 'Estanque de los recuerdos', r: [576, 928, 800, 1056], acc: '#3ad0c0' },
-      { id: 'lenera', boss: 'yarlak', name: 'Leñera del norte', r: [1664, 224, 1888, 384], acc: '#8ac8ff' },
-      { id: 'colmenar', boss: 'melaria', name: 'Colmenar', r: [1696, 736, 1888, 896], acc: '#ffb83a' },
-      { id: 'mirador', boss: 'cenizar', name: 'Mirador del Hogar', r: [1408, 928, 1664, 1056], acc: '#fff0a0' }
+      { id: 'redil', boss: 'pastor', name: 'Redil', r: [320, 736, 544, 928], acc: '#9a6ad0', parts: {
+        1: [{ k: 'scaffold', x: 376, y: 792, col: [-40, -8, 80, 14] }, { k: 'planks', x: 492, y: 800, col: [-30, -8, 60, 12] }],
+        2: [{ k: 'fenceB', x: 320, y: 748, w: 224 }, { k: 'crook', x: 340, y: 760, col: [-6, -6, 12, 10] }, { k: 'trough', x: 496, y: 790, col: [-26, -8, 52, 12] },
+          { k: 'sheep', x: 392, y: 812, col: [-16, -6, 32, 10] }, { k: 'sheep', x: 470, y: 862, col: [-16, -6, 32, 10] }, { k: 'sheep', x: 378, y: 892, col: [-16, -6, 32, 10] }] } },
+      { id: 'memorial', boss: 'karceron', name: 'Memorial de cadenas', r: [320, 224, 544, 384], acc: '#ff7a2a', parts: {
+        1: [{ k: 'scaffold', x: 376, y: 270, col: [-40, -8, 80, 14] }, { k: 'planks', x: 494, y: 280, col: [-30, -8, 60, 12] }],
+        2: [{ k: 'bell', x: 432, y: 262, col: [-34, -6, 68, 10] }, { k: 'tomb', x: 364, y: 318, col: [-12, -5, 24, 8] }, { k: 'tomb', x: 500, y: 318, col: [-12, -5, 24, 8] },
+          { k: 'chainpost', x: 336, y: 374, col: [-6, -5, 12, 8] }, { k: 'chainpost', x: 528, y: 374, col: [-6, -5, 12, 8] }] } },
+      { id: 'estanque', boss: 'letea', name: 'Estanque de los recuerdos', r: [576, 928, 800, 1056], acc: '#3ad0c0', parts: {
+        1: [{ k: 'scaffold', x: 632, y: 968, col: [-40, -8, 80, 14] }, { k: 'planks', x: 748, y: 976, col: [-30, -8, 60, 12] }],
+        2: [{ k: 'stonelamp', x: 604, y: 952, col: [-8, -5, 16, 8] }, { k: 'stonelamp', x: 772, y: 1040, col: [-8, -5, 16, 8] }, { x: 688, y: 1000, col: [-88, -40, 176, 80] }] } },
+      { id: 'lenera', boss: 'yarlak', name: 'Leñera del norte', r: [1664, 224, 1888, 384], acc: '#8ac8ff', parts: {
+        1: [{ k: 'scaffold', x: 1720, y: 270, col: [-40, -8, 80, 14] }, { k: 'planks', x: 1838, y: 280, col: [-30, -8, 60, 12] }],
+        2: [{ k: 'woodpile', x: 1712, y: 262, col: [-38, -8, 76, 14] }, { k: 'tusk', x: 1812, y: 256, col: [-34, -6, 68, 10] }, { k: 'bluefire', x: 1776, y: 340, col: [-22, -10, 44, 14] }] } },
+      { id: 'colmenar', boss: 'melaria', name: 'Colmenar', r: [1696, 736, 1888, 896], acc: '#ffb83a', parts: {
+        1: [{ k: 'scaffold', x: 1748, y: 782, col: [-40, -8, 80, 14] }, { k: 'planks', x: 1850, y: 790, col: [-30, -8, 60, 12] }],
+        2: [{ k: 'hive', x: 1736, y: 778, col: [-16, -8, 32, 12] }, { k: 'hive', x: 1792, y: 770, col: [-16, -8, 32, 12] }, { k: 'hive', x: 1848, y: 778, col: [-16, -8, 32, 12] },
+          { k: 'honey', x: 1792, y: 870, col: [-38, -8, 76, 12] }] } },
+      { id: 'mirador', boss: 'cenizar', name: 'Mirador del Hogar', r: [1408, 928, 1664, 1056], acc: '#fff0a0', parts: {
+        1: [{ k: 'scaffold', x: 1464, y: 972, col: [-40, -8, 80, 14] }, { k: 'planks', x: 1600, y: 980, col: [-30, -8, 60, 12] }],
+        2: [{ k: 'standard', x: 1440, y: 966, col: [-6, -5, 12, 8] }, { k: 'pavilion', x: 1536, y: 1044, col: [-56, -40, 112, 12] }] } }
     ]
   };
 })();
