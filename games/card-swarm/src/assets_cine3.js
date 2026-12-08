@@ -469,17 +469,60 @@
   var EMO = [['castana', 'heart', 538, 352], ['vesper', 'note', 352, 348], ['grum', 'note', 108, 340], ['rufo', 'heart', 744, 436], ['ulalume', 'note', 772, 352]];
   function lv(level, n, fresh) { return level > n ? 1 : level === n ? fresh : 0; }   // cantidad (0..1) con la que aparece la mejora del nivel n
 
+  // PLAN-ALDEA A0: piezas FIJAS de la aldea reconstruida (tejados, piedras del brasero, macetas, chimenea, mastil, remate dorado) guardadas ya dibujadas.
+  // Cada pieza se pinta una vez en un lienzo del tamano exacto en PIXELES DE DISPOSITIVO de su caja (misma transformacion, misma fraccion de pixel) y luego
+  // se copia 1:1 en su sitio del orden de dibujo, asi que el resultado es el mismo que en vector (salvo redondeos de 1/255 al componer). Solo con o.cache
+  // (lo pide la aldea) y con la mejora ya asentada (fresh = 1); la cinematica 'amanecer' sigue en vector. La cache se vacia sola si cambia la transformacion
+  // (tamano del lienzo, calidad, pantalla ancha); las piezas no dependen del nivel (el nivel solo decide si se dibujan). ~0,3 MB a 1694x783.
+  var VRC = { key: '', m: {} };
+  function still(c, use, id, x0, y0, x1, y1, fn, k) {   // dibuja fn(ctx, k) en vector o, con use, copia su version guardada (entonces k = 1)
+    var T = use && c.getTransform ? c.getTransform() : null;
+    if (!T || T.b || T.c || T.a <= 0 || T.d <= 0) { fn(c, k); return; }
+    var key = T.a + ',' + T.d + ',' + T.e + ',' + T.f, e;
+    if (VRC.key !== key) { VRC.key = key; VRC.m = {}; }
+    e = VRC.m[id];
+    if (!e) {
+      var dx = Math.floor(T.a * x0 + T.e), dy = Math.floor(T.d * y0 + T.f), cv = mk(Math.ceil(T.a * x1 + T.e) - dx, Math.ceil(T.d * y1 + T.f) - dy), g = cv.getContext('2d');
+      g.setTransform(T.a, 0, 0, T.d, T.e - dx, T.f - dy); fn(g, 1);
+      e = VRC.m[id] = { cv: cv, x: dx, y: dy };
+    }
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(e.cv, e.x, e.y); c.restore();
+  }
+  function stillRoofs(c) {
+    roofTiles(c, [[31, 224], [230, 224], [172, 175], [92, 175]], 4, '#b8452c', '#d8683c', 175, 224, '#ffcf70');
+    roofTiles(c, [[235, 212], [365, 212], [300, 172]], 3, '#2f7a86', '#4fa0a8', 172, 212, '#ffcf70');
+    c.strokeStyle = '#1b1124'; c.lineWidth = 2; c.beginPath(); c.moveTo(300, 172); c.lineTo(300, 154); c.stroke();
+  }
+  function stillStones(c, k) {
+    var bx = 480, by = 402, i;
+    c.save(); c.fillStyle = '#6a5c66'; c.strokeStyle = '#1b1124'; c.lineWidth = 1.6;
+    for (i = 0; i < 9; i++) { var a = i / 9 * TAU, rx = bx + Math.cos(a) * 36, ry = by + 5 + Math.sin(a) * 11; c.globalAlpha = k; c.beginPath(); c.ellipse(rx, ry, 6, 4.5, 0, 0, TAU); c.fill(); c.stroke(); }
+    c.restore();
+  }
+  function stillPots(c, k) {
+    c.save(); c.globalAlpha = k; c.fillStyle = '#6a3a22'; c.fillRect(262, 252, 44, 7); c.fillStyle = '#2a7a32'; c.fillRect(262, 246, 44, 7);
+    for (var i = 0; i < 6; i++) { c.fillStyle = ['#ff7aa0', '#ffd23a', '#fff0f0'][i % 3]; c.beginPath(); c.arc(266 + i * 7.5, 246, 3, 0, TAU); c.fill(); } c.restore();
+  }
+  function stillChimney(c, k) { c.save(); c.globalAlpha = k; c.fillStyle = '#7a3c2a'; c.strokeStyle = '#1b1124'; c.lineWidth = 1.6; c.fillRect(326, 156, 16, 24); c.strokeRect(326, 156, 16, 24); c.fillStyle = '#3a1c18'; c.fillRect(323, 152, 22, 6); c.restore(); }
+  function stillPole(c, k) { c.save(); c.globalAlpha = k; c.fillStyle = '#3a2418'; c.fillRect(424, 270, 4, 70); c.restore(); }
+  function stillTrim(c, k) {
+    c.save(); c.globalAlpha = k; c.strokeStyle = '#ffcf70'; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(660, 120); c.lineTo(716, 110); c.lineTo(772, 120); c.stroke();
+    c.fillStyle = '#ffcf70'; c.beginPath(); c.moveTo(716, 110); c.lineTo(716, 96); c.lineTo(728, 100); c.lineTo(716, 104); c.closePath(); c.fill();
+    c.restore();
+  }
+
   function villageRebuild(c, level, t, o) {
     o = o || {}; level = clamp(Math.round(level || 0), 0, 6); t = t || 0;
     var calm = !!o.calm, fresh = o.fresh == null ? 1 : clamp(o.fresh, 0, 1), tm = A.villageTime ? A.villageTime(o.time == null ? 'ocaso' : o.time) : 0.5, amt = 0.3 + 0.7 * clamp(tm * 1.2, 0, 1), i, k;
     if (level <= 0) return true;
+    var use = !!o.cache && fresh >= 1 && c.globalAlpha === 1 && c.globalCompositeOperation === 'source-over';   // A0: piezas fijas desde la cache (solo la aldea)
     c.save();
     // N1: tejados nuevos (herreria y tablon), veleta y primeras flores
     if ((k = lv(level, 1, fresh)) > 0) {
       c.globalAlpha = k;
-      roofTiles(c, [[31, 224], [230, 224], [172, 175], [92, 175]], 4, '#b8452c', '#d8683c', 175, 224, '#ffcf70');
-      roofTiles(c, [[235, 212], [365, 212], [300, 172]], 3, '#2f7a86', '#4fa0a8', 172, 212, '#ffcf70');
-      c.globalAlpha = k; c.strokeStyle = '#1b1124'; c.lineWidth = 2; c.beginPath(); c.moveTo(300, 172); c.lineTo(300, 154); c.stroke();
+      still(c, use, 'roofs', 26, 150, 372, 228, stillRoofs, k);
+      c.globalAlpha = k; c.strokeStyle = '#1b1124'; c.lineWidth = 2;
       var wv = calm ? 0 : Math.sin(t / 900) * 0.3; c.fillStyle = '#ffb04a'; c.beginPath(); c.moveTo(300, 156); c.lineTo(316 + wv * 6, 160); c.lineTo(300, 166); c.closePath(); c.fill(); c.stroke();
       c.globalAlpha = 1;
     }
@@ -488,9 +531,7 @@
     // N2: el brasero crece (aro de piedras, llama grande, mas luz) y la forja echa mas humo
     if (level >= 2) {
       k = lv(level, 2, fresh); var bg = (level - 1) / 5, bx = 480, by = 402;
-      c.save(); c.fillStyle = '#6a5c66'; c.strokeStyle = '#1b1124'; c.lineWidth = 1.6;
-      for (i = 0; i < 9; i++) { var a = i / 9 * TAU, rx = bx + Math.cos(a) * 36, ry = by + 5 + Math.sin(a) * 11; c.globalAlpha = k; c.beginPath(); c.ellipse(rx, ry, 6, 4.5, 0, 0, TAU); c.fill(); c.stroke(); }
-      c.restore();
+      still(c, use, 'stones', 434, 388, 526, 426, stillStones, k);
       var fs = (22 + 34 * bg) * k, ff = flick(t, calm, 3);
       glow(c, '255,150,60', bx, by - 20, (60 + 70 * bg) * k, (0.18 + 0.2 * bg) * ff * amt, 0.9);
       flame(c, bx, by - 4, fs, t, calm, 1, PAL_FIRE); if (level >= 4) flame(c, bx + 14, by - 2, fs * 0.6, t, calm, 3, PAL_FIRE);
@@ -502,15 +543,14 @@
       lanternString(c, 232, 160, 366, 188, 16, 4, t, calm, k, amt);   // forja -> tablon (por encima de la guirnalda de banderines)
       lanternString(c, 366, 186, 598, 176, 26, 6, t, calm, k, amt);
       lanternString(c, 598, 176, 668, 170, 12, 3, t, calm, k, amt);
-      c.save(); c.globalAlpha = k; c.fillStyle = '#6a3a22'; c.fillRect(262, 252, 44, 7); c.fillStyle = '#2a7a32'; c.fillRect(262, 246, 44, 7);
-      for (i = 0; i < 6; i++) { c.fillStyle = ['#ff7aa0', '#ffd23a', '#fff0f0'][i % 3]; c.beginPath(); c.arc(266 + i * 7.5, 246, 3, 0, TAU); c.fill(); } c.restore();
+      still(c, use, 'pots', 259, 240, 310, 262, stillPots, k);
     }
     // N4: estandartes rojo-ambar (torre y plaza) + chimenea nueva con humo en el tablon
     if ((k = level >= 4 ? (level === 4 ? fresh : 1) : 0) > 0) {
       banner(c, 676, 170, 74, t, calm, k); banner(c, 750, 168, 66, t, calm, k * 0.9);
-      c.save(); c.globalAlpha = k; c.fillStyle = '#7a3c2a'; c.strokeStyle = '#1b1124'; c.lineWidth = 1.6; c.fillRect(326, 156, 16, 24); c.strokeRect(326, 156, 16, 24); c.fillStyle = '#3a1c18'; c.fillRect(323, 152, 22, 6); c.restore();
+      still(c, use, 'chimney', 320, 149, 348, 183, stillChimney, k);
       smokeCol(c, 334, 150, t, 5, 60, calm, 0.45 * k);
-      c.save(); c.globalAlpha = k; c.fillStyle = '#3a2418'; c.fillRect(424, 270, 4, 70); c.restore(); banner(c, 400, 270, 52, t, calm, k);
+      still(c, use, 'pole', 421, 267, 431, 343, stillPole, k); banner(c, 400, 270, 52, t, calm, k);
     }
     // N5: aldeanos mas animados (emotes) + mariposas
     if ((k = level >= 5 ? (level === 5 ? fresh : 1) : 0) > 0) {
@@ -519,10 +559,7 @@
     }
     // N6: aldea completa - remates dorados, luz calida y petalos al viento
     if ((k = level >= 6 ? fresh : 0) > 0) {
-      c.save(); c.globalAlpha = k; c.strokeStyle = '#ffcf70'; c.lineWidth = 3; c.lineCap = 'round';
-      c.beginPath(); c.moveTo(660, 120); c.lineTo(716, 110); c.lineTo(772, 120); c.stroke();
-      c.fillStyle = '#ffcf70'; c.beginPath(); c.moveTo(716, 110); c.lineTo(716, 96); c.lineTo(728, 100); c.lineTo(716, 104); c.closePath(); c.fill();
-      c.restore();
+      still(c, use, 'trim', 656, 93, 776, 124, stillTrim, k);
       glow(c, '255,190,100', 480, 330, 360 * k, 0.1 * amt, 0.6);
       c.save(); c.globalAlpha = 0.8 * k; for (i = 0; i < 14; i++) { var u = ((t / (calm ? 14000 : 9000)) + i / 14) % 1, px = u * 1000 - 20 + Math.sin(u * 9 + i) * 24, py = 120 + ((i * 53) % 330) + u * 40 + Math.sin(u * 7 + i * 2) * 14; c.fillStyle = i % 2 ? '#ffb0c8' : '#ffd0a0'; c.save(); c.translate(px, py); c.rotate(u * 8 + i); c.beginPath(); c.ellipse(0, 0, 3.2, 1.8, 0, 0, TAU); c.fill(); c.restore(); } c.restore();
     }
@@ -655,7 +692,7 @@
     villageRebuild: function (ctx, level, t, opts) { try { ctx.save(); var r = villageRebuild(ctx, level, t, opts); ctx.restore(); return r; } catch (e) { if (window.console) console.warn('assets_cine3.villageRebuild', e); try { ctx.restore(); } catch (x) { /* */ } return false; } },
     villageNpcs: function (level, t) { try { return villageNpcs(level, t); } catch (e) { return {}; } },
     maxLevel: 6,
-    free: function () { CACHE.length = 0; GR = {}; GRN = 0; CBG = {}; }
+    free: function () { CACHE.length = 0; GR = {}; GRN = 0; CBG = {}; VRC = { key: '', m: {} }; }
   };
   C3.villageRebuildLevels = ['Rescoldo (sin jefes)', 'Pastor: tejados nuevos y flores', 'Karceron: brasero que crece', 'Letea: farolillos y macetas', 'Yarlak: estandartes y chimenea', 'Melaria: aldeanos animados', 'Cenizar: aldea completa'];
 })();
