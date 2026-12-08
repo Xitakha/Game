@@ -40,7 +40,8 @@
   function statueOn() { var S = G.Save.data, k = S.bossKills; return !!((k && k.cenizar > 0) || S.endingSeen); }   // v9 F3: aldea.js también lee endingSeen
   // v9 F3: NIVEL DE ALDEA 0..6 = nº de jefes vencidos (derivado de bossKills: no se guarda nada, las cuentas existentes lo reciben sin pérdida). Mejoras acumulativas.
   A.level = function () { var S = G.Save.data, k = S.bossKills || {}, n = G.Save.BOSSES.filter(function (b) { return (k[b] || 0) > 0; }).length; return ((k.cenizar || 0) > 0 || S.endingSeen) ? 6 : n; };   // tras Cenizar queda completa
-  var LV_TXT = ['', 'Farolillos nuevos en la plaza.', 'Vallado nuevo y la leña en orden.', 'Flores junto al vallado.', 'Las chimeneas vuelven a humear.', 'Banderines sobre Rescoldo.', 'Amanece en Rescoldo. El Hogar está completo.'];
+  // PLAN-ALDEA A1: los avisos describen lo que dibuja el arte (Assets.cine3.villageRebuild, assets_cine3.js: villageRebuildLevels); antes hablaban de la capa de reserva
+  var LV_TXT = ['', 'Tejados nuevos y las primeras flores.', 'El brasero de la plaza crece.', 'Farolillos y macetas en las ventanas.', 'Estandartes y una chimenea nueva.', 'Los aldeanos están más animados.', 'Amanece en Rescoldo. El Hogar está completo.'];
   A.levelText = function (n) { return LV_TXT[n] || ''; };
   var lvSeen = -1, dawnT = 0, lvAt = -1e9;
   function ints() {
@@ -379,14 +380,25 @@
   }
   function drawBark(c) {
     if (!bark || D.active() || mode === 'panel') return;
-    var p = npcPos(bark.id), tw, a = bark.t < 250 ? bark.t / 250 : bark.t > 3000 ? (3400 - bark.t) / 400 : 1;
-    c.save(); c.globalAlpha = G.clamp(a, 0, 1); c.font = 'bold 12px "Courier New", monospace'; tw = c.measureText(bark.text).width + 20;
-    var bx = G.clamp(p.x - tw / 2, 6, G.W - tw - 6), by = p.y - 132 - Math.sin(bark.t / 300) * 2;
-    c.fillStyle = '#fff6df'; c.strokeStyle = '#2a1d3a'; c.lineWidth = 3; D.rr(c, bx, by, tw, 26, 9); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(p.x - 7, by + 25); c.lineTo(p.x, by + 35); c.lineTo(p.x + 7, by + 25); c.closePath(); c.fillStyle = '#fff6df'; c.fill(); c.stroke();
-    c.strokeStyle = '#fff6df'; c.lineWidth = 4; c.beginPath(); c.moveTo(p.x - 5, by + 25); c.lineTo(p.x + 5, by + 25); c.stroke();
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#2a1d3a'; c.fillText(bark.text, bx + tw / 2, by + 13);
+    // PLAN-ALDEA A1: letra G.MIN_UI (17, antes 12 a mano) y por G.txt (lo ve el auditor de texto); la burbuja crece en proporción y las frases largas van en 2 líneas.
+    // El borde inferior de la burbuja y el pico quedan donde estaban (p.y - 106).
+    var p = npcPos(bark.id), FS = G.MIN_UI || 17, LH = FS + 6, a = bark.t < 250 ? bark.t / 250 : bark.t > 3000 ? (3400 - bark.t) / 400 : 1;
+    c.save(); c.globalAlpha = G.clamp(a, 0, 1); c.font = 'bold ' + FS + 'px "Courier New", monospace';
+    var lines = barkLines(c, bark.text), tw = 0, i;
+    for (i = 0; i < lines.length; i++) tw = Math.max(tw, c.measureText(lines[i]).width);
+    tw = Math.ceil(tw) + 24;
+    var bh = lines.length * LH + 12, bot = p.y - 106 - Math.sin(bark.t / 300) * 2, by = bot - bh, bx = G.clamp(p.x - tw / 2, 6, G.W - tw - 6);
+    c.fillStyle = '#fff6df'; c.strokeStyle = '#2a1d3a'; c.lineWidth = 3; D.rr(c, bx, by, tw, bh, 10); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(p.x - 7, bot - 1); c.lineTo(p.x, bot + 9); c.lineTo(p.x + 7, bot - 1); c.closePath(); c.fillStyle = '#fff6df'; c.fill(); c.stroke();
+    c.strokeStyle = '#fff6df'; c.lineWidth = 4; c.beginPath(); c.moveTo(p.x - 5, bot - 1); c.lineTo(p.x + 5, bot - 1); c.stroke();
+    for (i = 0; i < lines.length; i++) G.txt(c, lines[i], bx + tw / 2, by + 6 + LH / 2 + i * LH, FS, '#2a1d3a', 'center', '#fff6df');
     c.restore();
+  }
+  function barkLines(c, s) {   // una línea si cabe en ~340 lóg; si no, se parte en el espacio que deja las dos mitades más parejas
+    if (c.measureText(s).width <= 340) return [s];
+    var w = s.split(' '), best = null, bw = 1e9, k;
+    for (k = 1; k < w.length; k++) { var l1 = w.slice(0, k).join(' '), l2 = w.slice(k).join(' '), m = Math.max(c.measureText(l1).width, c.measureText(l2).width); if (m < bw) { bw = m; best = [l1, l2]; } }
+    return best || [s];
   }
   // Emotes al volver de una expedición (corazón, '!', '?', nota, '...', moneda, destello, gota): frames de Assets 'emote'
   var EMO_WIN = { carapa: 0, grum: 0, vesper: 3, rufo: 5, ulalume: 6, lanudo: 0, castana: 0 }, EMO_LOSS = { carapa: 4, grum: 4, vesper: 2, rufo: 5, ulalume: 4, lanudo: 7, castana: 2 };
@@ -494,10 +506,11 @@
     c.restore();
   }
   // v9 F3: mejoras acumulativas de la aldea. Arte: Assets.cine3.villageRebuild (assets_cine3.js) se usa; si no, esta capa sencilla sobre el decorado.
+  // PLAN-ALDEA A0: cache: true -> las piezas fijas de las mejoras se copian ya dibujadas (assets_cine3.js, 'still'); lo animado sigue en vivo.
   function lamp(c, x, y, now, k) { c.fillStyle = '#1b1124'; c.fillRect(x - 1, y - 10, 2, 10); c.fillStyle = '#ffb347'; c.globalAlpha = 0.85 + 0.15 * Math.sin(now / 300 + k); c.beginPath(); c.arc(x, y + 3, 5, 0, 6.283); c.fill(); c.globalAlpha = 1; }
   function drawUpgrades(c, now, lv) {
     if (lv <= 0) return;
-    try { var U3 = window.Assets && Assets.cine3 && Assets.cine3.villageRebuild; if (U3 && U3(c, lv, now, { calm: !!(G.Cine && G.Cine.cfg().calm), fresh: Math.min(1, (now - lvAt) / 2500), time: A.timeMode === 'noche' ? 1 : A.timeMode === 'ocaso' ? 0.5 : 0 })) return; } catch (e) { /* reserva */ }
+    try { var U3 = window.Assets && Assets.cine3 && Assets.cine3.villageRebuild; if (U3 && U3(c, lv, now, { cache: true, calm: !!(G.Cine && G.Cine.cfg().calm), fresh: Math.min(1, (now - lvAt) / 2500), time: A.timeMode === 'noche' ? 1 : A.timeMode === 'ocaso' ? 0.5 : 0 })) return; } catch (e) { /* reserva */ }
     var i, x;
     c.save(); c.lineWidth = 2; c.strokeStyle = '#1b1124';
     if (lv >= 1) {   // farolillos colgantes entre la fragua y la plaza

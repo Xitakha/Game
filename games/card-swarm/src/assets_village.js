@@ -771,7 +771,7 @@
     rufo:    { name: 'Rufo', title: 'Mercader', x: 744, y: 436, flip: true, color: '#c8902a', top: 78, sw: 24, off: 1310 },
     ulalume: { name: 'Ulalume', title: 'Archivista', x: 772, y: 352, flip: true, color: '#7a5ab8', top: 84, sw: 19, off: 1930 },
     lanudo:  { name: 'Abuelo Lanudo', title: 'Anciano', x: 438, y: 410, flip: false, color: '#c8b890', top: 62, sw: 26, off: 2570 },
-    castana: { name: 'Tia Castana', title: 'Cocinera', x: 538, y: 352, flip: false, color: '#e0949c', top: 74, sw: 19, off: 3210 }
+    castana: { name: 'Tía Castaña', title: 'Cocinera', x: 538, y: 352, flip: false, color: '#e0949c', top: 74, sw: 19, off: 3210 }
   };
   // props: spr, x,y = ancla bottom-center, sort = y de ordenacion, anim (opcional), col = [dx,dy,w,h] rect de colision relativo al ancla
   var PROPS = [
