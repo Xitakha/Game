@@ -475,6 +475,7 @@
     var m = inp.mouse, click = inp.hit('Mouse0'), i;
     if (ui.msgT > 0) ui.msgT -= dt; if (ui.flashT > 0) ui.flashT -= dt; if (ui.confirmT > 0) ui.confirmT -= dt; else ui.confirm = '';
     if (ui.view === 'det') {   // vista DETALLE
+      if (click && U.inR(R_CLOSE, m) && G.Aldea && G.Aldea.iso) { ui.view = 'map'; return true; }   // PLAN-ALDEA Fase 3 (aldea nueva): la X del detalle cierra la forja (forjar = 5 toques); VOLVER sigue llevando al mapa
       if (inp.hit('Escape') || (click && (U.inR(R_BACK, m) || U.inR(R_CLOSE, m)))) { ui.view = 'map'; G.sfx('flip', { vol: 0.3 }); return false; }
       var nd = BY[ui.sel], pl = T.undoPlan(ui.sel);
       if (nd.type === 'M') { if (inp.hit('KeyF') || (click && U.inR(R_CH[0], m))) doBuy('A'); else if (inp.hit('KeyG') || (click && U.inR(R_CH[1], m))) doBuy('B'); }

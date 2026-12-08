@@ -13,6 +13,13 @@
   var IV = G.AldeaIso, ISO = !!(IV && IV.on);
   if (ISO) { SPEED = IV.SPEED; RANGE = IV.RANGE; }
   A.iso = ISO ? IV : null;
+  // PLAN-ALDEA Fase 3 (UX, solo la aldea nueva): botón LUGARES y su lista, bandeja de opciones del diálogo, cupo de avisos por llegada, flechas de borde y mano izquierda.
+  var R_LUG = { x: 0, y: 0, w: 120, h: 96 }, lug = null, viaJoy = false, collecting = null, edgeR = [];
+  var TRAY_W = 260, TRAY_H = 66, TRAY_GAP = 8, LUG_W = 440, ROW_H = 66, ARRIVAL_MAX = 2;
+  A.leftHand = function () { return !!(ISO && IV.village().opt.left); };   // ajuste "Mano" (Ajustes): se guarda en village.opt.left (v13, campo ya existente, 0/1)
+  A.setLeftHand = function (on) { if (ISO) IV.village().opt.left = on ? 1 : 0; };
+  function calmOn() { return !!(G.Cine && G.Cine.cfg().calm); }
+  function mirror(r) { if (A.leftHand()) { var ca = G.colAnchor(); r.x = ca.L + (ca.R - r.x - r.w); } return r; }   // UX C14: x' = ca.L + (ca.R - x - w)
 
   var FALLBACK = {
     walk: { x: 20, y: 290, w: 920, h: 200 },
@@ -75,22 +82,27 @@
     G.Tree.sync(); G.Save.save();
     var st = fromRun ? Lay.spots.portalReturn : (M.booted ? { x: M.x, y: M.y } : Lay.spots.marloStart);
     M.x = st.x; M.y = st.y; M.booted = true; M.moving = false;
-    if (ISO) { route = null; if (IV.open(isoCtx())) G.Save.save(); }   // Fase 1: parcelas (guardado village), colisiones y encuadre de la plaza sin barrido
+    var isoFirst = false;
+    if (ISO) {
+      isoFirst = !IV.village().seen; lug = null; viaJoy = false; toast = ''; toastT = 0; toastQ = []; collecting = []; bark = null;   // Fase 3: avisos de esta llegada al cupo
+      IV.padB = hudPadB(); route = null; if (IV.open(isoCtx())) G.Save.save();   // Fase 1: parcelas (guardado village), colisiones y encuadre de la plaza sin barrido
+    }
     var S = G.Save.data, nAv = G.Tree.availableCount();
-    var arr = G.Fte && G.Fte.arrival(); if (arr) flash(arr);   // T-F1-02: la llegada del NPC nuevo es el primer aviso
-    var ef = G.Res && G.Res.first('esencia'); if (ef) ef.forEach(flash);   // T-F1-07: la Esencia se presenta al volver con Yarlak vencido (o con el Rango III ya comprado)
+    var arr = G.Fte && G.Fte.arrival(); if (arr) flash(arr, 1);   // T-F1-02: la llegada del NPC nuevo es el primer aviso
+    var ef = G.Res && G.Res.first('esencia'); if (ef) ef.forEach(function (t) { flash(t, 1); });   // T-F1-07: la Esencia se presenta al volver con Yarlak vencido (o con el Rango III ya comprado)
+    if (ISO && G.Armor.smithOn() && !S.flags.smithMet) flash('Carapa ha llegado a Rescoldo: búscala en su taller.', 1);   // Fase 3: su escena ya no salta al entrar
     if (fromRun) {
       // luz: Día tras ganar, Ocaso tras perder, Noche con 3 derrotas seguidas o cada 5 expediciones (doc A.7)
       A.timeMode = (S.runs > 0 && S.runs % 5 === 0) || (S.lossStreak || 0) >= 3 ? 'noche' : G.won ? 'dia' : 'ocaso';
-      flash(G.won ? 'Rescoldo celebra tu regreso.' : A.timeMode === 'noche' ? 'Cae la noche sobre Rescoldo. El fuego te espera.' : 'Rescoldo te espera junto al fuego.');
+      flash(G.won ? 'Rescoldo celebra tu regreso.' : A.timeMode === 'noche' ? 'Cae la noche sobre Rescoldo. El fuego te espera.' : 'Rescoldo te espera junto al fuego.', 3);
       react = { t: 0, won: !!G.won, at: Date.now() }; bark = null; barkAt = {}; near = {};
-      try { var nr = G.Armor.smithOn() && G.Save.data.flags.smithMet ? G.Armor.readyCount() : 0; if (nr > 0) flash('Carapa tiene ' + nr + ' pieza' + (nr > 1 ? 's' : '') + ' lista' + (nr > 1 ? 's' : '') + '.'); } catch (eC) { /* armadura */ }
-      if (nAv > 0) flash('Grum tiene ' + nAv + ' mejora' + (nAv > 1 ? 's' : '') + ' lista' + (nAv > 1 ? 's' : '') + ' para forjar.');
-    } else if (!M.opened) { react = null; if (nAv > 0) flash('Grum tiene ' + nAv + ' mejora' + (nAv > 1 ? 's' : '') + ' lista' + (nAv > 1 ? 's' : '') + ' para forjar.'); }
+      try { var nr = G.Armor.smithOn() && G.Save.data.flags.smithMet ? G.Armor.readyCount() : 0; if (nr > 0) flash('Carapa tiene ' + nr + ' pieza' + (nr > 1 ? 's' : '') + ' lista' + (nr > 1 ? 's' : '') + '.', 2); } catch (eC) { /* armadura */ }
+      if (nAv > 0) flash('Grum tiene ' + nAv + ' mejora' + (nAv > 1 ? 's' : '') + ' lista' + (nAv > 1 ? 's' : '') + ' para forjar.', 2);
+    } else if (!M.opened) { react = null; if (nAv > 0) flash('Grum tiene ' + nAv + ' mejora' + (nAv > 1 ? 's' : '') + ' lista' + (nAv > 1 ? 's' : '') + ' para forjar.', 2); }
     var lv = A.level();
     if (lvSeen >= 0 && lv > lvSeen && fromRun && G.won) {   // un jefe nuevo vencido: la aldea mejora (jingle creciente + aviso)
       try { if (G.Cine) G.Cine.snd3('village', lv); } catch (eL) { /* audio */ }
-      flash('Rescoldo mejora: ' + LV_TXT[lv]);
+      flash('Rescoldo mejora: ' + LV_TXT[lv], 1);
     }
     if (lv !== lvSeen && lvSeen >= 0) lvAt = Date.now();   // la mejora recién alcanzada aparece animada
     lvSeen = lv;
@@ -98,10 +110,12 @@
     M.opened = true;
     try { G.Ach.check().forEach(function (a) { flash('Logro: ' + a.name + ' (habla con Lanudo)'); }); } catch (e) { /* logros */ }
     try {   // v10: reto cortado a mitad, aviso de apertura, rotación de objetivos y avisos de la racha
-      if (G.Daily) G.Daily.onAldea().forEach(flash);
-      if (G.Obj) { G.Obj.ensure(); G.Obj.takeNotes().forEach(flash); }
+      var f4 = function (t) { flash(t, 4); };
+      if (G.Daily) G.Daily.onAldea().forEach(f4);
+      if (G.Obj) { G.Obj.ensure(); G.Obj.takeNotes().forEach(f4); }
       if (G.RetoUI) G.RetoUI.reset();
     } catch (eD) { if (window.Diag) Diag.log(eD && eD.message, { kind: 'reto', stack: eD && eD.stack }); }
+    if (ISO) { var CL = collecting; collecting = null; arrivalFlush(CL, isoFirst && (S.runs || 0) > 0 && !(G.Fte && G.Fte.engaged())); }
     applySettings();
   };
   function applySettings() {
@@ -109,12 +123,20 @@
     try { Assets.setVolume({ master: s.master, sfx: s.sfx, music: s.music }); } catch (e) { /* audio */ }
   }
   A.applySettings = applySettings;
-  function flash(t) { if (toastT > 0 && toast) { toastQ.push(t); } else { toast = t; toastT = 3200; } }
+  function flash(t, pr) { if (collecting) { collecting.push({ t: t, pr: pr || 4, i: collecting.length }); return; } if (toastT > 0 && toast) { toastQ.push(t); } else { toast = t; toastT = 3200; } }
+  // Fase 3: los avisos de una llegada se juntan y solo salen ARRIVAL_MAX, por prioridad (UX 3.3): 1 desbloqueo / llegada, 2 algo listo para cobrar,
+  // 3 mensaje de vuelta, 4 logros, reto y objetivos. Lo demás queda como marca en el mapa y estado en LUGARES. Cuenta antigua que entra por 1.ª vez: un único aviso.
+  function arrivalFlush(L, legacyFirst) {
+    if (legacyFirst) L = [{ t: lugOn() ? 'Rescoldo ha crecido. Toca LUGARES para ver todo.' : 'Rescoldo ha crecido.', pr: 1, i: 0 }];
+    L.sort(function (a, b) { return a.pr - b.pr || a.i - b.i; }).slice(0, ARRIVAL_MAX).forEach(function (o) { flash(o.t); });
+  }
+  A.toasts = function () { return (toastT > 0 && toast ? [toast] : []).concat(toastQ); };   // pruebas: aviso en pantalla + cola
   A.flash = flash;
   A.onForged = function () { forgedVisit = true; };
   A.setPanel = function (p) { panel = p; mode = p ? 'panel' : 'walk'; };
 
   function toPortal() {
+    if (ISO) { portalGo(); return; }
     if (fade || mode !== 'walk') return;
     fade = { t: 0, dur: 300, done: false, fn: function () { var sp = Lay.spots.portalReturn; M.x = sp.x; M.y = sp.y; panel = null; if (ISO) { route = null; IV.snap(M.x, M.y); } } };
     G.sfx('whoosh', { vol: 0.4 });
@@ -162,7 +184,11 @@
     if (id === 'rufo' && S.brasas > 400) out.push('Veo Brasas en tu bolsillo, mapache. Mi carro tiene huecos...');
     return out;
   }
-  function who(it, color) { var p = scr(it); if (ISO) p.y = Math.max(p.y, topLimit() + 96 + 166); return { name: it.name, x: p.x, y: p.y - 96, color: color || COL[it.id] || '#a0481c', pitch: it.id === 'grum' ? -0.6 : it.id === 'ulalume' ? 0.6 : 0 }; }
+  function who(it, color) {
+    // Fase 3: las opciones van en la bandeja, así que la caja (84 + 4 sobre el ancla, que está 96 por encima de los pies) solo necesita caber bajo la barra:
+    // el hablante baja lo justo con la cámara para que la caja no lo tape (la cámara queda quieta durante el diálogo)
+    if (ISO) { var need = topLimit() + 96 + 92, sp = IV.toScreen(it.x, it.y); if (sp.y < need) { IV.cam.y -= need - sp.y; IV.clampCam(); } }
+    var p = scr(it); if (ISO) p.y = Math.max(p.y, topLimit() + 96 + 92); return { name: it.name, x: p.x, y: p.y - 96, color: color || COL[it.id] || '#a0481c', pitch: it.id === 'grum' ? -0.6 : it.id === 'ulalume' ? 0.6 : 0 }; }
   function flag(k) { var f = G.Save.data.flags; var v = !!f[k]; f[k] = (f[k] || 0) + 1; return v; }
   function rot(k, arr) { var f = G.Save.data.flags, n = f[k] || 0; f[k] = n + 1; return arr[n % arr.length]; }
   function chat(it) { D.say(who(it), [rot('chat_' + it.id, chatLines(it.id))]); }
@@ -224,6 +250,7 @@
     var wl = G.Fte && G.Fte.lanudoWelcome();
     var lines = wl ? [wl] : pre.length ? pre : news ? ['Tengo una memoria nueva para ti, chaval. Mira en mis logros.'] : [rot('chat_lanudo', LORE)];
     S.flags.lanudo = (S.flags.lanudo || 0) + 1;
+    if (ISO && wl) { D.say(w, lines, [{ label: 'AL PORTAL', fn: function () { talk(portalIt()); } }, bye]); return; }   // Fase 3 (UX 3.5): la bienvenida lleva al Portal (1.ª opción, junto al pulgar)
     D.say(w, lines, [{ label: 'Consejo', fn: function () { D.say(w, [rot('tipn_lanudo', lanudoTips())]); } }, { label: 'Logros', fn: function () { openPanel('logros'); } }, bye]);
   }
   // P7: la estatua del Hogar. Cuenta lo que has apagado (victorias, Peligro más alto, Insignia 'Brasa Primera') y cierra con el título
@@ -268,7 +295,7 @@
     if (it.id === 'estatua') { talkStatue(it); return; }
     if (it.id === 'lanudo') { talkLanudo(it); return; }
     if (it.id === 'castana') { talkCastana(it); return; }
-    if (it.id === 'carapa') { talkCarapa(it); return; }
+    if (it.id === 'carapa') { if (ISO && !S.flags.smithMet && G.Armor.smithOn()) { startScene(); return; } talkCarapa(it); return; }   // Fase 3: la escena de llegada espera a que vayas a verla
     var bye = { label: 'Adiós', fn: function () { /* cierra */ } }, ch = { label: 'Charlar', fn: function () { chat(it); } };
     if (it.id === 'grum') {
       var first = !flag('grum'), noPF = G.Tree.pfFree() <= 0 && G.Tree.availableCount() === 0, nAv = G.Tree.availableCount();
@@ -280,7 +307,9 @@
       if (Q.isReady()) {
         D.say(w, ['Lo conseguiste. Pásame ese encargo.'], [{ label: 'Entregar', fn: function () {
           var r = Q.claim(); if (!r) return;
-          G.sfx('card_select', { vol: 0.7 }); D.say(w, ['Cobrado. Toma lo tuyo.', r.text + '.']);
+          G.sfx('card_select', { vol: 0.7 });
+          if (ISO) { sayBark('vesper', 'Cobrado. Toma lo tuyo.'); flash(r.text + '.'); return; }   // Fase 3 (UX F6): frase de cierre que no bloquea; la recompensa, como aviso
+          D.say(w, ['Cobrado. Toma lo tuyo.', r.text + '.']);
         } }, { label: 'Tablón', fn: function () { openPanel('vesper'); } }, bye]);
         return;
       }
@@ -298,6 +327,8 @@
       D.say(w, [lo ? 'Tus mazos duermen en mis estantes. ¿Los despertamos?' : 'Tus cartas susurran. ¿Las ordenamos?'], [{ label: 'Cartas', fn: function () { openPanel('archive'); } }, ch, bye]);
     }
   }
+  function portalIt() { return ints().filter(function (i) { return i.id === 'portal'; })[0]; }
+  function sayBark(id, text) { bark = { id: id, text: text, t: 0 }; barkAt[id] = time; }
   function totalParts() { var n = 0, p = G.Save.data.parts; for (var k in p) n += p[k]; return n; }
   function openPanel(name) { mode = 'panel'; panel = name; G.Panels.open(name); G.sfx('flip', { vol: 0.5 }); }
   A.openPanel = openPanel;
@@ -338,7 +369,7 @@
   function isoCtx() { return { statue: statueOn(), npcs: NO().map(npcPos), mx: M.x, my: M.y }; }
   function moveIso(dt, ix, iy, l) {
     var s = SPEED * dt / 1000, dx = 0, dy = 0;
-    if (l > 0.12) { route = null; var d = IV.dirToWorld(ix, iy), k = Math.min(1, l); dx = d.x * k; dy = d.y * k; }   // cualquier entrada cancela la ruta
+    if (l > 0.12) { route = null; viaJoy = true; var d = IV.dirToWorld(ix, iy), k = Math.min(1, l); dx = d.x * k; dy = d.y * k; }   // cualquier entrada cancela la ruta
     else if (route) {
       var wp = route.pts[0];
       if (!wp) { arrive(); return; }
@@ -363,6 +394,7 @@
     if (r && r.goal && Math.hypot(r.goal.x - M.x, r.goal.y - M.y) <= RANGE + 12) talk(r.goal);   // tocar a alguien = ir y hablar (UX 2.3)
   }
   function goTo(it) {
+    viaJoy = false;
     if (Math.hypot(it.x - M.x, it.y - M.y) < RANGE) { route = null; M.moving = false; talk(it); return; }
     var p = IV.path(M.x, M.y, it.x, it.y + 34, blocked); route = { pts: p.pts, goal: it, stuck: 0 }; tapMark = { x: it.x, y: it.y + 34, t: 0 };
   }
@@ -375,6 +407,7 @@
     var sx = m.x + (G.colOX || 0), sy = m.y, L = ints(), best = null, bd = 1e9;
     L.forEach(function (it) { var r = hitRect(it); if (sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) { var d = Math.hypot(sx - IV.toScreen(it.x, it.y).x, sy - (IV.toScreen(it.x, it.y).y - 40)); if (d < bd) { bd = d; best = it; } } });
     if (best) { goTo(best); return best.id; }
+    viaJoy = false;
     var w = IV.toWorld(sx, sy), p = IV.path(M.x, M.y, w.x, w.y, blocked);
     route = p.pts.length ? { pts: p.pts, goal: null, stuck: 0 } : null; tapMark = { x: w.x, y: w.y, t: 0 };
     return 'suelo';
@@ -386,8 +419,131 @@
   var R_TALK = { x: 850, y: 430, w: 96, h: 96 }, R_PORTAL = { x: 12, y: 462, w: 120, h: 66 }, R_MENU = { x: 882, y: 6, w: 66, h: 66 };
   // T-F1-08 fase 3: botones de la aldea de 66 (44 px reales a 740x360) anclados a los bordes seguros del LIENZO (con la pantalla ancha la aldea se pinta a todo
   // el ancho: ver Assets.drawVillageSides). Coordenadas de la columna (G.colAnchor); se recolocan en cada paso y dibujo.
-  function layoutHud() { var ca = G.colAnchor(); R_MENU.x = ca.R - 66; R_MENU.y = Math.max(4, ca.T - 6); R_PORTAL.x = ca.L; R_PORTAL.y = ca.B - 66; R_TALK.x = ca.R - 96; R_TALK.y = ca.B - 96; return ca; }
-  A.hudRects = function () { layoutHud(); return { menu: R_MENU, portal: R_PORTAL, talk: R_TALK }; };   // pruebas
+  function layoutHud() {
+    var ca = G.colAnchor(); R_MENU.x = ca.R - 66; R_MENU.y = Math.max(4, ca.T - 6);
+    if (ISO) {   // Fase 3 (UX 2.4): PORTAL 180x96 abajo a la derecha, LUGARES 120x96 a su izquierda, HABLAR 96x96 encima de PORTAL; con mano izquierda, reflejados
+      R_PORTAL.w = 180; R_PORTAL.h = 96; R_PORTAL.x = ca.R - 180; R_PORTAL.y = ca.B - 96;
+      R_LUG.x = R_PORTAL.x - 12 - R_LUG.w; R_LUG.y = ca.B - 96;
+      R_TALK.x = ca.R - 96; R_TALK.y = ca.B - 96 - 12 - 96;
+      mirror(R_PORTAL); mirror(R_LUG); mirror(R_TALK);
+      return ca;
+    }
+    R_PORTAL.x = ca.L; R_PORTAL.y = ca.B - 66; R_TALK.x = ca.R - 96; R_TALK.y = ca.B - 96; return ca;
+  }
+  A.hudRects = function () {   // pruebas
+    layoutHud(); var o = { menu: R_MENU, portal: R_PORTAL, talk: R_TALK };
+    if (ISO) { o.lugares = R_LUG; o.lugaresOn = lugOn(); o.tray = [0, 1, 2].map(function (i) { return trayRect(i); }); o.list = lugRect(); o.rows = lugRows().map(function (r, k) { return { id: r.id, off: !!r.off, r: rowRect(k) }; }); o.chips = A.isoChips(); o.edges = edgeR.slice(); }
+    return o;
+  };
+
+  // ------------------------------------------------------------- Fase 3 (UX): HUD de una mano en la aldea nueva
+  // Margen de cámara bajo el borde sur: con Marlo en el borde andable más al sur, sus pies quedan 20 lóg por encima de la fila de botones (riesgo de PLAN-ALDEA 3.2)
+  function hudPadB() { var ca = G.colAnchor(), fy = IV.proj(0, G.AldeaMap.walk.y + G.AldeaMap.walk.h).y - (IV.P.H - G.H); return Math.max(0, Math.ceil(fy - (ca.B - 96 - 20))); }
+  function trayRect(i) { var ca = G.colAnchor(); return mirror({ x: ca.R - TRAY_W, y: ca.B - 96 - 12 - TRAY_H - i * (TRAY_H + TRAY_GAP), w: TRAY_W, h: TRAY_H }); }   // opción 0 (la principal) abajo, junto al pulgar
+  if (ISO) D.tray = trayRect;
+  A.isoChips = ISO ? function () { var ca = G.colAnchor(), y = ca.B - 66; return { fire: mirror({ x: ca.L, y: y, w: 236, h: 66 }), reto: mirror({ x: ca.L + 244, y: y, w: 230, h: 66 }) }; } : null;   // chips de racha y reto: donde estaba el PORTAL clásico
+  function lugRect() { var ca = G.colAnchor(), y0 = ca.T + 76, y1 = ca.B - 96 - 12; return mirror({ x: ca.R - LUG_W, y: y0, w: LUG_W, h: y1 - y0 }); }
+  function lugVis() { return Math.max(1, Math.floor(lugRect().h / ROW_H)); }
+  function rowRect(k) { var R = lugRect(), j = k - (lug ? lug.scroll : 0); return j < 0 || j >= lugVis() ? null : { x: R.x, y: R.y + j * ROW_H, w: R.w, h: ROW_H }; }
+  function lugOn() { return ISO && NO().length + (statueOn() ? 1 : 0) >= 2; }   // desde la 2.ª llegada de la cuenta nueva (más de dos lugares); antes no tiene sentido
+  A.lugaresOn = lugOn;
+  var PLACE = { portal: 'Portal', grum: 'Fragua', vesper: 'Tablón', rufo: 'Mercado', ulalume: 'Archivo', castana: 'Cocina', carapa: 'Taller', lanudo: 'Abuelo Lanudo', estatua: 'Estatua del Hogar' };
+  var DIRECT = { grum: 'forge', vesper: 'vesper', rufo: 'rufo', ulalume: 'archive', castana: 'cook', carapa: 'armor' };   // fila de LUGARES -> panel principal, sin saludo (UX 2.6)
+  var BOSS_A = { pastor: 'al Pastor', karceron: 'a Karceron', letea: 'a Letea', yarlak: 'a Yarlak', melaria: 'a Melaria', cenizar: 'a Cenizar' };
+  // Marca de cada lugar (UX 3.4): 'green' = listo para cobrar o usar, 'gold' = nuevo o sin ver; manda la verde
+  function markKind(id) {
+    var Q = G.Quests, T = G.Tree, kind = null;
+    if (id === 'grum') { if (T.availableCount() > 0 || Object.keys(G.Loot.affordable()).length) kind = 'green'; }
+    else if (id === 'vesper') { var mk = Q.mark(); kind = mk === 'ready' ? 'green' : mk === 'new' || (G.Obj && G.Obj.unseen()) ? 'gold' : null; }
+    else if (id === 'lanudo') { if (G.Ach.unseen().length) kind = 'gold'; }
+    else if (id === 'castana') { if (G.Cook.anyAffordable()) kind = 'gold'; }
+    else if (id === 'carapa') { if (!G.Save.data.flags.smithMet) kind = 'gold'; else if (G.Armor.readyCount() > 0) kind = 'green'; else if (G.Armor.newSets() > 0 || G.Armor.pedReadyCount() > 0) kind = 'gold'; }
+    if (!kind && G.Fte && G.Fte.isNew(id)) kind = 'gold';
+    return kind;
+  }
+  function markCount(id) { return id === 'grum' ? G.Tree.availableCount() : id === 'carapa' && G.Save.data.flags.smithMet ? G.Armor.readyCount() : 0; }
+  function portalSub(c, maxW) {   // resumen de la salida: "Bosque · 9 min" (+ Peligro si es mayor que I); se acorta si no cabe
+    var S = G.Save.data, b = G.Panels.effBiome(), nm = b.name.charAt(0) + b.name.slice(1).toLowerCase(), pl = G.Save.pelSel(b.bid), len = S.len || 9;
+    var opts = [nm + ' · ' + len + ' min' + (pl > 1 ? ' · ' + G.Boss.ROMAN[pl] : ''), nm + ' · ' + len + ' min', nm + ' · ' + len + "'", nm];
+    if (!c) return opts[0];
+    c.save(); c.font = 'bold ' + G.MIN_UI + 'px "Courier New", monospace';
+    for (var i = 0; i < opts.length - 1 && c.measureText(opts[i]).width > maxW; i++) { /* siguiente más corto */ }
+    c.restore(); return opts[i];
+  }
+  function lugRows() {
+    var out = [{ id: 'portal', name: 'Portal', st: portalSub(null), kind: null }], rest = [], rank = { green: 0, gold: 1 };
+    NO().forEach(function (id) { var k = markKind(id), n = markCount(id); rest.push({ id: id, name: PLACE[id] + (id !== 'lanudo' ? ' · ' + npcName(id) : ''), kind: k, n: n, st: k === 'green' ? 'Listo' + (n ? ' · ' + n : '') : k === 'gold' ? 'Nuevo' : '', x: npcPos(id).x }); });
+    if (statueOn()) rest.push({ id: 'estatua', name: PLACE.estatua, kind: null, st: '', x: STATUE.x });
+    rest.sort(function (a, b) { var ra = a.kind ? rank[a.kind] : 2, rb = b.kind ? rank[b.kind] : 2; return ra - rb || a.x - b.x; });
+    out = out.concat(rest);
+    if (!(G.Fte && G.Fte.engaged())) {   // última fila, solo si existe: la próxima parcela (no se puede tocar; dice el requisito)
+      var nx = G.AldeaMap.plots.filter(function (p) { return IV.plotState(p) === 0; }).sort(function (a, b) { return G.Save.BOSSES.indexOf(a.boss) - G.Save.BOSSES.indexOf(b.boss); })[0];
+      if (nx) out.push({ id: 'plot_' + nx.id, name: 'Próximo: ' + nx.name, st: 'Vence ' + BOSS_A[nx.boss] + ' (0/1)', kind: null, off: true });
+    }
+    return out;
+  }
+  A.lugares = function () { return lugRows().map(function (r) { return { id: r.id, name: r.name, st: r.st, kind: r.kind, off: !!r.off }; }); };   // pruebas
+  // PORTAL: fundido de 300 ms, Marlo ante el arco y el panel del Portal abierto (UX 2.4; salir a jugar = PORTAL + SALIR)
+  function portalGo() {
+    if (fade || mode !== 'walk') return;
+    route = null; lug = null; M.moving = false;
+    fade = { t: 0, dur: 300, done: false, fn: function () { var sp = Lay.spots.portalReturn; M.x = sp.x; M.y = sp.y; IV.snap(M.x, M.y); talk(portalIt()); } };
+    G.sfx('whoosh', { vol: 0.4 });
+  }
+  function useDirect(it) {
+    if (G.Fte && it.npc) G.Fte.met(it.id);
+    if (it.id === 'carapa' && !G.Save.data.flags.smithMet) { startScene(); return; }
+    var pn = DIRECT[it.id];
+    if (!pn) { talk(it); return; }   // Portal, Lanudo y la estatua: su diálogo o panel de siempre
+    if (it.id === 'grum') forgedVisit = false; if (it.id === 'carapa') smithVisit = false; if (it.id === 'vesper') G.Panels.vesperTab(0);
+    openPanel(pn);
+  }
+  // Fila de LUGARES: fundido, Marlo en el punto de uso y se abre directamente el panel principal
+  function goPlace(id) {
+    var it = ints().filter(function (i) { return i.id === id; })[0]; if (!it || fade || mode !== 'walk') return;
+    lug = null; route = null; M.moving = false;
+    fade = { t: 0, dur: 300, done: false, fn: function () {
+      var off = [[0, 34], [0, 50], [30, 34], [-30, 34], [40, 0], [-40, 0], [0, -30]], k;
+      for (k = 0; k < off.length; k++) if (!blocked(it.x + off[k][0], it.y + off[k][1])) break;
+      if (k < off.length) { M.x = it.x + off[k][0]; M.y = it.y + off[k][1]; }
+      IV.snap(M.x, M.y); useDirect(it);
+    } };
+    G.sfx('whoosh', { vol: 0.4 });
+  }
+  A.goPlace = function (id) { if (ISO) goPlace(id); };
+  function talkBtnOn(tg) { return !!(tg && viaJoy && tg.id !== 'portal'); }   // HABLAR solo si llegó con el joystick (al tocar, ya se abrió solo)
+  function onHud(m) {
+    var L = [R_PORTAL, R_MENU]; if (lugOn()) L.push(R_LUG);
+    if (talkBtnOn(target())) L.push(R_TALK);
+    if (G.RetoUI && G.RetoUI.chipsOn()) { var cr = G.RetoUI.chipRects(); L.push(cr.fire, cr.reto); var bb = G.RetoUI.portalBubble(); if (bb) L.push(bb); }
+    L = L.concat(edgeR);
+    for (var i = 0; i < L.length; i++) if (U.inR(L[i], m)) return true;
+    return false;
+  }
+  // Joystick (main.js): en la aldea nueva nace en cualquier parte libre, no solo en la mitad izquierda. p en coordenadas de lienzo.
+  if (ISO) A.joyAt = function (p) { if (!A.joyOK() || lug) return false; return G.column(null, function () { layoutHud(); return !onHud({ x: p.x - (G.colOX || 0), y: p.y }); }); };
+  function isoInput(click, m, tg) {
+    if (lug) { lugUpdate(click, m); return; }
+    if (inp.hit('Tab')) portalGo();
+    else if (inp.hit('Escape') || (click && U.inR(R_MENU, m))) openPanel('menu');
+    else if (click && U.inR(R_PORTAL, m)) portalGo();
+    else if (lugOn() && (inp.hit('KeyL') || (click && U.inR(R_LUG, m)))) { lug = { scroll: 0, acc: 0 }; G.sfx('flip', { vol: 0.4 }); }
+    else if (click && G.RetoUI && G.RetoUI.aldeaClick(m)) { M.moving = false; route = null; }
+    else if ((inp.hit('KeyE', 'Enter') && tg) || (click && talkBtnOn(tg) && U.inR(R_TALK, m))) { M.moving = false; route = null; talk(tg); }
+    else if (click && edgeR.some(function (e) { if (!U.inR(e, m)) return false; var it = ints().filter(function (i) { return i.id === e.id; })[0]; if (it) goTo(it); return true; })) { /* flecha de borde: ir hacia ese lugar */ }
+    else if (click) tapWorld(m);   // tocar el suelo lleva a Marlo; tocar a alguien (o su edificio) lo lleva y abre su diálogo
+  }
+  function lugUpdate(click, m) {
+    var rows = lugRows(), vis = lugVis();
+    lug.acc -= inp.dragY || 0;   // arrastre vertical: desplaza la lista (filas de 66)
+    while (lug.acc > ROW_H / 2) { lug.scroll++; lug.acc -= ROW_H; } while (lug.acc < -ROW_H / 2) { lug.scroll--; lug.acc += ROW_H; }
+    lug.scroll = G.clamp(lug.scroll, 0, Math.max(0, rows.length - vis));
+    if (inp.hit('Escape', 'KeyL', 'Tab')) { lug = null; return; }
+    if (!click) return;
+    if (U.inR(R_LUG, m)) { lug = null; G.sfx('flip', { vol: 0.3 }); return; }
+    for (var k = 0; k < rows.length; k++) { var r = rowRect(k); if (r && U.inR(r, m)) { if (!rows[k].off) goPlace(rows[k].id); return; } }
+    if (!U.inR(lugRect(), m)) lug = null;   // tocar fuera la cierra
+  }
 
   A.update = function (dt) {
     time += dt;
@@ -407,7 +563,8 @@
       return;
     }
     // modo caminar
-    layoutHud(); syncOrder(); if (!sceneDone && !G.Save.data.flags.smithMet && G.Armor.smithOn() && !fade) { startScene(); return; }
+    layoutHud(); syncOrder();
+    if (!sceneDone && !G.Save.data.flags.smithMet && G.Armor.smithOn() && !fade && (!ISO || Math.hypot(npcPos('carapa').x - M.x, npcPos('carapa').y - M.y) < 150)) { if (ISO) { route = null; M.moving = false; } startScene(); return; }   // Fase 3: en la aldea nueva, solo al acercarse al taller
     var pc = npcPos('carapa'); if (NPC_ORDER.indexOf('carapa') >= 0 && Math.hypot(pc.x - M.x, pc.y - M.y) < 170 && time - (A._amb || -9999) > 1800) { A._amb = time; if (G.Armor) G.Armor.snd('amb'); }
     move(dt);
     if (ISO) {
@@ -420,6 +577,7 @@
     }
     updateBarks();
     var tg = target();
+    if (ISO) { isoInput(click, m, tg); return; }
     if (inp.hit('Tab')) toPortal();
     else if (inp.hit('Escape') || (click && U.inR(R_MENU, m))) openPanel('menu');
     else if (click && U.inR(R_PORTAL, m)) toPortal();
@@ -451,7 +609,7 @@
     });
   }
   function drawBark(c) {
-    if (!bark || D.active() || mode === 'panel') return;
+    if (!bark || D.active() || mode === 'panel' || (ISO && lug)) return;
     // PLAN-ALDEA A1: letra G.MIN_UI (17, antes 12 a mano) y por G.txt (lo ve el auditor de texto); la burbuja crece en proporción y las frases largas van en 2 líneas.
     // El borde inferior de la burbuja y el pico quedan donde estaban (p.y - 106).
     var p = scr(npcPos(bark.id)), FS = G.MIN_UI || 17, LH = FS + 6, a = bark.t < 250 ? bark.t / 250 : bark.t > 3000 ? (3400 - bark.t) / 400 : 1;
@@ -459,7 +617,7 @@
     var lines = barkLines(c, bark.text), tw = 0, i;
     for (i = 0; i < lines.length; i++) tw = Math.max(tw, c.measureText(lines[i]).width);
     tw = Math.ceil(tw) + 24;
-    var bh = lines.length * LH + 12, bot = p.y - 106 - Math.sin(bark.t / 300) * 2, by = bot - bh, bx = G.clamp(p.x - tw / 2, 6, G.W - tw - 6);
+    var bh = lines.length * LH + 12, bot = p.y - 106 - (ISO && calmOn() ? 0 : Math.sin(bark.t / 300) * 2), by = bot - bh, bx = G.clamp(p.x - tw / 2, 6, G.W - tw - 6);
     if (ISO && (by < topLimit() || p.x < -(G.colOX || 0) || p.x > (G.colW || G.W) - (G.colOX || 0) || bot > G.H - 80)) { c.restore(); return; }   // Fase 1: NPC fuera de cuadro o bajo el HUD: sin ladrido
     c.fillStyle = '#fff6df'; c.strokeStyle = '#2a1d3a'; c.lineWidth = 3; D.rr(c, bx, by, tw, bh, 10); c.fill(); c.stroke();
     c.beginPath(); c.moveTo(p.x - 7, bot - 1); c.lineTo(p.x, bot + 9); c.lineTo(p.x + 7, bot - 1); c.closePath(); c.fillStyle = '#fff6df'; c.fill(); c.stroke();
@@ -482,7 +640,7 @@
       if (id === 'grum' && react.won && G.Tree.availableCount() > 0) fr = 1;
       if (id === 'vesper' && G.Quests.isReady()) fr = 1;
       var stagger = NPC_ORDER.indexOf(id) * 220, u = react.t - stagger; if (u < 0 || u > 5200) return;
-      var p = scr(npcPos(id)), a = u < 200 ? u / 200 : u > 4600 ? (5200 - u) / 600 : 1, by = Math.sin(now / 250 + p.x) * 3 - Math.min(10, u / 40);
+      var p = scr(npcPos(id)), a = u < 200 ? u / 200 : u > 4600 ? (5200 - u) / 600 : 1, by = ISO && calmOn() ? -10 : Math.sin(now / 250 + p.x) * 3 - Math.min(10, u / 40);
       var cv = null; try { cv = Assets.sprite('emote', fr); } catch (e) { cv = null; }
       c.save(); c.globalAlpha = G.clamp(a, 0, 1);
       if (cv) c.drawImage(cv, Math.round(p.x + 22), Math.round(p.y - 106 + by));
@@ -493,6 +651,8 @@
 
   function closePanel() {
     var was = panel; panel = null; mode = 'walk'; G.Panels.closeAll();
+    if (ISO && was === 'armor' && smithVisit) { smithVisit = false; sayBark('carapa', 'Costura doble. Aguantará lo que tú no.'); return; }   // Fase 3: ladridos que no bloquean
+    if (ISO && was === 'forge' && forgedVisit) { forgedVisit = false; sayBark('grum', 'Eso aguantará.'); return; }
     if (was === 'armor' && smithVisit) { smithVisit = false; var ci = ints().filter(function (i) { return i.id === 'carapa'; })[0]; if (ci) { var cw = who(ci, '#3a7a86'); cw.voice = true; D.say(cw, ['Costura doble. Aguantará lo que tú no.']); } }
     if (was === 'forge' && forgedVisit) { forgedVisit = false; var it = ints()[0]; D.say(who(it), ['Eso aguantará.']); }
   }
@@ -629,14 +789,17 @@
   function drawLabels(c, tg) {
     if (!ISO || mode === 'panel' || D.active()) return;
     var ca = G.colAnchor(), ox = G.colOX || 0, occ = [{ x: ca.L - 6, y: 0, w: 640, h: ca.T + 56 }, { x: ca.R - 66 * 3 - 40, y: 0, w: 66 * 3 + 60, h: ca.T + 72 }, R_MENU, R_PORTAL], i;   // barra de recursos y botones de sistema
-    if (tg) occ.push(R_TALK);
+    if (talkBtnOn(tg)) occ.push(R_TALK);
+    if (lugOn()) occ.push(R_LUG);
+    if (lug) occ.push(lugRect());
+    occ = occ.concat(edgeR);
     if (G.RetoUI && G.RetoUI.chipsOn()) { var cr = G.RetoUI.chipRects(); occ.push(cr.fire, cr.reto); }
     var bb = G.RetoUI && G.RetoUI.portalBubble(); if (bb) occ.push(bb);
     if (toastT > 0 && toast) occ.push({ x: -ox, y: 68, w: G.W + 2 * ox, h: 36 });
     if (tg) { var tp = namePos(tg); occ.push({ x: tp.x - 130, y: tp.y - (tg.npc ? 96 : 140) - 16, w: 260, h: 32 }); }
     if (bark) { var bp = scr(npcPos(bark.id)); occ.push({ x: bp.x - 190, y: bp.y - 106 - 66, w: 380, h: 78 }); }
     var vis = NO(), mp = scr(M.x, M.y);
-    vis.forEach(function (id) { if (id === 'carapa') return; var p = scr(npcPos(id)); occ.push({ x: p.x - 28, y: p.y - 124, w: 56, h: 124 }); });   // cabezas y marcas "!" de los NPC
+    vis.forEach(function (id) { if (id === 'carapa') { if (markKind(id)) { var pc = scr(npcPos(id)), wc = markCount(id) ? 52 : 0; occ.push({ x: pc.x - 28 - wc, y: pc.y - 124, w: 56 + wc, h: 44 }); } return; } var p = scr(npcPos(id)), wide = ISO && markCount(id) ? 52 : 0; occ.push({ x: p.x - 28 - wide, y: p.y - 124, w: 56 + wide, h: 124 }); });   // cabezas y marcas "!" de los NPC (Fase 3: y la píldora con el número)
     occ.push({ x: mp.x - 26, y: mp.y - 66, w: 52, h: 66 });   // Marlo
     var L = IV.labels().filter(function (l) { return l.npc === 'portal' || vis.indexOf(l.npc) >= 0; })
       .map(function (l) { return { text: l.text, x: l.x - ox, ys: [l.y].concat(l.alt || []), d: Math.hypot(l.wx - M.x, l.wy - M.y) }; }).sort(function (a, b) { return a.d - b.d; });
@@ -684,14 +847,16 @@
   function drawHudLayer(c, tg) {
     if (mode !== 'panel') drawTopHud(c);
     if (mode === 'walk' || D.active()) drawButtons(c, tg);
+    if (ISO && lug && mode === 'walk' && !D.active()) drawLugares(c);
     D.draw(c);
     if (mode === 'panel') G.Panels.draw(c);
-    if (toastT > 0 && toast && mode !== 'panel') { c.save(); c.globalAlpha = Math.min(1, toastT / 400); G.txt(c, toast, G.W / 2, 86, 14, '#ffe9a0', 'center'); c.restore(); }
+    if (toastT > 0 && toast && mode !== 'panel' && !(ISO && lug)) { c.save(); c.globalAlpha = Math.min(1, toastT / 400); G.txt(c, toast, G.W / 2, 86, 14, '#ffe9a0', 'center'); c.restore(); }
     if (dawnT > 0) { dawnT -= 16; var da = Math.min(1, dawnT / 600, (4200 - dawnT) / 600); c.save(); c.globalAlpha = Math.max(0, da); G.txt(c, 'AMANECE EN RESCOLDO', G.W / 2, 120, 34, '#fff0c8', 'center', '#2a0a04'); c.restore(); }
     if (fade) { var u = fade.t / fade.dur, a = u < 0.5 ? u * 2 : (1 - u) * 2; c.fillStyle = 'rgba(7,5,12,' + Math.min(1, a) + ')'; c.fillRect(-G.colOX, 0, G.colW || G.W, G.H); }   // todo el lienzo (también las franjas laterales)
   };
 
   function drawMarks(c, now, tg) {
+    if (ISO) { drawIsoMarks(c, now, tg); return; }
     var Q = G.Quests, T = G.Tree;
     NO().concat(['portal']).forEach(function (id) {
       var kind = null;
@@ -721,6 +886,76 @@
     }
   }
 
+  // ------------------------------------------------------------- Fase 3: dibujo del HUD de la aldea nueva
+  // Marca con forma (UX 3.4): círculo verde con ✓ (listo) o dorado con ! (nuevo), contorno #0c0814 de 2; sin color como única pista. Cantidad en una píldora a 17.
+  function drawMarkGlyph(c, x, y, kind, n, r) {
+    r = r || 13; c.save(); c.fillStyle = kind === 'green' ? '#7dff9a' : '#ffd24a'; c.strokeStyle = '#0c0814'; c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.stroke();
+    var k = r / 13; c.fillStyle = c.strokeStyle = '#140c1c';
+    if (kind === 'green') { c.lineWidth = 3.5 * k; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(x - 6 * k, y); c.lineTo(x - 1.5 * k, y + 5 * k); c.lineTo(x + 6.5 * k, y - 5 * k); c.stroke(); }
+    else { c.fillRect(Math.round(x - 2 * k), Math.round(y - 8 * k), Math.round(4 * k), Math.round(9 * k)); c.fillRect(Math.round(x - 2 * k), Math.round(y + 4 * k), Math.round(4 * k), Math.round(4 * k)); }
+    c.restore();
+    if (n) {
+      c.save(); c.font = 'bold ' + G.MIN_UI + 'px "Courier New", monospace'; var tw = Math.max(22, Math.ceil(c.measureText(String(n)).width) + 12), px = x - r - 2 - tw, col = kind === 'green' ? '#7dff9a' : '#ffd24a';
+      c.fillStyle = col; c.strokeStyle = '#0c0814'; c.lineWidth = 2; D.rr(c, px, y - 12, tw, 24, 10); c.fill(); c.stroke(); c.restore();
+      G.txt(c, String(n), px + tw / 2, y + 1, G.MIN_UI, '#140c1c', 'center', col);
+    }
+  }
+  function drawIsoMarks(c, now, tg) {
+    edgeR = [];
+    if (D.active() || mode === 'panel' || lug) return;   // con LUGARES abierta, las marcas están en la lista
+    var ca = G.colAnchor(), calm = calmOn(), by = calm ? 0 : Math.sin(now / 300) * 3, top = topLimit(), bot = ca.B - 96 - 12;
+    NO().forEach(function (id) {
+      var kind = markKind(id); if (!kind || (tg && tg.id === id) || (bark && bark.id === id)) return;   // con su ladrido a la vista, la marca se calla
+      var p = scr(npcPos(id)), n = markCount(id);
+      if (p.x > ca.L + 20 && p.x < ca.R - 20 && p.y - 124 >= top && p.y - 90 < bot) { drawMarkGlyph(c, p.x, p.y - 104 + by, kind, n); return; }
+      if (edgeR.length >= 3) return;   // fuera de cámara: flecha de 44 en el borde, del lado del lugar (máximo 3)
+      var ex = G.clamp(p.x, ca.L + 30, ca.R - 30), ey = G.clamp(p.y - 60, top + 30, bot - 30), ang = Math.atan2(p.y - 60 - ey, p.x - ex);
+      c.save(); c.translate(ex, ey); c.fillStyle = 'rgba(10,6,18,0.85)'; c.strokeStyle = '#ffe9a0'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 22, 0, 6.283); c.fill(); c.stroke();
+      c.rotate(ang); c.fillStyle = '#ffe9a0'; c.beginPath(); c.moveTo(30, 0); c.lineTo(21, -8); c.lineTo(21, 8); c.closePath(); c.fill(); c.restore();
+      drawMarkGlyph(c, ex, ey, kind, 0, 13);
+      edgeR.push({ x: ex - 33, y: ey - 33, w: 66, h: 66, id: id });   // zona de toque de 66
+    });
+    if (G.RetoUI) G.RetoUI.drawPortalBubble(c, now, portalAnchor(!!(tg && tg.id === 'portal')), !!(tg && tg.id === 'portal'));   // v10 (D3): burbuja del reto del día sobre el Portal
+    if (tg) {   // nombre del objetivo cercano; la tecla E solo en teclado
+      var tp = namePos(tg); G.txt(c, tg.name, tp.x, tp.y - (tg.npc ? 96 : 140), G.MIN_UI, '#ffe9a0', 'center');
+      var ky = G.Sys.isTouch() ? null : anim('ui_key_e', 'pulse', now); if (ky) c.drawImage(ky, Math.round(tp.x - ky.width / 2), Math.round(tp.y - (tg.npc ? 124 : 164) - ky.height / 2 + (calm ? 0 : Math.sin(now / 200) * 2)));
+    }
+  }
+  function drawIsoButtons(c, tg) {
+    U.button(c, R_PORTAL, 'PORTAL', { size: 20, color: '#2a6aa8', hot: '#3a8ad0', border: '#bfeaff', sub: portalSub(c, R_PORTAL.w - 12) });
+    if (lugOn()) {
+      var nm = lugRows().filter(function (r) { return r.kind; }).length;
+      U.button(c, R_LUG, 'LUGARES', { size: 18, color: lug ? '#6a4a2a' : '#4a3a66', hot: '#6a5a86', border: lug ? '#ffd27a' : '#8a7aa6' });
+      c.save(); c.strokeStyle = '#ffe9a0'; c.lineWidth = 2; var mx = R_LUG.x + R_LUG.w / 2 - 15, my = R_LUG.y + 14;   // icono de mapa (tres paneles plegados)
+      c.beginPath(); c.moveTo(mx, my + 3); c.lineTo(mx + 10, my); c.lineTo(mx + 20, my + 3); c.lineTo(mx + 30, my); c.lineTo(mx + 30, my + 20); c.lineTo(mx + 20, my + 23); c.lineTo(mx + 10, my + 20); c.lineTo(mx, my + 23); c.closePath(); c.stroke();
+      c.beginPath(); c.moveTo(mx + 10, my); c.lineTo(mx + 10, my + 20); c.moveTo(mx + 20, my + 3); c.lineTo(mx + 20, my + 23); c.stroke(); c.restore();
+      if (nm) { var dx = R_LUG.x + R_LUG.w - 20, dy = R_LUG.y + 20; c.save(); c.fillStyle = '#ffd24a'; c.strokeStyle = '#0c0814'; c.lineWidth = 2; c.beginPath(); c.arc(dx, dy, 14, 0, 6.283); c.fill(); c.stroke(); c.restore(); G.txt(c, String(nm), dx, dy + 1, G.MIN_UI, '#140c1c', 'center', '#ffd24a'); }
+    }
+    if (G.RetoUI) G.RetoUI.drawChips(c);   // v10: racha (abre el DIARIO) y reto del día
+    if (talkBtnOn(tg) && !D.active()) U.button(c, R_TALK, 'HABLAR', { size: 18, sub: G.Sys.isTouch() ? null : '[E]' });
+  }
+  function drawLugares(c) {   // lista de accesos directos (UX 2.6): fondo oscuro, filas de 66, nombre a 18, estado a 17 y su marca
+    var R = lugRect(), rows = lugRows(), i;
+    c.save(); c.fillStyle = 'rgba(10,6,18,0.92)'; c.fillRect(R.x, R.y, R.w, R.h); c.strokeStyle = '#8a7aa6'; c.lineWidth = 2; c.strokeRect(R.x + 1, R.y + 1, R.w - 2, R.h - 2); c.restore();
+    for (i = 0; i < rows.length; i++) {
+      var r = rowRect(i), w = rows[i]; if (!r) continue;
+      if (i > (lug.scroll || 0)) { c.fillStyle = '#3a2f48'; c.fillRect(r.x + 8, r.y, r.w - 16, 1); }
+      var ix = r.x + 10, iy = r.y + 11, col = w.off ? '#4a4048' : w.id === 'portal' ? '#2a6aa8' : COL[w.id] || '#6a5a40';
+      c.fillStyle = col; c.fillRect(ix, iy, 44, 44); c.strokeStyle = '#0c0814'; c.lineWidth = 2; c.strokeRect(ix + 1, iy + 1, 42, 42);
+      G.txt(c, w.off ? '?' : w.name.charAt(0), ix + 22, iy + 23, 20, '#fff6df', 'center', col);
+      G.txt(c, w.name, ix + 56, r.y + 22, 18, w.off ? '#b4a8c8' : '#ffd27a', 'left');
+      if (w.st) G.txt(c, w.st, ix + 56, r.y + 46, 17, w.kind === 'green' ? '#9dffb4' : '#d8cfe8', 'left');
+      if (w.kind) drawMarkGlyph(c, r.x + r.w - 28, r.y + 33, w.kind, 0, 14);
+    }
+    var vis = lugVis();
+    if (rows.length > vis) {   // hay más filas: flechas arriba / abajo (se desplaza arrastrando)
+      c.save(); c.fillStyle = '#ffe9a0'; c.strokeStyle = '#0c0814'; c.lineWidth = 2; var ax = R.x + R.w / 2;
+      if (lug.scroll + vis < rows.length) { c.beginPath(); c.moveTo(ax - 12, R.y + R.h - 12); c.lineTo(ax + 12, R.y + R.h - 12); c.lineTo(ax, R.y + R.h - 2); c.closePath(); c.fill(); c.stroke(); }
+      if (lug.scroll > 0) { c.beginPath(); c.moveTo(ax - 12, R.y + 12); c.lineTo(ax + 12, R.y + 12); c.lineTo(ax, R.y + 2); c.closePath(); c.fill(); c.stroke(); }
+      c.restore();
+    }
+  }
   function namePos(tg) { var p = scr(tg); if (ISO) p.y = tg.id === 'portal' ? portalAnchor(true).y : Math.max(p.y, topLimit() + 96 + 10); return p; }   // pies del objetivo para su nombre (Fase 1: bajo el HUD)
   function portalAnchor(targeted) { var p = scr(Lay.spots.portal); if (ISO) p.y = Math.max(p.y, topLimit() + (targeted ? 212 : 182) + 2); return p; }   // burbuja del reto: nunca bajo el HUD
   function drawTopHud(c) {
@@ -745,6 +980,7 @@
 
   function drawButtons(c, tg) {
     layoutHud();
+    if (ISO) { drawIsoButtons(c, tg); return; }
     U.button(c, R_PORTAL, 'PORTAL', { size: 18, color: '#2a6aa8', hot: '#3a8ad0', border: '#bfeaff', sub: G.Sys.isTouch() ? null : 'Tab' });
     if (G.RetoUI) G.RetoUI.drawChips(c);   // v10: racha (abre el DIARIO) y reto del día
     if (tg && !D.active()) U.button(c, R_TALK, tg.id === 'portal' ? 'PORTAL' : 'HABLAR', { size: 18, sub: G.Sys.isTouch() ? null : '[E]' });
@@ -762,9 +998,9 @@
   A.joyOK = function () { return G.state === 'aldea' && mode === 'walk' && !D.active() && !fade; };
   A.sysBarOK = function () { return G.state === 'aldea' && mode === 'walk' && !D.active() && !fade; };
   A.pos = M;
-  A.state = function () { var o = { mode: mode, panel: (G.Panels.current() || panel), dialog: D.active(), x: M.x, y: M.y, target: (target() || {}).id || null }; if (ISO) { o.iso = true; o.cam = { x: IV.cam.x, y: IV.cam.y }; o.route = !!route; } return o; };
+  A.state = function () { var o = { mode: mode, panel: (G.Panels.current() || panel), dialog: D.active(), x: M.x, y: M.y, target: (target() || {}).id || null }; if (ISO) { o.iso = true; o.cam = { x: IV.cam.x, y: IV.cam.y }; o.route = !!route; o.lugares = !!lug; o.left = A.leftHand(); o.fade = !!fade; } return o; };
   // Depuración/bot: teletransporta a Marlo junto a un interactuable
-  A.goto = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) { M.x = L.x; M.y = L.y + 34; if (ISO) { route = null; IV.snap(M.x, M.y); } } };
+  A.goto = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) { M.x = L.x; M.y = L.y + 34; if (ISO) { route = null; lug = null; IV.snap(M.x, M.y); } } };
   A.ints = function () { return ints(); };   // pruebas (Fase 1): interactuables visibles en coordenadas de mundo
   A.talk = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) talk(L); };
 })();
