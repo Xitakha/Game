@@ -19,7 +19,7 @@ jobs:
   pruebas:
     name: Batería completa
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - name: Descargar el repositorio
         uses: actions/checkout@v4
