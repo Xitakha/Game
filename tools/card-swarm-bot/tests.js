@@ -1,7 +1,7 @@
 // PRUEBAS de Swarm Hand (games/card-swarm). Uso:
 //   python3 tools/serve.py card-swarm 8811 &      (cierra el servidor por PID, nunca pkill -f)
 //   node tools/card-swarm-bot/tests.js [all|daily|save2|dev|diag|track|seed|diff|cine|iso|flow|powers|ui|village|aldea|touch|boss|balance|armor|text|manual|fte|end|res|wide|vibe] [base=http://localhost:8811]
-//   ('aldea' = aldea nueva de PLAN-ALDEA tras ?dev=1&aldea=iso; 'iso' = PWA / precache, no confundir)
+//   ('aldea' = aldea nueva de PLAN-ALDEA (por defecto desde la Fase 4) y postal clásica (Ajustes / ?dev=1&aldea=clasica); 'iso' = PWA / precache, no confundir)
 //   WIDE=0 node tools/card-swarm-bot/tests.js <grupo> ...   corre el grupo con el lienzo clásico de 960 (?wide=0; la pantalla ancha es el valor por defecto desde la fase 4 de la SPEC T-F1-08)
 // Chromium de /opt/pw-browsers (sin playwright install). Vista 844x390 táctil. Cada partida debe terminar con 0 errores de consola.
 const { launch: pwLaunch } = require('../lib/browser.js');
@@ -297,34 +297,69 @@ async function village() {
 // OJO: distinto del grupo 'iso', que prueba la PWA. Matriz, colisiones, cámara, ruta, determinismo (sin G.rng), guardado village, bandera apagada = postal,
 // interacciones de siempre alcanzables, textos (auditor) y 0 errores de consola.
 async function aldea() {
-  console.log('--- aldea nueva (PLAN-ALDEA fases 1-3, ?dev=1&aldea=iso): matriz, colisiones, cámara, toque para ir, determinismo, guardado village, bandera apagada, interacciones, textos, arte y UX de una mano (toques, PORTAL, LUGARES, bandeja, avisos, joystick, mano izquierda)');
+  console.log('--- aldea nueva (PLAN-ALDEA fases 1-4; por defecto desde la Fase 4, postal clásica en Ajustes o ?dev=1&aldea=clasica): por defecto / Ajustes / URL, matriz, colisiones, cámara, toque para ir, determinismo, guardado village, bandera apagada, interacciones, textos, arte y UX de una mano (toques, PORTAL, LUGARES, bandeja, avisos, joystick, mano izquierda)');
   const b = await launch(), STEP = 1000 / 60;
   const tapFn = pg => E(pg, () => { window.tapAt = (x, y) => { const ox = G.OX || 0; return G.column(null, () => G.Aldea.tapWorld(x - ox, y)); }; });   // toque en el lienzo (x de lienzo; G.OX se lee FUERA de la columna)
   const run = (pg, n, joy) => E(pg, ([n, joy, STEP]) => { if (joy) G.input.joy = { active: true, id: 1, ox: 100, oy: 400, x: joy[0], y: joy[1] }; for (let i = 0; i < n; i++) G.column(null, () => G.Aldea.update(STEP)); G.input.joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 }; }, [n, joy || null, STEP]);
-  // 1. Bandera apagada: la postal de siempre y ni una llamada al núcleo nuevo
-  let pg = await mk(b, 'reset=1&cine=0&speed=0'); await sleep(pg, 600);
-  let r = await E(pg, async () => {
-    const IV = G.AldeaIso, n = {};
+  // 1. PLAN-ALDEA Fase 4: la aldea nueva es la de POR DEFECTO (sin ?aldea=iso); la postal clásica, en Ajustes ("Aldea: CLÁSICA", village.opt.classic) o con ?dev=1&aldea=clasica
+  const spy = pg => E(pg, () => {   // cuenta las llamadas a aldea_iso.js y assets_village_iso.js
+    const IV = G.AldeaIso, n = window.__ivCalls = {};
     ['drawWorld', 'toScreen', 'toWorld', 'blocked', 'open', 'sync', 'follow', 'path', 'ground', 'labels', 'snap', 'visit', 'layout', 'artState'].forEach(k => { const f = IV[k]; IV[k] = function () { n[k] = (n[k] || 0) + 1; return f.apply(this, arguments); }; });
     const VI = Assets.villageIso; ['drawWorld', 'plotDone', 'ground', 'buildingSig'].forEach(k => { const f = VI[k]; VI[k] = function () { n['VI.' + k] = (n['VI.' + k] || 0) + 1; return f.apply(this, arguments); }; });
-    G.Aldea.open(false); G.Dialog.close();
+  });
+  const postalWalk = pg => E(pg, async () => {   // pasea por la postal (joystick, Grum, noche) y devuelve su estado, las llamadas al núcleo nuevo y los lienzos del arte nuevo
+    const IV = G.AldeaIso, VI = Assets.villageIso, fr = () => new Promise(res => requestAnimationFrame(res));
     const st = Object.keys(G.Aldea.state()).join(), x = G.Aldea.pos.x, y = G.Aldea.pos.y;
     G.input.joy = { active: true, id: 1, ox: 100, oy: 400, x: 0.7, y: -0.7 };
-    for (let i = 0; i < 40; i++) await new Promise(res => requestAnimationFrame(res));
+    for (let i = 0; i < 40; i++) await fr();
     G.input.joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
-    G.Aldea.goto('grum'); G.Aldea.talk('grum'); for (let i = 0; i < 5; i++) await new Promise(res => requestAnimationFrame(res)); G.Dialog.close();
-    G.Aldea.timeMode = 'noche'; for (let i = 0; i < 5; i++) await new Promise(res => requestAnimationFrame(res)); G.Aldea.timeMode = 'dia';
-    const m = VI.mem();
-    return { on: IV.on, iso: G.Aldea.iso, lay: !!G.Aldea.layout.iso, walk: G.Aldea.layout.walk.w, st, x, y, calls: n, bakes: IV.stats.bakes + VI.stats.groundBakes + VI.stats.spriteBakes, vi: m.canvases, v: G.Save.data.village, ver: G.Save.data.v };
+    G.Aldea.goto('grum'); G.Aldea.talk('grum'); for (let i = 0; i < 5; i++) await fr(); G.Dialog.close();
+    G.Aldea.timeMode = 'noche'; for (let i = 0; i < 5; i++) await fr(); G.Aldea.timeMode = 'dia';
+    return { on: IV.on, iso: G.Aldea.iso, cls: G.Aldea.classic(), lay: !!G.Aldea.layout.iso, walk: G.Aldea.layout.walk.w, st, x, y, calls: window.__ivCalls || {}, vi: VI.mem().canvases, v: G.Save.data.village, ver: G.Save.data.v };
   });
-  ok(!r.on && r.iso === null && !r.lay && r.walk === 920 && r.st === 'mode,panel,dialog,x,y,target' && r.x === 470 && r.y === 440, 'sin ?aldea=iso: postal clásica (franja 920x200, Marlo en (470, 440), estado de siempre)');
-  ok(Object.keys(r.calls).length === 0 && r.bakes === 0 && r.vi === 0, 'sin ?aldea=iso la aldea no llama a nada de aldea_iso.js ni de assets_village_iso.js, no hornea nada y no crea lienzos (también de noche)' + (Object.keys(r.calls).length ? ' -> ' + JSON.stringify(r.calls) : ''));
-  ok(r.ver === 13 && JSON.stringify(r.v) === '{"v":1,"seen":0,"plots":{},"deco":{},"opt":{}}', 'guardado v13 (sin subir versión) con village por defecto y sin tocar: ' + JSON.stringify(r.v));
-  await done(pg, 'aldea-bandera-apagada');
-  pg = await mk(b, 'nodev&aldea=iso&cine=0'); await sleep(pg, 600);
-  r = await E(pg, () => ({ on: G.AldeaIso.on, iso: G.Aldea.iso, s: Dev.search }));
-  ok(!r.on && r.iso === null && !/aldea/.test(r.s), '?aldea=iso sin ?dev=1 se ignora (dev.js la cierra): "' + r.s + '"');
-  await done(pg, 'aldea-sin-dev');
+  // 1a. Por defecto (cuenta nueva, sin parámetro de aldea): la nueva (sin speed=0: los toques de Ajustes se procesan en el bucle normal)
+  let pg = await mk(b, 'reset=1&cine=0'); await sleep(pg, 600);
+  let r = await E(pg, async () => { const fr = () => new Promise(res => requestAnimationFrame(res)); G.Aldea.open(false); G.Dialog.close(); for (let i = 0; i < 3; i++) await fr();
+    return { on: G.AldeaIso.on, iso: !!G.Aldea.iso, cls: G.Aldea.classic(), lay: !!G.Aldea.layout.iso, walk: G.Aldea.layout.walk.w, x: G.Aldea.pos.x, y: G.Aldea.pos.y, st: G.Aldea.state(), vi: Assets.villageIso.mem().canvases, v: G.Save.data.village, ver: G.Save.data.v, tray: typeof G.Dialog.tray, joy: typeof G.Aldea.joyAt, chips: typeof G.Aldea.isoChips }; });
+  ok(r.on && r.iso && !r.cls && r.lay && r.walk === 1632 && r.x === 1104 && r.y === 664 && r.st.iso && r.vi > 0 && r.tray === 'function' && r.joy === 'function' && r.chips === 'function', 'Fase 4: sin ?aldea=iso la aldea es la NUEVA (mapa 1632 caminable, Marlo en la plaza, arte horneado, bandeja, joystick global y chips): ' + JSON.stringify({ x: r.x, y: r.y, walk: r.walk, vi: r.vi }));
+  ok(r.ver === 13 && r.v.seen === 1 && JSON.stringify(r.v.opt) === '{}', 'guardado v13 (sin subir versión): village.seen = 1 al abrirla y sin ajuste de aldea guardado (por defecto = nueva): ' + JSON.stringify(r.v));
+  // 1b. Ajustes > PARTIDA Y DATOS > "Aldea: NUEVA" -> toque -> CLÁSICA al momento; se guarda en village.opt.classic y sobrevive a la recarga
+  await E(pg, () => { G.Aldea.openPanel('settings'); G.Panels.setTab(1); }); await sleep(pg, 300);
+  const sbV = await E(pg, () => G.Panels.setRects().sb.village);
+  let txV = (await TC.snap(pg, 1)).texts.filter(t => /^Aldea: /.test(t.s)).map(t => t.s).join();
+  ok(sbV && sbV.p === 1 && sbV.w === 320 && sbV.h === 66 && txV === 'Aldea: NUEVA', 'Ajustes (2.ª página): botón "' + txV + '" de 320x66');
+  await tap(pg, sbV.x + sbV.w / 2, sbV.y + sbV.h / 2); await sleep(pg, 300);
+  txV = (await TC.snap(pg, 1)).texts.filter(t => /^Aldea: /.test(t.s)).map(t => t.s).join();
+  r = await E(pg, () => ({ cls: G.Aldea.classic(), iso: G.Aldea.iso, walk: G.Aldea.layout.walk.w, x: G.Aldea.pos.x, y: G.Aldea.pos.y, opt: JSON.stringify(G.Save.data.village.opt), vi: Assets.villageIso.mem().canvases, tray: G.Dialog.tray, joy: typeof G.Aldea.joyAt, chips: G.Aldea.isoChips, panel: G.Panels.current(), saved: JSON.parse(localStorage.getItem('swarmhand.fusion.save')).village.opt.classic }));
+  ok(txV === 'Aldea: CLÁSICA' && r.cls && r.iso === null && r.walk === 920 && r.x === 470 && r.y === 440 && r.opt === '{"classic":1}' && r.saved === 1 && r.panel === 'settings', 'un toque: postal clásica al momento (franja 920, Marlo en (470, 440)), Ajustes sigue abierto y se guarda village.opt.classic = 1 ' + JSON.stringify({ txV, opt: r.opt, saved: r.saved }));
+  ok(r.vi === 0 && r.tray === null && r.joy !== 'function' && r.chips === null, 'al pasar a la clásica se liberan los lienzos del arte nuevo y se apagan bandeja, joystick global y chips nuevos (vi ' + r.vi + ')');
+  await E(pg, () => { G.Panels.closeAll(); G.Aldea.setPanel(null); }); await spy(pg);
+  r = await postalWalk(pg);
+  ok(!r.on && r.cls && !r.lay && r.walk === 920 && r.st === 'mode,panel,dialog,x,y,target' && Object.keys(r.calls).length === 0 && r.vi === 0, 'postal elegida en Ajustes: estado de siempre y ni una llamada a aldea_iso.js / assets_village_iso.js ni lienzos (también de noche)' + (Object.keys(r.calls).length ? ' -> ' + JSON.stringify(r.calls) : ''));
+  await pg.goto(`${base}/index.html?dev=1&nosw=1&cine=0${WX}`); await sleep(pg, 800);   // recarga sin reset=1
+  r = await E(pg, () => ({ cls: G.Aldea.classic(), walk: G.Aldea.layout.walk.w, ver: G.Save.data.v, opt: G.Save.data.village.opt }));
+  ok(r.cls && r.walk === 920 && r.ver === 13 && r.opt.classic === 1, 'recargar: sigue la postal clásica (guardado v13 con village.opt.classic = 1)');
+  // y de vuelta a la nueva desde Ajustes, también al momento
+  await E(pg, () => { G.Aldea.openPanel('settings'); G.Panels.setTab(1); }); await sleep(pg, 300); await tap(pg, sbV.x + sbV.w / 2, sbV.y + sbV.h / 2); await sleep(pg, 300);
+  r = await E(pg, () => { G.Panels.closeAll(); G.Aldea.setPanel(null); return { iso: !!G.Aldea.iso, walk: G.Aldea.layout.walk.w, x: G.Aldea.pos.x, y: G.Aldea.pos.y, opt: G.Save.data.village.opt.classic, cam: G.AldeaIso.cam.x > 0 }; });
+  await sleep(pg, 300); const vi2 = await E(pg, () => Assets.villageIso.mem().canvases);
+  ok(r.iso && r.walk === 1632 && r.x === 1104 && r.y === 664 && r.opt === 0 && r.cam && vi2 > 0, 'Ajustes "Aldea: CLÁSICA" -> NUEVA: vuelve la aldea nueva con Marlo en la plaza, la cámara encuadrada y su arte (' + vi2 + ' lienzos)');
+  await done(pg, 'aldea-ajuste-clasica');
+  // 1c. ?dev=1&aldea=clasica: la postal de siempre en una cuenta nueva, sin una sola llamada al núcleo nuevo ni tocar village
+  pg = await mk(b, 'reset=1&cine=0&speed=0&aldea=clasica'); await sleep(pg, 600);
+  await spy(pg); await E(pg, () => { G.Aldea.open(false); G.Dialog.close(); });
+  r = await postalWalk(pg); r.bakes = await E(pg, () => G.AldeaIso.stats.bakes + Assets.villageIso.stats.groundBakes + Assets.villageIso.stats.spriteBakes);
+  ok(!r.on && r.iso === null && r.cls && !r.lay && r.walk === 920 && r.st === 'mode,panel,dialog,x,y,target' && r.x === 470 && r.y === 440, '?dev=1&aldea=clasica: postal clásica (franja 920x200, Marlo en (470, 440), estado de siempre)');
+  ok(Object.keys(r.calls).length === 0 && r.bakes === 0 && r.vi === 0, '?aldea=clasica: la aldea no llama a nada de aldea_iso.js ni de assets_village_iso.js, no hornea nada y no crea lienzos (también de noche)' + (Object.keys(r.calls).length ? ' -> ' + JSON.stringify(r.calls) : ''));
+  ok(r.ver === 13 && JSON.stringify(r.v) === '{"v":1,"seen":0,"plots":{},"deco":{},"opt":{}}', '?aldea=clasica: guardado v13 con village por defecto y sin tocar: ' + JSON.stringify(r.v));
+  await done(pg, 'aldea-clasica-url');
+  // 1d. Sin ?dev=1 el parámetro de aldea se ignora (dev.js lo cierra): la de por defecto (nueva) en los dos sentidos
+  for (const q of ['iso', 'clasica']) {
+    pg = await mk(b, 'nodev&aldea=' + q + '&cine=0'); await sleep(pg, 600);
+    r = await E(pg, () => ({ on: G.AldeaIso.on, iso: !!G.Aldea.iso, f: G.AldeaIso.force, s: Dev.search }));
+    ok(r.on && r.iso && r.f === null && !/aldea/.test(r.s), `?aldea=${q} sin ?dev=1 se ignora (dev.js la cierra): aldea por defecto (nueva) "${r.s}"`);
+    await done(pg, 'aldea-sin-dev-' + q);
+  }
 
   // 2. Núcleo: matriz, colisiones, cámara, ruta
   pg = await mk(b, 'reset=1&cine=0&speed=0&aldea=iso'); await sleep(pg, 600); await tapFn(pg);
@@ -430,9 +465,9 @@ async function aldea() {
     return { st1, walk, st2: IV.plotState(p), rec: S.village.plots.letea };
   }, [STEP]);
   ok(r.st1 === 1 && r.walk && r.st2 === 2 && r.rec.s === 2 && r.rec.t > 0, 'jefe nuevo: su parcela pasa a "en obras" (caminable) y al acercarse queda "terminada" y se guarda: ' + JSON.stringify(r));
-  await pg.goto(url('')); await sleep(pg, 700);
+  await pg.goto(url('&aldea=clasica')); await sleep(pg, 700);
   r = await E(pg, () => ({ iso: !!G.Aldea.iso, vg: G.Save.data.village, w: G.Aldea.layout.walk.w }));
-  ok(!r.iso && r.w === 920 && r.vg.plots.letea.s === 2 && r.vg.seen === 1, 'la postal (sin la bandera) conserva el campo village tal cual');
+  ok(!r.iso && r.w === 920 && r.vg.plots.letea.s === 2 && r.vg.seen === 1, 'la postal clásica (?aldea=clasica) conserva el campo village tal cual');
   r = await E(pg, () => {
     const S = G.Save, base = JSON.parse(JSON.stringify(S.data)), mk = v => Object.assign(JSON.parse(JSON.stringify(base)), { village: v });
     const bad = S.validate(mk({ v: 1, seen: 1, plots: { foo: { s: 2 }, pastor: { s: 9, t: -3 }, karceron: 5 }, deco: { '1,2': 'pozo', '3,4': 7 }, opt: { tap: 4 } }), false);
@@ -534,6 +569,7 @@ async function aldea() {
   // 3 estados distintos por edificio (huella de píxeles del sprite horneado) + determinismo (sin G.rng) + mismo dibujo dos veces
   r = await E(pg, () => {
     const IV = G.AldeaIso, VI = Assets.villageIso, MAP = G.AldeaMap, real = IV.artState, cv = document.createElement('canvas'); cv.width = G.W; cv.height = G.H; const c = cv.getContext('2d');
+    VI.free();   // Fase 4: sin sprites de fotogramas anteriores (el Taller en E0/E1 no tiene sprite propio y buildingSig leería el último horneado)
     let n = 0; const raw = G.rng; G.rng = function () { n++; return raw.apply(this, arguments); };
     const sig = {}, plots = {}, same = {}, err = [];
     const hashCv = () => { const d = c.getImageData(0, 0, cv.width, cv.height).data; let h = 2166136261; for (let i = 0; i < d.length; i += 16) { h ^= d[i] + d[i + 1] * 3 + d[i + 2] * 7; h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -559,7 +595,7 @@ async function aldea() {
   });
   const dist = Object.entries(r.sig).filter(([id]) => id !== 'workshop').map(([id, s]) => [id, s[0] && s[1] && s[2] && new Set(s).size === 3]);
   ok(dist.length === 6 && dist.every(d => d[1]), 'Fragua, Tablón, Portal, Archivo, Mercado y Cocina: 3 estados con dibujos distintos ' + JSON.stringify(Object.fromEntries(dist)));
-  ok(r.sig.workshop && !r.sig.workshop[0] && !r.sig.workshop[1] && r.sig.workshop[2], 'Taller de Carapa: E0 sin Carapa, E1 el puesto de siempre (actor), E2 la cabaña con vitrina (sprite propio)');
+  ok(r.sig.workshop && !r.sig.workshop[0] && !r.sig.workshop[1] && r.sig.workshop[2], 'Taller de Carapa: E0 sin Carapa, E1 el puesto de siempre (actor), E2 la cabaña con vitrina (sprite propio) ' + JSON.stringify(r.sig.workshop));
   ok(Object.values(r.plots).length === 6 && Object.values(r.plots).every(h => new Set(h).size === 3), '6 parcelas: bloqueada / en obras / terminada se ven distintas, cada una con su motivo');
   ok(r.n === 0 && r.err.length === 0, `arte determinista: 7 edificios y 6 parcelas x 3 estados x niveles 0/6 x día/ocaso/noche sin llamar a G.rng (${r.n}) y sin errores` + (r.err.length ? ' -> ' + r.err.slice(0, 3).join(' | ') : ''));
   ok(r.same, 'mismo estado y mismo instante: píxeles idénticos también tras liberar y volver a hornear');
@@ -816,17 +852,17 @@ async function aldea() {
     await done(pg, 'aldea-f3-textos-' + w);
   }
 
-  // (l) Bandera apagada: nada de la Fase 3 existe y la aldea clásica sigue igual (HUD, diálogo, joystick en la mitad izquierda, Ajustes sin "Mano")
-  pg = await mk(b, 'reset=1&cine=0'); await sleep(pg, 700);
+  // (l) Postal clásica (Fase 4: ?aldea=clasica, igual que elegirla en Ajustes): nada de la Fase 3 existe y la aldea clásica sigue igual (HUD, diálogo, joystick en la mitad izquierda, Ajustes sin "Mano")
+  pg = await mk(b, 'reset=1&cine=0&aldea=clasica'); await sleep(pg, 700);
   r = await E(pg, () => { G.Aldea.open(false); G.Dialog.close(); const h = G.column(null, () => G.Aldea.hudRects()), ca = G.column(null, () => G.colAnchor()); return { keys: Object.keys(h).join(), portal: h.portal, ca, tray: G.Dialog.tray, joyAt: typeof G.Aldea.joyAt, chips: G.Aldea.isoChips, left: G.Aldea.leftHand(), lug: G.Aldea.lugaresOn() }; });
-  ok(r.keys === 'menu,portal,talk' && r.portal.x === r.ca.L && r.portal.w === 120 && r.portal.h === 66 && r.tray === null && r.joyAt === 'undefined' && r.chips === null && !r.left && !r.lug, 'sin la bandera: HUD clásico (PORTAL 120x66 abajo a la izquierda), sin bandeja, sin joystick global, sin LUGARES ni mano izquierda ' + JSON.stringify(r));
+  ok(r.keys === 'menu,portal,talk' && r.portal.x === r.ca.L && r.portal.w === 120 && r.portal.h === 66 && r.tray === null && r.joyAt !== 'function' && r.chips === null && !r.left && !r.lug, 'postal clásica: HUD clásico (PORTAL 120x66 abajo a la izquierda), sin bandeja, sin joystick global, sin LUGARES ni mano izquierda ' + JSON.stringify(r));
   const W2 = await E(pg, () => G.W);
   r = await drag(pg, W2 * 0.8, 300, -70, 0, 150);
   const rl = await drag(pg, W2 * 0.2, 300, 70, 0, 150);
-  ok(!r.on && rl.on, 'sin la bandera: el joystick sigue naciendo solo en la mitad izquierda');
+  ok(!r.on && rl.on, 'postal clásica: el joystick sigue naciendo solo en la mitad izquierda');
   await E(pg, () => { G.Aldea.openPanel('settings'); G.Panels.setTab(1); }); await settle(pg, 3);
   const st0 = await TC.snap(pg, 1);
-  ok(!st0.texts.some(t => /^Mano/.test(t.s)), 'sin la bandera: Ajustes sin el botón "Mano"');
+  ok(!st0.texts.some(t => /^Mano/.test(t.s)) && st0.texts.some(t => t.s === 'Aldea: CLÁSICA'), 'postal clásica: Ajustes sin el botón "Mano" y con "Aldea: CLÁSICA"');
   await done(pg, 'aldea-f3-bandera-apagada');
 
   // (m) Determinismo y coste del HUD nuevo: sin G.rng (PORTAL, LUGARES, accesos directos, bandeja, avisos, flechas, mano izquierda, joystick global)
@@ -1170,7 +1206,8 @@ async function armor() {
   // 3) panel: fabricar, equipar, reforzar con toques en 844x390
   pg = await mk(b, 'reset=1&smith=1&nosw=1&give=thread:80,feather:30,plate:80,wick:60,fang:20,brasas:4000,horn:4,fleece:2,carnero:1,tejedora:1,spine:5');
   await sleep(pg, 400);
-  await E(pg, () => { G.Dialog.close(); G.Save.data.bossKills.pastor = 1; G.Save.data.peligro.pastor = 3; G.Save.data.pelWins.pastor = { 1: 1, 2: 1 }; G.Aldea.openPanel('armor'); });
+  // PLAN-ALDEA Fase 3/4: en la aldea nueva (por defecto) la escena de Carapa (y su regalo) no salta al entrar, sino al acercarse a su taller
+  await E(pg, () => { G.Aldea.goto('carapa'); G.column(null, () => G.Aldea.update(16)); G.Dialog.close(); G.Save.data.bossKills.pastor = 1; G.Save.data.peligro.pastor = 3; G.Save.data.pelWins.pastor = { 1: 1, 2: 1 }; G.Aldea.openPanel('armor'); });
   await sleep(pg, 300);
   const base0 = await E(pg, () => ({ owned: Object.keys(G.Save.data.armor.owned).length, ever: G.Save.data.trophiesEver.horn, def: G.Armor.get().def }));
   ok(base0.owned === 4 && Math.abs(base0.def - 6) < 1e-9, 'set Aldeano regalado y equipado: DEF ' + base0.def);
@@ -1230,12 +1267,14 @@ async function armor() {
   const pm0 = await E(pg, () => G.Save.data.stats.playMs); await sleep(pg, 600); const pm1 = await E(pg, () => G.Save.data.stats.playMs);
   ok(pm1 - pm0 > 300, 'contador stats.playMs avanza (' + Math.round(pm1 - pm0) + ' ms en 600)');
   await done(pg, 'armor-zona');
-  // 5) aldea: con el Pastor vencido aparece Carapa, toldo y marca; cuenta con Pastor: escena
+  // 5) aldea: con el Pastor vencido aparece Carapa, toldo y marca; cuenta con Pastor: escena (PLAN-ALDEA Fase 3/4: en la aldea nueva, al acercarse a su taller, no al entrar)
   pg = await mk(b, 'reset=1&nosw=1');
   await E(pg, () => { G.Save.data.bossKills.pastor = 1; G.Save.save(); G.Aldea.open(true); });
   await sleep(pg, 600);
+  const vs0 = await E(pg, () => ({ d: G.Dialog.active(), met: G.Save.data.flags.smithMet, toast: G.Aldea.toasts().some(t => /Carapa ha llegado/.test(t)) }));
+  await E(pg, () => { G.Aldea.goto('carapa'); }); await sleep(pg, 300);
   const vs = await E(pg, () => ({ d: G.Dialog.active(), met: G.Save.data.flags.smithMet, own: Object.keys(G.Save.data.armor.owned).length }));
-  ok(vs.d && vs.met === 1 && vs.own === 5, 'al volver de vencer al Pastor: escena de Carapa, regalo Aldeano + Peto Esquila (' + vs.own + ' piezas)');
+  ok(!vs0.d && !vs0.met && vs0.toast && vs.d && vs.met === 1 && vs.own === 5, 'al volver de vencer al Pastor: aviso "Carapa ha llegado" sin bloquear y, al acercarse a su taller, su escena con el regalo Aldeano + Peto Esquila (' + vs.own + ' piezas)');
   await E(pg, () => { G.Dialog.close(); G.Aldea.goto('carapa'); }); await sleep(pg, 200);
   ok(await E(pg, () => G.Aldea.state().target) === 'carapa', 'Marlo puede acercarse a Carapa y E/HABLAR la apunta');
   await E(pg, () => G.Aldea.talk('carapa')); await sleep(pg, 200);
@@ -2940,7 +2979,7 @@ async function wide() {
   // 8. v10: burbuja del reto sobre el Portal y chip del reto en el HUD (con emblema de kit) dentro de la zona segura, con y sin pantalla ancha (muesca simulada)
   for (const [w, h] of [[844, 390], [740, 360], [915, 412]]) for (const wd of [1, 0]) {
     let pg = await mkW(b, `reset=1&cine=0&wide=${wd}&safe=0,47,21,47`, w, h);
-    const r = await E(pg, async () => { const S = G.Save.data; S.runs = 3; S.flags.smithMet = 1; S.flags.smithGift = 1; G.Daily.setNow(Date.UTC(2026, 10, 14, 12)); G.Aldea.open(false); G.Aldea.pos.x = 600; G.Aldea.pos.y = 300;
+    const r = await E(pg, async () => { const S = G.Save.data; S.runs = 3; S.flags.smithMet = 1; S.flags.smithGift = 1; G.Daily.setNow(Date.UTC(2026, 10, 14, 12)); G.Aldea.pos.booted = false; G.Aldea.open(false);   /* PLAN-ALDEA Fase 4: Marlo en su inicio y la cámara encuadrando la plaza (antes, pos 600,300 en px de la postal) */
       await new Promise(r => setTimeout(r, 300)); const q = G.RetoUI.portalBubble(), s = G.safe; return { q, W: G.W, OX: G.OX || 0, s: [s.l, s.r] }; });
     const q = r.q, x0 = q && q.x + r.OX, x1 = q && q.x + q.w + r.OX;
     ok(q && x0 >= r.s[0] - 0.5 && x1 <= r.W - r.s[1] + 0.5 && q.x >= 0 && q.x + q.w <= 960, `burbuja del Portal a ${w}x${h} wide=${wd}: dentro de la columna y de la zona segura (${q && Math.round(x0)}..${q && Math.round(x1)} de ${r.W})`);
@@ -3245,7 +3284,7 @@ async function daily() {
   // ---- pantallas: texto >= 17, sin solapes; botones de 66; capturas
   const report = async (p, name, min) => { const d = await TC.snap(p, 2); const iss = TC.analyze(d, { minSize: min || TC.MIN_MENU }); const kb = kbdHints(d); ok(kb.length === 0 && d.texts.length > 5 && iss.length === 0, `${name}: ${d.texts.length} textos, ${iss.length} problemas, sin pistas de teclado` + (iss.length || kb.length ? ' -> ' + iss.slice(0, 3).map(i => i.msg).concat(kb.slice(0, 2)).join(' | ') : '')); if (SP) await p.screenshot({ path: path.join(SP, 'daily-' + name.replace(/[^a-z0-9]+/gi, '_') + '.png') }); };
   pg = await mk(b, 'reset=1&cine=0&give=brasas:5000');
-  await E(pg, new Function('(' + ACC_FULL + ')();' + ` G.Save.data.runs = 5; G.Save.data.flags.smithMet = 1; G.Save.data.flags.smithGift = 1; G.Daily.forceOfficial = true; G.Daily.setNow(${DUTC('2026-11-14')}); G.Aldea.open(false); G.Aldea.pos.x = 700; G.Aldea.pos.y = 300;`));
+  await E(pg, new Function('(' + ACC_FULL + ')();' + ` G.Save.data.runs = 5; G.Save.data.flags.smithMet = 1; G.Save.data.flags.smithGift = 1; G.Daily.forceOfficial = true; G.Daily.setNow(${DUTC('2026-11-14')}); G.Aldea.pos.booted = false; G.Aldea.open(false);`));
   await sleep(pg, 400);
   { const d = await TC.snap(pg, 2), low = { texts: d.texts.filter(t => t.y0 >= 400 || /RACHA|RETO DEL/.test(t.s)), boxes: [], W: d.W, k: d.k }; const iss = TC.analyze(low, { minSize: TC.MIN_MENU });
     ok(low.texts.length >= 4 && iss.length === 0 && kbdHints(low).length === 0, 'aldea: chips RACHA y RETO DEL DÍA con letra >= 17 y sin solapes (' + low.texts.map(t => t.s).join(' / ') + ')' + (iss.length ? ' -> ' + iss.slice(0, 3).map(i => i.msg).join(' | ') : '')); if (SP) await pg.screenshot({ path: path.join(SP, 'daily-aldea.png') }); }
@@ -3345,7 +3384,7 @@ async function dailyPolish(b, report) {
   // ---- burbuja del Portal (D3): cerrada antes de las 3 salidas; dorada "Reto del día listo" con el intento pendiente; apagada "Reto de hoy: ..." tras jugarlo; tocarla abre el reto
   pg = await mk(b, 'reset=1&cine=0');   // sin speed=0: el toque se procesa en el bucle normal
   const bub = async () => { await sleep(pg, 250); return E(pg, () => G.RetoUI.portalBubble()); };
-  await E(pg, new Function('(' + ACC_FULL + ')();' + ` G.Save.data.runs = 2; G.Save.data.bossKills = {}; G.Save.data.flags.smithMet = 1; G.Save.data.flags.smithGift = 1; G.Daily.forceOfficial = true; G.Daily.setNow(${DUTC('2026-11-14')}); G.Aldea.open(false); G.Aldea.pos.x = 600; G.Aldea.pos.y = 300;`));
+  await E(pg, new Function('(' + ACC_FULL + ')();' + ` G.Save.data.runs = 2; G.Save.data.bossKills = {}; G.Save.data.flags.smithMet = 1; G.Save.data.flags.smithGift = 1; G.Daily.forceOfficial = true; G.Daily.setNow(${DUTC('2026-11-14')}); G.Aldea.pos.booted = false; G.Aldea.open(false);`));
   r = await bub(); const closed = !r && !(await E(pg, () => G.Daily.isOpen()));
   await E(pg, () => { G.Save.data.runs = 3; }); r = await bub();
   ok(closed && r && r.pend && r.txt === 'Reto del día listo' && r.x >= 0 && r.x + r.w <= 960 && r.h >= 66, 'burbuja del Portal: no sale con 2 salidas; con 3, "Reto del día listo" dentro de la columna y con zona de toque de 66 ' + JSON.stringify(r));
@@ -3521,7 +3560,7 @@ async function res() {
   pg = await mkV(b, 'track=log&cine=0&reset=1&speed=0&seed=3'); await startFirst(pg);
   r = await E(pg, () => { const S = G.Save.data, f = S.flags.fte; f.runs = 2; f.step = 'village'; S.trophies = { horn: 2, staff: 1 }; S.insignias = { [G.Minis.ALL[0]]: 1 }; return { t: G.Res.visible('trofeos'), i: G.Res.visible('insignias') }; });
   ok(!r.t && !r.i, 'sin vencer al Pastor: trofeos de jefe y de guardián ocultos (el alias \'insignias\' sigue a \'trofeos\')');
-  await resSaid(pg); await E(pg, () => { G.Save.data.bossKills.pastor = 1; G.Aldea.open(true); for (let i = 0; i < 5; i++) G.Aldea.update(16); });
+  await resSaid(pg); await E(pg, () => { G.Save.data.bossKills.pastor = 1; G.Aldea.open(true); G.Aldea.goto('carapa'); for (let i = 0; i < 5; i++) G.Aldea.update(16); });   // PLAN-ALDEA Fase 3/4: la escena salta al acercarse a su taller
   said = await E(pg, () => window.__said);
   ok(said.includes(T['res.trofeos.first']) && said.includes(T['res.trofeos.stored'].replace('{0}', 3)) && said.includes(T['res.trofeos.guard']) && said.includes(T['res.trofeos.guardStored1']) && said.indexOf(T['res.trofeos.first']) < said.indexOf(T['res.trofeos.guard']) && said.indexOf(T['res.trofeos.guardStored1']) < said.findIndex(x => /Toma el set de Aldeano|Ya te dejé ropa/.test(x)) && !said.some(x => /[Ii]nsignia/.test(x)), 'escena de Carapa: trofeos de jefe ("Traes 3 trofeos..."), de guardián ("Ya traes un trofeo de guardián."), sin la palabra Insignia, y luego el regalo');
   const tc = await TC.snap(pg, 2); ok(TC.analyze(tc, { minSize: TC.MIN_MENU }).length === 0, 'escena de Carapa: sin problemas de texto');
@@ -3598,7 +3637,7 @@ async function res() {
     const rep = async (name) => { const d = await TC.snap(p5, 2); const iss = TC.analyze(d, { minSize: TC.MIN_MENU }); ok(d.texts.length > 3 && iss.length === 0 && !kbdHints(d).length, `${w}x${h} ${name}: ${d.texts.length} textos, ${iss.length} problemas` + (iss.length ? ' -> ' + iss.slice(0, 3).map(i => i.msg).join(' | ') : '')); };
     await rep('fin de la salida 1');
     await E(p5, () => { const f = G.Save.data.flags.fte; f.runs = 2; f.step = 'village'; G.Save.data.pf.earned = 3; G.Base.open(true); G.Aldea.talk('grum'); }); await sleep(p5, 200); await rep('charla de Grum (res.pf.first)');
-    await E(p5, () => { G.Dialog.close(); G.Save.data.bossKills.pastor = 1; G.Save.data.trophies = { horn: 1 }; G.Aldea.open(true); for (let i = 0; i < 5; i++) G.Aldea.update(16); }); await sleep(p5, 200); await rep('escena de Carapa');
+    await E(p5, () => { G.Dialog.close(); G.Save.data.bossKills.pastor = 1; G.Save.data.trophies = { horn: 1 }; G.Aldea.open(true); G.Aldea.goto('carapa'); for (let i = 0; i < 5; i++) G.Aldea.update(16); }); await sleep(p5, 200); await rep('escena de Carapa');
     await E(p5, () => { G.Dialog.close(); G.Aldea.openPanel('archive'); G.Panels.archTab(2); }); await sleep(p5, 150); await rep('Archivo RECURSOS');
     await E(p5, () => { G.Panels.closeAll(); G.Aldea.setPanel(null); G.Save.data.nodes.R2 = { c: '1' }; G.Aldea.openPanel('forge'); G.Tree.showDetail('F8'); }); await sleep(p5, 150); await rep('Forja, nodo T3 ("Pide Rango de forja III")');
     await done(p5, 'res-textos-' + w);

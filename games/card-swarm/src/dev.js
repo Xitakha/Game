@@ -12,7 +12,7 @@
     'dq', 'dn', 'dh', 'dd', 'ds', 'dx',   // perfil de dificultad por calidad (T-F0-05)
     'today', 'kit', 'reto', 'obj',   // v10: fecha simulada, kit forzado y apagados del reto / objetivos
     'arm', 'armk', 'armcap', 'armcost', 'armhp', 'armdmg', 'armset', 'armtier', 'armref', 'zdmg', 'zdmgall', 'mdmg', 'ydmg', 'ycad', 'yheart',
-    'aldea'   // PLAN-ALDEA Fase 1: ?aldea=iso (aldea nueva en pruebas) solo con ?dev=1
+    'aldea'   // PLAN-ALDEA: ?aldea=iso | ?aldea=clasica (fuerza la aldea nueva o la postal clásica; Fase 4: la nueva es la de por defecto) solo con ?dev=1
   ];
   var q = location.search, on = /[?&]dev=1(&|$)/.test(q);
   window.Dev = {

@@ -8,11 +8,10 @@
   'use strict';
   var G = window.G, A = G.Aldea = {}, U = G.UI, inp = G.input, D = G.Dialog;
   var SPEED = 170, RANGE = 56, FEET = 7;
-  // PLAN-ALDEA Fase 1: aldea nueva en vista inclinada (aldea_iso.js), solo con ?dev=1&aldea=iso. Sin la bandera ISO = false y todo lo de abajo es la postal de siempre:
-  // las ramas nuevas van tras "if (ISO)" y scr() devuelve las mismas coordenadas.
-  var IV = G.AldeaIso, ISO = !!(IV && IV.on);
-  if (ISO) { SPEED = IV.SPEED; RANGE = IV.RANGE; }
-  A.iso = ISO ? IV : null;
+  // PLAN-ALDEA: aldea nueva en vista inclinada (aldea_iso.js). Fase 4: es la de por defecto; con la postal clásica (Ajustes > "Aldea: CLÁSICA" o ?dev=1&aldea=clasica)
+  // ISO = false y todo lo de abajo es la postal de siempre: las ramas nuevas van tras "if (ISO)" y scr() devuelve las mismas coordenadas.
+  // ISO se decide en cada A.open (el guardado ya está cargado) y al cambiar el ajuste; setMode() (al final del archivo) cambia los ganchos externos.
+  var IV = G.AldeaIso, ISO = false;
   // PLAN-ALDEA Fase 3 (UX, solo la aldea nueva): botón LUGARES y su lista, bandeja de opciones del diálogo, cupo de avisos por llegada, flechas de borde y mano izquierda.
   var R_LUG = { x: 0, y: 0, w: 120, h: 96 }, lug = null, viaJoy = false, collecting = null, edgeR = [];
   var TRAY_W = 260, TRAY_H = 66, TRAY_GAP = 8, LUG_W = 440, ROW_H = 66, ARRIVAL_MAX = 2;
@@ -49,8 +48,7 @@
   function npcName(id) { var n = Lay.npcs[id] || FALLBACK.npcs[id]; return n.name || FALLBACK.npcs[id].name; }
 
   // Lista de interactuables (pies). El portal es un objeto sin NPC.
-  var STATUE = { x: 790, y: 505 };   // P7: pies de la estatua del Hogar (el brasero de la P6.5 ocupaba el mismo sitio)
-  if (ISO) STATUE = G.AldeaMap.spots.statue;   // Fase 1: la estatua en su sitio del mapa nuevo (mundo)
+  var STATUE_POSTAL = { x: 790, y: 505 }, STATUE = STATUE_POSTAL;   // P7: pies de la estatua del Hogar (el brasero de la P6.5 ocupaba el mismo sitio); en la aldea nueva, su sitio del mapa (setMode)
   // Mundo -> pantalla (coordenadas de la columna, donde dibuja y lee el puntero aldea.js). En la postal es la identidad: mismos números de siempre.
   function scr(x, y) { if (typeof x === 'object') { y = x.y; x = x.x; } if (!ISO) return { x: x, y: y }; var p = IV.toScreen(x, y); return { x: p.x - (G.colOX || 0), y: p.y }; }
   // Fase 1: con cámara, un NPC puede quedar arriba, bajo la barra de recursos o el aviso. Lo que se ancla a él (nombre, ladrido, marca, burbuja del Portal,
@@ -77,6 +75,7 @@
 
   // ------------------------------------------------------------- Apertura
   A.open = function (fromRun) {
+    if (IV && IV.wanted() !== ISO) switchMode(IV.wanted());   // Fase 4: aldea nueva o postal clásica según el guardado ya cargado (o la URL de pruebas)
     layout();
     G.state = 'aldea'; mode = 'walk'; panel = null; fade = null; D.close(); G.Panels.closeAll();
     G.Tree.sync(); G.Save.save();
@@ -440,8 +439,7 @@
   // Margen de cámara bajo el borde sur: con Marlo en el borde andable más al sur, sus pies quedan 20 lóg por encima de la fila de botones (riesgo de PLAN-ALDEA 3.2)
   function hudPadB() { var ca = G.colAnchor(), fy = IV.proj(0, G.AldeaMap.walk.y + G.AldeaMap.walk.h).y - (IV.P.H - G.H); return Math.max(0, Math.ceil(fy - (ca.B - 96 - 20))); }
   function trayRect(i) { var ca = G.colAnchor(); return mirror({ x: ca.R - TRAY_W, y: ca.B - 96 - 12 - TRAY_H - i * (TRAY_H + TRAY_GAP), w: TRAY_W, h: TRAY_H }); }   // opción 0 (la principal) abajo, junto al pulgar
-  if (ISO) D.tray = trayRect;
-  A.isoChips = ISO ? function () { var ca = G.colAnchor(), y = ca.B - 66; return { fire: mirror({ x: ca.L, y: y, w: 236, h: 66 }), reto: mirror({ x: ca.L + 244, y: y, w: 230, h: 66 }) }; } : null;   // chips de racha y reto: donde estaba el PORTAL clásico
+  function isoChips() { var ca = G.colAnchor(), y = ca.B - 66; return { fire: mirror({ x: ca.L, y: y, w: 236, h: 66 }), reto: mirror({ x: ca.L + 244, y: y, w: 230, h: 66 }) }; }   // chips de racha y reto: donde estaba el PORTAL clásico (A.isoChips, solo la aldea nueva)
   function lugRect() { var ca = G.colAnchor(), y0 = ca.T + 76, y1 = ca.B - 96 - 12; return mirror({ x: ca.R - LUG_W, y: y0, w: LUG_W, h: y1 - y0 }); }
   function lugVis() { return Math.max(1, Math.floor(lugRect().h / ROW_H)); }
   function rowRect(k) { var R = lugRect(), j = k - (lug ? lug.scroll : 0); return j < 0 || j >= lugVis() ? null : { x: R.x, y: R.y + j * ROW_H, w: R.w, h: ROW_H }; }
@@ -521,7 +519,7 @@
     return false;
   }
   // Joystick (main.js): en la aldea nueva nace en cualquier parte libre, no solo en la mitad izquierda. p en coordenadas de lienzo.
-  if (ISO) A.joyAt = function (p) { if (!A.joyOK() || lug) return false; return G.column(null, function () { layoutHud(); return !onHud({ x: p.x - (G.colOX || 0), y: p.y }); }); };
+  function joyAt(p) { if (!A.joyOK() || lug) return false; return G.column(null, function () { layoutHud(); return !onHud({ x: p.x - (G.colOX || 0), y: p.y }); }); }   // A.joyAt (solo la aldea nueva; en la postal, null = mitad izquierda)
   function isoInput(click, m, tg) {
     if (lug) { lugUpdate(click, m); return; }
     if (inp.hit('Tab')) portalGo();
@@ -1003,4 +1001,34 @@
   A.goto = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) { M.x = L.x; M.y = L.y + 34; if (ISO) { route = null; lug = null; IV.snap(M.x, M.y); } } };
   A.ints = function () { return ints(); };   // pruebas (Fase 1): interactuables visibles en coordenadas de mundo
   A.talk = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) talk(L); };
+
+  // ------------------------------------------------------------- PLAN-ALDEA Fase 4: aldea nueva por defecto, postal clásica en Ajustes
+  // setMode: velocidad y alcance, estatua y los ganchos que miran otros archivos (A.iso: panels/tree; D.tray: dialog; A.isoChips: reto_ui; A.joyAt: main).
+  function setMode(on) {
+    ISO = !!(IV && on); if (IV) IV.on = ISO;
+    SPEED = ISO ? IV.SPEED : 170; RANGE = ISO ? IV.RANGE : 56;
+    A.iso = ISO ? IV : null;
+    STATUE = ISO ? G.AldeaMap.spots.statue : STATUE_POSTAL;
+    D.tray = ISO ? trayRect : null;
+    A.isoChips = ISO ? isoChips : null;
+    A.joyAt = ISO ? joyAt : null;
+  }
+  // Cambio de aldea: las coordenadas de Marlo son de otro mundo, así que vuelve a su punto de inicio; la postal libera los lienzos del arte nuevo.
+  function switchMode(on) {
+    setMode(on);
+    M.booted = false; M.moving = false; route = null; tapMark = null; lug = null; viaJoy = false; bark = null; near = {}; edgeR = []; worldDrawn = false; collecting = null;
+    if (!ISO) { try { if (window.Assets && Assets.villageIso) Assets.villageIso.free(); } catch (e) { /* arte opcional */ } }
+  }
+  A.classic = function () { return !ISO; };
+  // Ajustes > PARTIDA Y DATOS > "Aldea: NUEVA / CLÁSICA" (village.opt.classic, v13, 0/1). Se aplica al momento (con el panel de Ajustes abierto encima).
+  A.setClassic = function (on) {
+    if (!IV) return;
+    var v = IV.village(); if (!v.opt || typeof v.opt !== 'object' || Array.isArray(v.opt)) v.opt = {};
+    v.opt.classic = on ? 1 : 0; IV.force = null; G.Save.save();
+    if (IV.wanted() === ISO) return;
+    switchMode(IV.wanted()); layout();
+    var st = Lay.spots.marloStart; M.x = st.x; M.y = st.y; M.booted = true;
+    if (ISO) { IV.padB = hudPadB(); if (IV.open(isoCtx())) G.Save.save(); }
+  };
+  setMode(IV && IV.on);
 })();

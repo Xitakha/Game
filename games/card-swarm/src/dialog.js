@@ -21,7 +21,7 @@
     return st;
   };
   D.active = function () { return !!st; };
-  // PLAN-ALDEA Fase 3 (solo la aldea nueva, ?dev=1&aldea=iso): D.tray = function (i) -> rect de la opción i en la bandeja fija abajo a la derecha (la pone aldea.js).
+  // PLAN-ALDEA Fase 3 (solo la aldea nueva, la de por defecto desde la Fase 4): D.tray = function (i) -> rect de la opción i en la bandeja fija abajo a la derecha (la pone aldea.js).
   // Con bandeja: las opciones se ven y se pueden elegir desde el primer carácter, la caja ya no deja hueco para ellas y se aparta de la bandeja, y un toque fuera
   // de la caja y de las opciones cierra el diálogo (como "Adiós"). Sin bandeja (aldea clásica) todo sigue igual.
   D.tray = null;
