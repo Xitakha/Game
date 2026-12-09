@@ -71,12 +71,19 @@
   // Arte de assets_cine3.js (Assets.cine3.epilogue): se usan 5 de sus 6 viñetas (la 1.a, 'victoria', es la victoria in-world de este motor) con duraciones estiradas para casar con la pista cine_epilogo (el fuego prende a los 16 s de pista)
   var AM = DT.end - 4200, SEG = [['apagado', 800, 9000], ['brasa', 9000, 21000], ['renace', 21000, 26000], ['reunidos', 26000, AM], ['amanecer', AM, AM + 6000]];
   var EP_LEN = Math.max(T_FIRE + 21800, AM + 6200);
+  // PLAN-ALDEA decisión 6: el amanecer final enseña la aldea NUEVA (vista inclinada, Assets.cine3.dawnIso) salvo si el jugador eligió la postal clásica en Ajustes
+  // (village.opt.classic, G.AldeaIso.wanted()); sin el núcleo o el arte, o si falla, la viñeta 'amanecer' de siempre. Mismo tramo, textos, audio y duración.
+  function isoDawn() { var IV = G.AldeaIso; return !!(IV && IV.wanted && IV.wanted() && art3('dawnIso')); }
+  function dawnOpts(p) { return { iv: G.AldeaIso, map: G.AldeaMap, p: p, calm: C.cfg().calm, low: !!(G.Q && G.Q.level === 'baja'), ox: G.colOX || 0, vw: G.colW || G.W, h: G.H }; }
+  var isoPre = 0;   // el arte del amanecer en la aldea nueva se hornea en el negro inicial ("Cenizar se apaga..."): el tirón (~80 ms) no se ve
   function epArt(c, t) {
     var A3 = art3('epilogue'); if (!A3) return false;
+    if (!isoPre && t > 900 && t < 1000 && isoDawn()) { isoPre = 1; try { Assets.cine3.dawnPreload(c, dawnOpts(0)); } catch (eP) { /* arte */ } }
     for (var i = 0; i < SEG.length; i++) {
       var sg = SEG[i]; if (t >= sg[1] && (t < sg[2] || i === SEG.length - 1)) {
         var p = cl((t - sg[1]) / (sg[2] - sg[1]), 0, 1), nx = SEG[i + 1];
-        if (nx && !SEG[i].pre && sg[2] - t < 1800) { SEG[i].pre = 1; try { Assets.cine3.preload(nx[0], W, H, { calm: C.cfg().calm }); } catch (e0) { /* arte */ } }
+        if (nx && !SEG[i].pre && sg[2] - t < 1800) { SEG[i].pre = 1; try { if (nx[0] === 'amanecer' && isoDawn()) { if (!isoPre) Assets.cine3.dawnPreload(c, dawnOpts(0)); isoPre = 1; } else Assets.cine3.preload(nx[0], W, H, { calm: C.cfg().calm }); } catch (e0) { /* arte */ } }
+        if (sg[0] === 'amanecer' && isoDawn()) { try { if (Assets.cine3.dawnIso(c, p * Assets.cine3.dawnDur, dawnOpts(p))) return true; } catch (e1) { /* reserva: la postal */ } }
         try { return A3(sg[0], c, W, H, p * (Assets.cine3.dur ? Assets.cine3.dur(sg[0]) : 6000), { p: p, calm: C.cfg().calm, bars: 0, vignette: false }) !== false; } catch (e) { return false; }
       }
     }
@@ -186,10 +193,10 @@
   function markCredits() { var S = G.Save.data; if (S.cine) S.cine.creditsSeen = true; G.Save.save(); }
   /* opts: { replay (galería: saltable, no escribe en el guardado), returnState, onEnd() } */
   En.playEpilogue = function (opts, then) {
-    opts = opts || {}; var first = !opts.replay; EPILOGUE.dlgTop = !art3('epilogue');   // con el arte el diálogo va en la franja inferior; sin él, arriba (la reserva ocupa el suelo)
+    opts = opts || {}; var first = !opts.replay; EPILOGUE.dlgTop = !art3('epilogue'); SEG.forEach(function (sg) { sg.pre = 0; }); isoPre = 0;   // con el arte el diálogo va en la franja inferior; sin él, arriba (la reserva ocupa el suelo). Precargas de nuevo en cada reproducción (galería)
     var ok = C.play(EPILOGUE, { mode: 'full', first: first, skippable: !first, calm: C.cfg().calm, returnState: opts.returnState || 'gameover', stopMusic: false,
       onSkip: function () { C.snd3('stop'); try { Assets.music.stop(); } catch (e) { /* audio */ } },
-      onEnd: function (r) { try { Assets.cine3.free(); } catch (e) { /* arte */ } if (!opts.replay && (r === 'end' || r === 'skip')) markEpilogue(); if (then) then(r); } });
+      onEnd: function (r) { try { Assets.cine3.free(); if (Assets.villageIso && Assets.villageIso.free) Assets.villageIso.free(); } catch (e) { /* arte (la aldea vuelve a hornear lo suyo al abrirse) */ } if (!opts.replay && (r === 'end' || r === 'skip')) markEpilogue(); if (then) then(r); } });
     return ok;
   };
   En.playCredits = function (opts, then) {

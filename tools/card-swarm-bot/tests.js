@@ -1825,6 +1825,32 @@ async function cine3(b) {
     G.Ending.playCredits({ replay: true, returnState: 'aldea' }, () => { done++; }); o.idc = G.Cine.info().id; for (let i = 0; i < 200; i++) G.step(); G.Cine.skip(); o.done2 = done; o.same = before === JSON.stringify(G.Save.data.cine); return o; });
   ok(gl.id0 === 'epilogue' && !gl.lock0 && gl.id1 === 'credits' && gl.done === 1 && gl.idc === 'credits' && gl.done2 === 2 && gl.same, 'galeria: epilogo (saltable) -> creditos (saltables tras 3 s); no escribe en el guardado');
   await done(pg, 'aldea-galeria');
+  // 7. PLAN-ALDEA decisión 6: el amanecer final se dibuja sobre la aldea NUEVA (Assets.cine3.dawnIso) salvo con la postal clásica elegida en Ajustes;
+  //    no consume G.rng, no escribe en el guardado, deja la cámara de la aldea como estaba y suelta los lienzos al terminar el epílogo
+  pg = await mk(b, 'reset=1&cine=0&speed=0');
+  const dw = await E(pg, () => {
+    const S = G.Save.data, ids = G.Save.BOSSES, IV = G.AldeaIso, C3 = Assets.cine3, o = {}; S.bossKills = {}; ids.forEach(k => S.bossKills[k] = 1); IV.village();
+    const cv = document.createElement('canvas'); cv.width = 1688; cv.height = 780; const c = cv.getContext('2d');
+    let rn = 0; const rng0 = G.rng; G.rng = function () { rn++; return rng0.apply(this, arguments); };
+    const cam0 = JSON.stringify(IV.cam), sv0 = JSON.stringify(S); o.ok = []; o.px = [];
+    for (const [p, calm, low] of [[0, false, false], [0.3, false, false], [0.6, true, false], [1, false, true]]) {
+      c.setTransform(1688 / 1168, 0, 0, 780 / 540, 0, 0); c.clearRect(0, 0, 1168, 540);
+      o.ok.push(C3.dawnIso(c, p * C3.dawnDur, { iv: IV, map: G.AldeaMap, p, calm, low, ox: 0, vw: 1168, h: 540 }));
+      const d = c.getImageData(844, 300, 1, 1).data; o.px.push(d[3]);
+    }
+    o.cam = JSON.stringify(IV.cam) === cam0; o.save = JSON.stringify(S) === sv0;
+    // dentro del epílogo: iso por defecto, postal con el ajuste (se espía qué arte pinta el tramo 'amanecer')
+    const spy = { iso: 0, post: 0 }, dI = C3.dawnIso, ep = C3.epilogue; C3.dawnIso = function () { spy.iso++; return dI.apply(this, arguments); }; C3.epilogue = function (id) { if (id === 'amanecer') spy.post++; return ep.apply(this, arguments); };
+    const main = document.getElementById('game').getContext('2d'), run = () => { G.Cine.off = false; G.Ending.playEpilogue({ replay: true, returnState: 'aldea' }); G.state = 'cine'; let n = 0; while (G.Cine.info() && G.Cine.info().t < 43500 && n++ < 6000) G.step(); main.setTransform(G.rs || 1, 0, 0, G.rs || 1, 0, 0); G.column(main, () => G.Cine.draw(main)); const r = { iso: spy.iso, post: spy.post }; spy.iso = spy.post = 0; return r; };
+    o.def = run(); o.mem = Assets.villageIso.mem().canvases; G.Cine.skip(); for (let i = 0; i < 5; i++) G.step(); o.freed = Assets.villageIso.mem().canvases; if (G.Cine.active()) G.Cine.skip();
+    G.Aldea.setClassic(true); o.cls = run(); G.Cine.skip(); if (G.Cine.active()) G.Cine.skip(); G.Aldea.setClassic(false);
+    C3.dawnIso = dI; C3.epilogue = ep; G.rng = rng0; o.rn = rn; return o;
+  });
+  ok(dw.ok.every(Boolean) && dw.px.every(a => a === 255), 'amanecer en la aldea nueva: dawnIso pinta noche, alba, día, calma y BAJA (' + JSON.stringify(dw.ok) + ')');
+  ok(dw.rn === 0 && dw.cam && dw.save, 'amanecer en la aldea nueva: sin G.rng (' + dw.rn + '), cámara de la aldea intacta y guardado sin tocar');
+  ok(dw.def.iso > 0 && dw.def.post === 0 && dw.cls.iso === 0 && dw.cls.post > 0, 'el epílogo usa la aldea nueva por defecto y la viñeta postal con "Aldea: CLÁSICA" (' + JSON.stringify([dw.def, dw.cls]) + ')');
+  ok(dw.mem > 0 && dw.freed === 0, 'los lienzos del amanecer se sueltan al terminar el epílogo (' + dw.mem + ' -> ' + dw.freed + ')');
+  await done(pg, 'amanecer-iso');
 }
 
 // ---------------------------------------------------------------- Cinematicas v9 fase 2: entradas de jefe

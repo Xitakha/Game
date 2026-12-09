@@ -3,7 +3,9 @@
  * parallax), PANTALLA DE CREDITOS (Xitakha Studio + el equipo) y sistema de ALDEA RECONSTRUIDA por nivel 0..6 (un overlay sobre Assets.drawVillage).
  * Tono: cuento junto al fuego OSCURO con esperanza al final. Todo procedural (canvas 2D), sin librerias; fondos en capas cacheadas (LRU de 2 escenas,
  * recorte vertical y baja resolucion en las lejanas) y luces/fuego/personajes en vivo. Contrato: ASSETS_API.md ("Cinematicas v9 - epilogo, creditos y aldea").
- * Cargar DESPUES de assets.js, assets_village.js y assets_armor.js (Carapa); opcional assets_cine.js (logo SWARM HAND). Seguro: nunca lanza y no toca G ni el DOM.
+ * Cargar DESPUES de assets.js, assets_village.js y assets_armor.js (Carapa); opcional assets_cine.js (logo SWARM HAND). Seguro: nunca lanza y no toca G ni el DOM
+ * (salvo dawnIso, el amanecer sobre la aldea nueva: recibe el núcleo G.AldeaIso por opts y usa Assets.villageIso, que lee G; solo mueve la cámara de la
+ * aldea mientras dibuja y la deja como estaba; nunca G.rng ni el guardado).
  */
 (function () {
   'use strict';
@@ -419,6 +421,119 @@
     }
   };
 
+  // ---- 6b. AMANECER EN LA ALDEA NUEVA (vista inclinada, PLAN-ALDEA decisión 6). La aldea es la de Assets.villageIso (mismos edificios, plazas, parcelas y
+  // mejoras: aquí no se dibuja ni un edificio), con nivel 6, la estatua del Hogar y cada parcela de jefe vencido terminada (o.st de drawWorld: solo lectura,
+  // no escribe en el guardado). La aldea se pinta DE DÍA (sus lienzos horneados) y la noche es el velo de Assets.villageIso.nightVeil (las mismas luces que el
+  // horneado de noche), que el primer sol barre de derecha a izquierda; al pasar la luz, cada amigo se vuelve hacia el sol, salta y suelta un emote.
+  // Reparto del guion (ending.js): Marlo, Lanudo, Carapa, Vesper, Castaña, Rufo, Grum y Ulalume, en corro en la plaza entre la hoguera y la estatua.
+  // Coste (dawnIso, 844x390 DPR 2): drawWorld de día + 2 copias escaladas del velo (lienzo de 1/4, o 1/6 en BAJA) + 2 rellenos con degradado + 9 personajes.
+  // Reducir destellos (calm): sin saltos, sin vaivén de emotes ni de rayos y sin pétalos (los quita drawWorld). BAJA: velo a 1/6 y sin rayos de sol.
+  var DAWN_DUR = 6000, DAWN = { tmp: null, at: -1, tw: 0 };
+  // [id, dx, dy, emote] respecto a la hoguera (mundo). emote: 0 corazón, 3 nota, 6 destello (sprite 'emote' de assets_village.js)
+  var DAWN_CAST = [['grum', -144, 40, 3], ['lanudo', -44, 64, 3], ['carapa', -176, 112, 0], ['castana', -94, 144, 0], ['ulalume', 212, 40, 6], ['vesper', 268, 90, 3], ['rufo', 320, 144, 0]];
+  var DAWN_MARLO = [52, 112];   // delante, a la izquierda de la estatua del Hogar (spots.statue), mirando al sol
+  function dawnFront(p) { return lerp(1760, 640, clamp((p - 0.2) / 0.42, 0, 1)); }   // x de mundo de la línea de luz (de este a oeste)
+  function dawnIso(c, t, o) {
+    var IV = o.iv, MAP = o.map, VI = A.villageIso;
+    if (!IV || !MAP || !VI || !VI.drawWorld || !VI.nightVeil || !IV.P || IV.P.name !== 'inclinada') return false;
+    var dur = o.dur || DAWN_DUR, p = o.p != null ? clamp(o.p, 0, 1) : clamp(t / dur, 0, 1), lt = p * dur, calm = !!o.calm, lo = !!o.low, vw = o.vw || 960, vh = o.h || VH, ox = o.ox || 0;
+    var bf = MAP.spots.bonfire, sp = MAP.spots.statue, bs = IV.proj(bf.x, bf.y), cam = IV.cam, keep = { x: cam.x, y: cam.y }, i;
+    // estado que se enseña: aldea completa (nivel 6, estatua) y las parcelas de los jefes vencidos ya terminadas
+    var st = { level: 6, statue: true, plots: MAP.plots.map(function (q) { return IV.plotState(q) > 0 ? 2 : 0; }) };
+    // cámara: un travelling lento hacia la plaza (de la hoguera y el Archivo al corro)
+    var cu = sm(0, 1, p);
+    cam.x = Math.round(bs.x + lerp(-70, 40, cu) - vw / 2); cam.y = Math.round(bs.y + lerp(-16, 40, cu) - vh / 2); IV.clampCam();
+    var CP = IV.camPx(), now = 40000 + lt, ok = false;
+    c.save(); c.translate(-ox, 0);
+    try {
+      var statue = { x: sp.x, y: sp.y, draw: function (g, q) { A.drawHearthStatue(g, Math.round(q.x), Math.round(q.y), now, { lit: 5, final: true }); } };   // la estatua va con el mundo (ordenada con el Mercado)
+      ok = VI.drawWorld(c, IV, { now: now, time: 'dia', npcs: [], actors: A.drawHearthStatue ? [statue] : [], calm: calm, st: st });
+      if (ok) {
+        // Toda la luz (noche, alba y sol) se compone en UN lienzo a 1/3 de la resolución de dispositivo (1/4 en BAJA) y se copia con una sola pasada sin
+        // suavizado (los degradados son suaves: no se notan los bloques de 3 px). Así cuesta lo que una copia a pantalla completa, no cinco.
+        var TMf = c.getTransform(), dq = lo ? 4 : 3, tw = Math.ceil(c.canvas.width / dq), th = Math.ceil(c.canvas.height / dq), kq = TMf.a / dq;
+        if (!DAWN.tmp || DAWN.tmp.width !== tw || DAWN.tmp.height !== th) { DAWN.tmp = mk(tw, th); DAWN.at = -1; }
+        var night = 1 - sm(0.24, 0.7, p), fxw = dawnFront(p) - CP.x;   // fxw: x de pantalla de la línea de luz
+        // la luz se recompone a 20 fps (15 en BAJA): la línea avanza ~7 lóg por fotograma y la cámara < 1, no se nota; la copia sí va a 60
+        if (!(DAWN.at >= 0 && lt >= DAWN.at && lt - DAWN.at < (lo ? 66 : 50) && DAWN.tw === tw)) {
+          DAWN.at = lt; DAWN.tw = tw;
+          var g = DAWN.tmp.getContext('2d', { willReadFrequently: true });   // lienzo en CPU: se sube una vez por recomposición
+          g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.clearRect(0, 0, tw, th);
+          g.setTransform(kq, 0, 0, TMf.d / dq, TMf.e / dq, TMf.f / dq);   // las mismas coordenadas lógicas que c
+          // 1. noche: velo de la aldea (huecos y calor de cada luz) barrido por la línea del alba, que entra inclinada desde la esquina del sol
+          if (p < 0.68) {
+            var NV = VI.nightVeil(IV, { st: st, s: lo ? 1 / 6 : 0.25, a: 0.74, warm: 0.2 });
+            var vx1 = Math.min(vw, fxw + 150 + vh * 0.65 + 2);   // a la derecha la línea ya lo ha borrado todo (en cualquier y de la pantalla): ni se copia ni se borra
+            if (vx1 > 0) {
+              g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect(0, 0, Math.min(tw, Math.ceil(vx1 * kq + TMf.e / dq)), th); g.clip(); g.setTransform(kq, 0, 0, TMf.d / dq, TMf.e / dq, TMf.f / dq);   // recorte a píxel entero: sin borde
+              g.imageSmoothingEnabled = true; g.drawImage(NV.veil, -CP.x, -CP.y, NV.veil.width / NV.s, NV.veil.height / NV.s);
+              if (fxw - 150 < vw) {
+                var mg = g.createLinearGradient(fxw + 150, 0, fxw - 150, 195); mg.addColorStop(0, 'rgba(0,0,0,1)'); mg.addColorStop(1, 'rgba(0,0,0,0)');
+                g.globalCompositeOperation = 'destination-out'; g.fillStyle = mg; g.fillRect(Math.max(0, fxw - 150 - vh * 0.45), 0, vw, vh);   // a la izquierda, alfa 0: no borra g.globalCompositeOperation = 'source-over';
+              }
+              g.restore();
+            }
+          }
+          var bq = IV.toScreen(bf.x, bf.y), sq = IV.toScreen(sp.x, sp.y);
+          if (night > 0.01) { glow(g, '255,170,80', bq.x, bq.y - 34, 150, (0.3 + (calm ? 0 : 0.04 * Math.sin(lt / 240))) * night); glow(g, '255,214,140', sq.x, sq.y - 60, 90, 0.26 * night); }   // la hoguera y las seis llamas de la estatua mandan de noche
+          // 2. alba: la primera luz (banda cálida en la línea) y, tras ella, la luz cálida de la mañana que se queda
+          var alba = sm(0.16, 0.3, p), warmEnd = 0.5 + 0.5 * (1 - sm(0.62, 1, p));
+          if (alba > 0.01) {
+            var wg = g.createLinearGradient(fxw - 320, vh * 0.4, fxw + 420, vh * 0.1);
+            wg.addColorStop(0, 'rgba(255,170,110,0)'); wg.addColorStop(0.42, 'rgba(255,200,130,0.3)'); wg.addColorStop(0.62, 'rgba(255,176,116,0.15)'); wg.addColorStop(1, 'rgba(255,186,124,0.11)');
+            var wx0 = clamp(fxw - 380, 0, vw); g.globalAlpha = alba * warmEnd; g.fillStyle = wg; g.fillRect(wx0, 0, vw - wx0, vh); g.globalAlpha = 1;   // a la izquierda de la banda es transparente
+          }
+          // 3. el sol asoma por la esquina de arriba a la derecha (halo y rayos lentos; BAJA sin rayos, calma sin vaivén)
+          var sun = sm(0.14, 0.75, p), sxs = vw + 30, sys = -50, SR = vh * 0.95;
+          if (sun > 0.01) {
+            var sg2 = g.createRadialGradient(sxs, sys, 0, sxs, sys, SR); sg2.addColorStop(0, 'rgba(255,248,226,' + (0.9 * sun).toFixed(3) + ')'); sg2.addColorStop(0.22, 'rgba(255,220,160,' + (0.5 * sun).toFixed(3) + ')'); sg2.addColorStop(0.6, 'rgba(255,196,130,' + (0.14 * sun).toFixed(3) + ')'); sg2.addColorStop(1, 'rgba(255,190,120,0)');
+            g.fillStyle = sg2; g.fillRect(sxs - SR, 0, SR, sys + SR);
+            if (!lo) {
+              g.globalAlpha = 0.09 * sun; g.fillStyle = 'rgb(255,222,160)';
+              for (i = 0; i < 5; i++) { var ra = 2.2 + i * 0.2 + (calm ? 0 : Math.sin(lt / 2600 + i) * 0.025), RL = vw * 1.3; g.beginPath(); g.moveTo(sxs, sys); g.lineTo(sxs + Math.cos(ra) * RL, sys + Math.sin(ra) * RL); g.lineTo(sxs + Math.cos(ra + 0.06) * RL, sys + Math.sin(ra + 0.06) * RL); g.closePath(); g.fill(); }
+              g.globalAlpha = 1;
+            }
+          }
+        }
+        c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.imageSmoothingEnabled = false; c.drawImage(DAWN.tmp, 0, 0, tw * dq, th * dq); c.restore();
+        // 4. personajes y Marlo (encima de la luz: se leen siempre), ordenados por los pies
+        var who = [], fwx = dawnFront(p);
+        DAWN_CAST.forEach(function (w, k) {
+          var x = bf.x + w[1], y = bf.y + w[2];
+          who.push({ y: y, d: function () {
+            var q = IV.toScreen(x, y), u = (1760 - x) / (1760 - 640), tr = (0.2 + 0.42 * clamp(u, 0, 1)) * dur + 120, since = lt - tr, lit = fwx < x;   // reacciona cuando le llega la luz
+            var an = 'idle', flip = x > bf.x, hop = 0;
+            if (lit) { flip = false; an = since < 2600 ? 'happy' : (w[0] === 'lanudo' ? 'talk' : (Math.floor((lt + k * 700) / 1400) % 2 ? 'happy' : 'idle')); if (!calm && since > 0 && since < 360) hop = Math.sin(since / 360 * Math.PI) * 7; }
+            var X = Math.round(q.x), Y = Math.round(q.y - hop);
+            try { if (w[0] === 'carapa') A.drawCarapa(c, X, Y, now, { anim: an === 'talk' ? 'talk' : an, flip: flip }); else A.drawNPC(c, w[0], X, Y, now, { anim: an, flip: flip, tOff: k * 530 }); } catch (e2) { /* arte */ }
+            if (lit && since < 2400) dawnEmote(c, X, Math.round(q.y), w[3], since, calm);
+          } });
+        });
+        var mx = bf.x + DAWN_MARLO[0], my = bf.y + DAWN_MARLO[1];
+        who.push({ y: my, d: function () {
+          var q = IV.toScreen(mx, my), X = Math.round(q.x), Y = Math.round(q.y), K = 1.3, fr = null, sh = null, b = heart(lt, calm);
+          try { fr = A.animFrame('player', 'idle', lt); sh = A.sprite('shadow', 0); } catch (e3) { fr = null; }
+          if (sh) { c.globalAlpha = 0.6; c.drawImage(sh, Math.round(X - sh.width * K / 2), Math.round(Y - sh.height * K / 2), sh.width * K, sh.height * K); c.globalAlpha = 1; }
+          if (fr) { c.save(); c.translate(X, Math.round(Y - 14 * K)); c.scale(K, K); c.drawImage(fr, -fr.width / 2, -fr.height / 2); c.restore(); }
+          glow(c, '255,176,70', X - 8 * K, Y - 14 * K - 6 * K, 16 * (0.8 + 0.4 * b), 0.55 * b); glow(c, '255,230,150', X - 8 * K, Y - 20 * K, 5, 0.5 * b);   // la brasa mansa de la bufanda
+          var ms = lt - 0.72 * dur; if (ms > 0 && ms < 2400) dawnEmote(c, X - 38, Y + 38, 0, ms, calm);   // al final, todos le miran: un corazón sobre su cabeza
+        } });
+        who.sort(function (a, b) { return a.y - b.y; });
+        for (i = 0; i < who.length; i++) { c.save(); who[i].d(); c.restore(); }
+        // 5. entrada desde el negro (corte desde "Reunidos junto al fuego")
+        var fin = 1 - sm(0, 0.07, p); if (fin > 0.003) { c.globalAlpha = fin; c.fillStyle = '#040206'; c.fillRect(0, 0, vw, vh); c.globalAlpha = 1; }
+      }
+    } finally { c.restore(); cam.x = keep.x; cam.y = keep.y; IV.clampCam(); }
+    return ok;
+  }
+  function dawnEmote(c, x, y, fr, since, calm) {   // emote como los de la aldea (sprite 'emote' 32x32), sobre la cabeza
+    var a = Math.min(1, since / 200, (2400 - since) / 500), by = calm ? -10 : Math.sin(since / 250 + x) * 3 - Math.min(10, since / 40), cv = null;
+    if (a <= 0) return;
+    try { cv = A.sprite('emote', fr); } catch (e) { cv = null; }
+    if (!cv) return;
+    c.save(); c.globalAlpha = clamp(a, 0, 1); c.drawImage(cv, Math.round(x + 22), Math.round(y - 106 + by)); c.restore();
+  }
+
   // ================================================================== ALDEA RECONSTRUIDA (overlay sobre drawVillage, coords 960x540)
   var FL = (function () { var r = rng(404), a = [], i; for (i = 0; i < 36; i++) { var x, y; if (i % 3 === 0) { x = 30 + r() * 900; y = 486 + r() * 20; } else if (i % 3 === 1) { x = 20 + r() * 920; y = 324 + r() * 26; } else { x = 40 + r() * 880; y = 456 + r() * 30; } a.push({ x: x, y: y, c: ['#ff7aa0', '#ffd23a', '#fff0f0', '#9ad0ff', '#ff9a3c'][i % 5], s: 0.8 + r() * 0.7, ph: r() * 6 }); } return a; })();
   var FL_N = [0, 8, 8, 20, 20, 30, 36], FL_LV = [0, 1, 1, 3, 3, 5, 6];
@@ -691,8 +806,19 @@
     logo: function (ctx, cx, cy, w, t, opts) { opts = opts || {}; try { xitakhaLogo(ctx, cx, cy, w, t || 0, !!opts.calm, opts.p); return true; } catch (e) { return false; } },
     villageRebuild: function (ctx, level, t, opts) { try { ctx.save(); var r = villageRebuild(ctx, level, t, opts); ctx.restore(); return r; } catch (e) { if (window.console) console.warn('assets_cine3.villageRebuild', e); try { ctx.restore(); } catch (x) { /* */ } return false; } },
     villageNpcs: function (level, t) { try { return villageNpcs(level, t); } catch (e) { return {}; } },
+    // Amanecer final sobre la aldea nueva (vista inclinada). ctx dentro de G.column (como el resto del epílogo); t = ms de la viñeta (0..dawnDur).
+    // opts = { iv: G.AldeaIso, map: G.AldeaMap, p, calm, low (calidad BAJA), ox: G.colOX, vw: ancho del lienzo lógico (G.colW), h: G.H }.
+    // Pinta TODO el ancho del lienzo (no solo la columna de 960). Devuelve false (y no pinta nada) si falta el núcleo o el arte, o con la proyección de rombo:
+    // entonces se usa la viñeta 'amanecer' de siempre (la postal). Mueve la cámara de la aldea solo mientras dibuja (la deja como estaba).
+    dawnIso: function (ctx, t, opts) { try { return dawnIso(ctx, t || 0, opts || {}); } catch (e) { if (window.console) console.warn('assets_cine3.dawnIso', e); return false; } },
+    // Hornea antes de tiempo lo que pinta dawnIso (suelo de día, sprites y velo) en un lienzo de 8x8 con la escala de ctx: el corte no tiene tirón.
+    dawnPreload: function (ctx, opts) {
+      try { var T = ctx.getTransform(), cv = mk(8, 8), g = cv.getContext('2d'), o = {}, k; for (k in (opts || {})) o[k] = opts[k];
+        g.setTransform(T.a, 0, 0, T.d, 0, 0); o.p = 0.3; dawnIso(g, 0, o); o.p = 1; dawnIso(g, 0, o); return true; } catch (e) { return false; }
+    },
+    dawnDur: DAWN_DUR,
     maxLevel: 6,
-    free: function () { CACHE.length = 0; GR = {}; GRN = 0; CBG = {}; VRC = { key: '', m: {} }; }
+    free: function () { CACHE.length = 0; GR = {}; GRN = 0; CBG = {}; VRC = { key: '', m: {} }; DAWN.tmp = null; DAWN.at = -1; }
   };
   C3.villageRebuildLevels = ['Rescoldo (sin jefes)', 'Pastor: tejados nuevos y flores', 'Karceron: brasero que crece', 'Letea: farolillos y macetas', 'Yarlak: estandartes y chimenea', 'Melaria: aldeanos animados', 'Cenizar: aldea completa'];
 })();

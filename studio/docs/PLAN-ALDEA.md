@@ -230,9 +230,17 @@ CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine`/`daily` debe 
 - **Riesgos y pendientes**:
   1. La postal clásica sigue costando lo de siempre (p95 20-34 ms en ALTA en esta máquina): quien la elija en Ajustes vuelve al coste de antes.
   2. Cifras de navegador sin pantalla; falta el teléfono de referencia.
-  3. La cinemática del amanecer final sigue dibujando la postal (decisión 6 del dueño pendiente).
+  3. ~~La cinemática del amanecer final sigue dibujando la postal~~: hecho en 3.6 (2026-12-09).
   4. Con `?dev=1&aldea=...` el forzado manda sobre el ajuste hasta que se toca el botón (solo pruebas).
   5. Siguen pendientes de la Fase 3: pulsación larga, mano "Toca a Lanudo", latido de PORTAL, máximo de 1 parcela anunciada y ficha de parcela.
+
+### 3.6 Amanecer final en la aldea nueva (decisión 6; 2026-12-09, director de arte)
+- **Qué cambia**: el último tramo del epílogo (6 s tras "Reunidos junto al fuego") enseña la aldea NUEVA amaneciendo: `Assets.cine3.dawnIso` (assets_cine3.js) llama a `Assets.villageIso.drawWorld` de día con la aldea completa (nivel 6, estatua del Hogar, cada parcela de jefe vencido terminada; por `o.st`, sin escribir en el guardado) y pone encima la noche (`Assets.villageIso.nightVeil`: el velo con las mismas luces del horneado de noche) que una línea de luz barre de este a oeste; detrás, luz cálida del alba que se queda suave de día, y el sol con 5 rayos por la esquina de arriba a la derecha. Los ocho del guion (Marlo, Lanudo, Carapa, Vesper, Castaña, Rufo, Grum, Ulalume) en corro en la plaza; al llegarles la luz se vuelven al sol, saltan y sueltan un emote; al final, un corazón sobre Marlo. Pinta todo el ancho del lienzo (antes, la columna de 960 con franjas).
+- **Lo que no cambia**: guion, textos ("Amanece en Rescoldo."), diálogos, duración (tramo de 6 s; epílogo 47,3 s), audio, barras, salto y ganchos de `ending.js` (`playEpilogue`, `markEpilogue`, `En.dawn`). La postal elegida en Ajustes ("Aldea: CLÁSICA", `village.opt.classic`) o `?dev=1&aldea=clasica` sigue con la viñeta `amanecer` de siempre; también si falta el arte o con la proyección de rombo.
+- **Precarga y memoria**: `ending.js` hornea el arte (`dawnPreload`) en el negro inicial "Cenizar se apaga..." (el fotograma de 70-120 ms no se ve) y lo suelta al terminar el epílogo (`cine3.free()` + `villageIso.free()`; la aldea vuelve a hornear lo suyo al abrirse). Lienzos durante el tramo: ALTA 7,2 MB + 0,6 MB del lienzo de luz = 7,8 MB (<= 9); BAJA 2,6 + 0,2 = 2,8 MB (<= 3,5).
+- **Coste** (`node tools/card-swarm-bot/amanecer_perf.js <url>`, headless 844x390 DPR 2, fotograma completo del estado `cine` con vaciado, 360 fotogramas): ver la tabla del informe; resumen: ALTA media ~5-6 ms, p95 ~7-9 ms (la aldea sola, `aldea_perf_f4.js`, daba en esta máquina en ese momento 4,0-4,5 / 5,4-6,0, más lenta que las cifras de 3.5); BAJA ~4,7 / 6-7 ms. La viñeta postal anterior: ALTA 25-32 / 34-42 ms, BAJA 12-13 / 16-17 ms. Toda la luz se compone en un lienzo a 1/3 de resolución de dispositivo (1/4 en BAJA) recompuesto a 20 fps (15 en BAJA) y se copia sin suavizado en una sola pasada.
+- **Pruebas**: grupo `cine` +4 comprobaciones ("amanecer en la aldea nueva": pinta noche, alba, día, calma y BAJA; sin `G.rng`, cámara de la aldea intacta, guardado sin tocar; iso por defecto y postal con el ajuste; lienzos soltados al terminar).
+- **Capturas** (844x390 DPR 2): `studio/docs/capturas-amanecer-iso/` (antes, después en noche/alba/día, BAJA, calma, postal clásica y 1280x720).
 
 ## 4. Criterios de aceptación (resumen)
 - Salir a jugar al empezar la sesión: 2 toques. Comprar a Rufo: 4. Forjar: 5. Entregar encargo: 2. Reto diario: 3.

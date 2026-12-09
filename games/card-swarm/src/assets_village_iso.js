@@ -226,14 +226,23 @@
     var T = tintOf(ST.time); if (!T) return;
     var P = IVr.P, sw = Math.ceil(rw * GS), sh = Math.ceil(rh * GS), tmp = mk(sw, sh), t = tmp.getContext('2d'), i;
     t.fillStyle = rgba(T, T[3]); t.fillRect(0, 0, sw, sh);
-    t.setTransform(P.a * GS, P.c * GS, P.b * GS, P.d * GS, (P.ox - rx) * GS, (P.oy - ry) * GS);
-    t.globalCompositeOperation = 'destination-out';
-    for (i = 0; i < LIGHTS.length; i++) { var L = LIGHTS[i], gr = t.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r); gr.addColorStop(0, 'rgba(0,0,0,' + (L.s * 0.92).toFixed(3) + ')'); gr.addColorStop(0.5, 'rgba(0,0,0,' + (L.s * 0.5).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = gr; t.fillRect(L.x - L.r, L.y - L.r, L.r * 2, L.r * 2); }
+    veilHoles(t, GS, (P.ox - rx) * GS, (P.oy - ry) * GS);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(tmp, Math.floor(rx * GS), Math.floor(ry * GS)); g.restore();
     g.save(); g.setTransform(GS, 0, 0, GS, 0, 0); g.beginPath(); g.rect(rx, ry, rw, rh); g.clip();
-    g.setTransform(P.a * GS, P.c * GS, P.b * GS, P.d * GS, P.ox * GS, P.oy * GS); g.globalCompositeOperation = 'lighter';
-    for (i = 0; i < LIGHTS.length; i++) { var M = LIGHTS[i], g2 = g.createRadialGradient(M.x, M.y, 0, M.x, M.y, M.r * 0.6); g2.addColorStop(0, 'rgba(' + M.c[0] + ',' + M.c[1] + ',' + M.c[2] + ',' + (0.16 * M.s).toFixed(3) + ')'); g2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = g2; g.fillRect(M.x - M.r, M.y - M.r, M.r * 2, M.r * 2); }
+    g.setTransform(P.a * GS, P.c * GS, P.b * GS, P.d * GS, P.ox * GS, P.oy * GS); warmLights(g, 0.16);
     g.restore();
+  }
+  // huecos del velo en cada luz (t ya pintado con el velo; matriz del mundo a escala sc con desplazamiento ox, oy en px del lienzo t)
+  function veilHoles(t, sc, ox, oy) {
+    var P = IVr.P, i;
+    t.setTransform(P.a * sc, P.c * sc, P.b * sc, P.d * sc, ox, oy);
+    t.globalCompositeOperation = 'destination-out';
+    for (i = 0; i < LIGHTS.length; i++) { var L = LIGHTS[i], gr = t.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r); gr.addColorStop(0, 'rgba(0,0,0,' + (L.s * 0.92).toFixed(3) + ')'); gr.addColorStop(0.5, 'rgba(0,0,0,' + (L.s * 0.5).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = gr; t.fillRect(L.x - L.r, L.y - L.r, L.r * 2, L.r * 2); }
+  }
+  // calor aditivo de cada luz (g con la matriz del mundo ya puesta); k = alfa del centro por unidad de fuerza de la luz
+  function warmLights(g, k, op) {
+    g.globalCompositeOperation = op || 'lighter';
+    for (var i = 0; i < LIGHTS.length; i++) { var M = LIGHTS[i], g2 = g.createRadialGradient(M.x, M.y, 0, M.x, M.y, M.r * 0.6); g2.addColorStop(0, 'rgba(' + M.c[0] + ',' + M.c[1] + ',' + M.c[2] + ',' + (k * M.s).toFixed(3) + ')'); g2.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = g2; g.fillRect(M.x - M.r, M.y - M.r, M.r * 2, M.r * 2); }
   }
   function ensureGround() {
     var key = groundKey();
@@ -633,6 +642,14 @@
   function halo(c, x, y, r, a) { c.globalCompositeOperation = 'lighter'; c.globalAlpha = a; c.drawImage(glowSprite(), x - r, y - r * 0.7, r * 2, r * 1.4); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; }
   function smoke(c, x, y, t, n, a) { for (var i = 0; i < n; i++) { var u = ((t / 3400) + i / n) % 1; c.fillStyle = 'rgba(200,190,210,' + (a * (1 - u)).toFixed(3) + ')'; c.beginPath(); c.arc(x + Math.sin(u * 5 + i) * 8 + u * 14, y - u * 80, 5 + u * 11, 0, TAU); c.fill(); } }
 
+  // Estado del arte: el del guardado (IV.artState()) con, si se da, o.st encima (solo lectura: la cinemática del amanecer pide { level, statue, plots }
+  // para enseñar la aldea terminada sin escribir en el guardado). Los campos de o.st sustituyen a los del estado; los demás se quedan.
+  function artOf(IV, o) {
+    var s = IV.artState(), k;
+    if (o && o.st) for (k in o.st) if (Object.prototype.hasOwnProperty.call(o.st, k)) s[k] = o.st[k];
+    return s;
+  }
+
   // ================================================================ DIBUJO DEL MUNDO (por fotograma)
   // c en coordenadas de LIENZO (transformación del lienzo: escala G.rs). Devuelve true si ha dibujado.
   VI.drawWorld = function (c, IV, o) {
@@ -643,7 +660,7 @@
     var dev = TM.a > 0 ? TM.a : 1;
     // escalas: suelo con ampliación entera (sin suavizado y sin remuestreo caro), sprites a la escala del lienzo (tope 1,6)
     GK = Math.max(2, Math.ceil(dev / 0.75)); GS = dev / GK; BS = low() ? Math.min(dev, 0.75) : Math.min(dev, 1.6);   // BAJA: sprites a 0,75 (se amplían con suavizado)
-    ST = IV.artState(); ST.time = o.time === 'noche' || o.time === 'ocaso' ? o.time : 'dia';
+    ST = artOf(IV, o); ST.time = o.time === 'noche' || o.time === 'ocaso' ? o.time : 'dia';
     var mkey = ST.time + '|' + BS.toFixed(4) + '|' + q();
     if (mkey !== MKEY) { MKEY = mkey; SPR = {}; TC = new Map(); }
     buildLights();
@@ -775,17 +792,35 @@
   // ================================================================ API para el núcleo y las pruebas
   // El núcleo avisa cuando una parcela pasa de "en obras" a "terminada": rehornea solo su trozo de suelo y anima "se levanta" (2,5 s)
   VI.plotDone = function (p, now) { fresh[p.id] = now || Date.now(); if (GROUND && IVr) { ST = IVr.artState(); ST.time = GKEY.split('|')[0]; buildLights(); repaintPlot(p); } };
+  // Velo de noche del mapa entero, aparte del suelo (lo usa la cinemática del amanecer, assets_cine3.js dawnIso, para pasar de noche a día sobre la aldea
+  // dibujada de día). o = { st (como en drawWorld), s: escala (px del velo por lóg de pantalla del mapa; 0,25 en ALTA), a: alfa del velo, warm: alfa del calor }.
+  // Devuelve { veil, s }: UN lienzo de P.W*s x P.H*s en coordenadas de PANTALLA DEL MAPA (sin cámara) con el velo, los huecos de las luces (las mismas que el
+  // horneado de noche) y el calor de cada luz pintado encima (normal, no aditivo: así se compone con una sola copia). Se hornea una vez por clave; VI.free()
+  // lo suelta. 552 x 189 px = 0,4 MB a 0,25.
+  var NV = null;
+  VI.nightVeil = function (IV, o) {
+    o = o || {}; IVr = IV; MAP = G.AldeaMap; K = IV.P.d;
+    var s = o.s || 0.25, a = o.a == null ? TINT.noche[3] : o.a, wk = o.warm == null ? 0.3 : o.warm;
+    ST = artOf(IV, o); ST.time = 'noche'; buildLights();
+    var key = [s, a, wk, ST.level, ST.plots.join(''), ST.statue ? 1 : 0, ST.b.workshop].join('|');
+    if (NV && NV.key === key) return NV;
+    var P = IV.P, w = Math.ceil(P.W * s), h = Math.ceil(P.H * s), v = mk(w, h), t = v.getContext('2d');
+    t.fillStyle = rgba(TINT.noche, a); t.fillRect(0, 0, w, h); veilHoles(t, s, P.ox * s, P.oy * s);
+    warmLights(t, wk, 'source-over');
+    NV = { key: key, veil: v, s: s };
+    return NV;
+  };
   // Lienzo del suelo (para pruebas y medidas). Si aún no se ha dibujado nada, null.
   VI.ground = function () { return GROUND; };
   // Memoria de lienzos del arte nuevo (bytes = w * h * 4)
   VI.mem = function () {
     var n = 0, b = 0, by = {}, add = function (cv, cat) { if (cv) { n++; var k = cv.width * cv.height * 4; b += k; by[cat] = (by[cat] || 0) + k; } };
-    add(GROUND, 'suelo'); Object.keys(SPR).forEach(function (k) { add(SPR[k].cv, k.split('_')[0]); }); Object.keys(ACT).forEach(function (k) { add(ACT[k].cv, 'actor'); }); TC.forEach(function (m) { Object.keys(m).forEach(function (k) { add(m[k], 'tinte'); }); }); BLUE.forEach(function (cv) { add(cv, 'azul'); }); add(GLOW, 'halo');
+    add(GROUND, 'suelo'); Object.keys(SPR).forEach(function (k) { add(SPR[k].cv, k.split('_')[0]); }); Object.keys(ACT).forEach(function (k) { add(ACT[k].cv, 'actor'); }); TC.forEach(function (m) { Object.keys(m).forEach(function (k) { add(m[k], 'tinte'); }); }); BLUE.forEach(function (cv) { add(cv, 'azul'); }); add(GLOW, 'halo'); if (NV) add(NV.veil, 'velo');
     Object.keys(by).forEach(function (k) { by[k] = +(by[k] / 1048576).toFixed(2); });
     return { canvases: n, bytes: b, mb: +(b / 1048576).toFixed(2), ground: GROUND ? GROUND.width * GROUND.height * 4 : 0, gs: GS, gk: GK, bs: BS, by: by };
   };
   // Libera todo (al salir de la aldea): se vuelve a hornear al volver
-  VI.free = function () { GROUND = null; GKEY = ''; SPR = {}; ACT = {}; TC = new Map(); BLUE = new Map(); GLOW = null; MKEY = ''; };
+  VI.free = function () { GROUND = null; GKEY = ''; SPR = {}; ACT = {}; TC = new Map(); BLUE = new Map(); GLOW = null; MKEY = ''; NV = null; };
   // Huella visual de un sprite de edificio (pruebas: los 3 estados deben dar dibujos distintos)
   VI.buildingSig = function (id) { var e = SPR['b_' + id]; if (!e) return null; var d = e.cv.getContext('2d').getImageData(0, 0, e.cv.width, e.cv.height).data, h = 2166136261; for (var i = 0; i < d.length; i += 4) { h ^= d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3] * 11; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); };
   VI.BUILD_IDS = Object.keys(BUILD);

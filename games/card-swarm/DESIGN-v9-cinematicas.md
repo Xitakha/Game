@@ -220,6 +220,8 @@ La 2.ª vez y siguientes: solo la intro estándar corta (1,6 s) más el rugido. 
 4. **Créditos (~25 s)** con `drawCredits` sobre el amanecer; lista final aprobada por el dueño.
 5. **Salida:** pantalla de botín (como hoy) y después la aldea con el mundo cambiado y un cartel de 3 s "Amanece en Rescoldo".
 
+> **2026-12-09 (PLAN-ALDEA, decisión 6 del dueño):** el último tramo del epílogo ("amanece", 6 s) ya no pinta la postal: con la aldea nueva (la de por defecto) es `Assets.cine3.dawnIso`, la aldea inclinada de `Assets.villageIso` completa (nivel 6, estatua, parcelas de los jefes vencidos terminadas) pasando de noche a día con una línea de luz de este a oeste; los ocho del guion en corro en la plaza se vuelven al sol y celebran. Mismo guion, textos, duración, audio y salto. Quien elija "Aldea: CLÁSICA" en Ajustes sigue viendo la viñeta postal `amanecer`. Detalle y medidas: `ASSETS_API.md` ("Amanecer en la aldea nueva") y `studio/docs/PLAN-ALDEA.md` 3.6.
+
 Diálogo del epílogo (borrador; cada línea con retrato, la voz de cada uno ya está definida en el lore de la aldea):
 - LANUDO: "El fuego se ha apagado... y las cenizas, al fin, descansan." (se conserva)
 - VESPER: "Sabía que no me equivocaba contigo. La apuesta la he perdido encantado." (se conserva)
