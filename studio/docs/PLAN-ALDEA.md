@@ -33,9 +33,10 @@ Presupuestos: 60 fps, ≤8 ms de CPU p95 en teléfono real, ≤17 MB de memoria 
 - **Fase 3, UX:** botón PORTAL directo, LUGARES, diálogos, avisos, joystick global, mano izquierda, modo calmado.
   - **HECHA (2026-12-08, programador).** Resultado y medidas en la sección 3.4.
 - **Fase 4, activación:** quitar el flag, conservar la postal clásica en Ajustes, grupo de tests `aldea` nuevo (no confundir con el grupo `iso`, que prueba la PWA), adaptar `wide §8`, `daily` y `fte`; vigilar `text`.
+  - **HECHA (2026-12-09, programador).** Resultado y medidas en la sección 3.5.
 - **Fase 5 (posterior):** 6 parcelas, una por jefe (bloqueada → en obras → terminada). Si el dueño quiere construcción pagada con Brasas, hace falta diseño de juego y balance antes.
 
-CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine` debe cambiar.
+CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine`/`daily` debe cambiar.
 
 ### 3.1 Fase 0: resultado (2026-12-08)
 **A0, mejoras guardadas ya dibujadas** (`src/assets_cine3.js`, función `still`; `src/aldea.js` pasa `cache: true` a `villageRebuild`):
@@ -199,6 +200,39 @@ CI en verde en cada paso; ningún hash `seed`/`diff`/`wide`/`cine` debe cambiar.
   3. La bandeja de opciones, a la derecha, puede tapar a un personaje que esté en el borde derecho de la pantalla mientras se habla; la caja del texto ya se aparta y la cámara baja al hablante si está arriba.
   4. Las cifras son de un navegador sin pantalla: falta medir en el teléfono de referencia.
   5. Velocidad de Marlo 280 frente a 190 de la UX: decisión del dueño tras probar (cambiar `G.AldeaIso.SPEED`).
+
+### 3.5 Fase 4: resultado (2026-12-09)
+- **Qué cambia**:
+  - La aldea nueva es la de **por defecto** para todas las cuentas, sin `?aldea=iso` ni `?dev=1`.
+  - **Postal clásica en Ajustes** > PARTIDA Y DATOS > "Aldea: NUEVA / CLÁSICA" (320x66). Se aplica al momento, con Ajustes abierto: Marlo vuelve al inicio de esa aldea y, al pasar a la postal, se liberan los lienzos del arte nuevo. Se guarda en `village.opt.classic` (0/1), campo ya existente de v13 que `save.js` ya validaba: **sin subir versión ni migrar**; sin el campo = nueva.
+  - **URL de pruebas**: `?dev=1&aldea=iso` / `?dev=1&aldea=clasica` (o `postal`) fuerzan una u otra por encima del ajuste; sin `?dev=1` se ignoran.
+  - `G.AldeaIso.SPEED` sigue en **280** (pendiente del dueño).
+- **Dónde**: `aldea_iso.js` (`IV.force`, `IV.wanted()`: URL > ajuste > nueva); `aldea.js` (`ISO` deja de ser fijo: `setMode` / `switchMode` en cada `A.open` y en `A.setClassic`, que cambian velocidad, alcance, estatua y los ganchos `A.iso`, `D.tray`, `A.isoChips`, `A.joyAt`); botón en `panels.js` (la pista "Q / E" de teclado pasa a su derecha); comentarios en `dev.js`, `dialog.js`, `aldea_map.js`, `assets_village_iso.js` y `ASSETS_API.md`.
+- **Cuenta nueva (3 primeros minutos)**: sin cambios de duración ni de pasos. La aldea ya se abría al arrancar (también con `?direct=1`) y no se ve hasta volver de la 1.ª salida. El grupo `fte` pasa **sin tocarlo** (58/58): su comprobación de NPC por llegada usa `goto()`, que funciona en las dos aldeas. Única diferencia interna: esa primera apertura marca `village.seen = 1`, así que la cuenta nueva no recibe al volver el aviso de "cuenta antigua" (es lo esperado).
+- **Pruebas adaptadas**:
+  - `aldea`: el apartado 1 pasa de "bandera apagada = postal" a cubrir las dos aldeas: nueva por defecto (mapa, arte, bandeja, joystick global, chips, `village.seen`); el botón real de Ajustes cambia a la clásica al momento, se guarda, sobrevive a la recarga y vuelve a la nueva; la postal elegida no llama ni una vez a `aldea_iso.js` / `assets_village_iso.js`; `?dev=1&aldea=clasica` da la postal de siempre en una cuenta nueva sin tocar `village`; `?aldea=` sin `dev` se ignora en los dos sentidos. Los apartados de la postal (guardado y "Fase 3 apagada") cargan con `?aldea=clasica` y comprueban también el botón "Aldea: CLÁSICA". Además, la prueba del Taller (E0/E1 sin sprite) libera antes los sprites del arte: leía el último sprite horneado por un fotograma anterior y fallaba según el reparto de tiempos (también en HEAD, comprobado con un fotograma intermedio).
+  - `wide` §8 y `daily` (chips de la aldea y burbuja del Portal): ya no ponen a Marlo en píxeles de la postal (600,300 / 700,300), que en el mapa nuevo son otro sitio y dejaban la cámara moviéndose entre dos fotogramas (el auditor veía el rótulo "Taller" dos veces). Ahora abren la aldea con Marlo en su inicio y la plaza encuadrada. `wide` pasaba igual; `daily` fallaba en 1 comprobación.
+  - `armor` (3 comprobaciones de la escena y el regalo de Carapa, más las 2 de refuerzo que dependían de ese regalo) y `res` (líneas de trofeos en la escena de Carapa): esperaban la escena **al entrar**, comportamiento de la postal. En la aldea nueva (decisión del dueño, Fase 3) salta al acercarse al taller, así que ahora llevan a Marlo junto a Carapa (`goto('carapa')`) antes de mirar, y `armor` comprueba además que al volver de vencer al Pastor la llegada no bloquea y sale el aviso "Carapa ha llegado". No estaban en la lista prevista (`wide`, `daily`, `fte`).
+  - `text`: sin cambios, 183/183.
+  - Hashes `seed`, `diff`, `wide`, `cine` y `daily`: **sin cambios** (comparados línea a línea con una pasada completa de HEAD; en `daily` solo cambian los textos de la aldea que lista el auditor y la altura de la burbuja del Portal, y=110 frente a 133).
+  - Grupo `aldea`: 133 -> 144 comprobaciones. `tests.js all`: **1565/1565 OK** (HEAD: 1554/1554).
+- **Medidas** (headless, GPU por software, 844x390 DPR 2, fotograma completo caminando con vaciado del lienzo; `node tools/card-swarm-bot/aldea_perf_f4.js <url> [url_anterior]`):
+
+| | Nueva media / p95 | Postal clásica media / p95 |
+|---|---|---|
+| ALTA nivel 0 día / noche | 2,4 / 3,3 · 2,8 / 6,0 ms | 15,3 / 20,2 · 23,1 / 24,4 ms |
+| ALTA nivel 6 día / noche | 3,8 / 4,8 · 3,9 / 4,9 ms | 18,3 / 25,1 · 28,7 / 34,1 ms |
+| BAJA niveles 0 y 6 | 2,5-3,2 / 2,7-3,8 ms | 4,4-10,1 / 4,6-10,7 ms |
+| Montón JS tras GC | 13,6-13,7 MB | 14,1 MB |
+
+- **Arranque** (load -> primer fotograma de la aldea, mediana de 7, cuenta nueva): nueva por defecto 152,8 ms; `?aldea=clasica` 123,4 ms; código anterior 133,7 ms. **+19 ms** (presupuesto 100).
+- **PWA y build**: `sw.js` regenerado con `stamp.py` (117 archivos, versión 3d6c571b47). `tools/build/build.js` (normal y `--no-god`) lee `index.html`, así que el paquete único ya incluye `aldea_map.js`, `aldea_iso.js` y `assets_village_iso.js`; probado sirviendo los dos `dist/`: aldea nueva por defecto con su arte, ajuste a la clásica y vuelta, salida y regreso, 0 errores de consola.
+- **Riesgos y pendientes**:
+  1. La postal clásica sigue costando lo de siempre (p95 20-34 ms en ALTA en esta máquina): quien la elija en Ajustes vuelve al coste de antes.
+  2. Cifras de navegador sin pantalla; falta el teléfono de referencia.
+  3. La cinemática del amanecer final sigue dibujando la postal (decisión 6 del dueño pendiente).
+  4. Con `?dev=1&aldea=...` el forzado manda sobre el ajuste hasta que se toca el botón (solo pruebas).
+  5. Siguen pendientes de la Fase 3: pulsación larga, mano "Toca a Lanudo", latido de PORTAL, máximo de 1 parcela anunciada y ficha de parcela.
 
 ## 4. Criterios de aceptación (resumen)
 - Salir a jugar al empezar la sesión: 2 toques. Comprar a Rufo: 4. Forjar: 5. Entregar encargo: 2. Reto diario: 3.

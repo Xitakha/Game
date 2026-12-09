@@ -1,5 +1,5 @@
 /*!
- * assets_village_iso.js - PLAN-ALDEA Fase 2: arte de la aldea nueva (Rescoldo en vista inclinada K = 0,62, la de los biomas). Solo se usa con ?dev=1&aldea=iso.
+ * assets_village_iso.js - PLAN-ALDEA Fase 2: arte de la aldea nueva (Rescoldo en vista inclinada K = 0,62, la de los biomas). Solo se usa con la aldea nueva (por defecto desde la Fase 4).
  * Contrato (ASSETS_API.md, "Aldea nueva (vista inclinada)"): Assets.villageIso.drawWorld(ctx, IV, o) lo llama G.AldeaIso.drawWorld (aldea_iso.js) cuando existe;
  * IV es el núcleo (matriz, cámara, mapa G.AldeaMap, IV.artState() con los estados que salen del guardado) y o = { now, time, npcs, actors, mark, calm }.
  * Los datos del mapa y de las colisiones viven en aldea_map.js / aldea_iso.js (A.layout = {walk, spots, npcs, colliders, grid}); este archivo SOLO dibuja.

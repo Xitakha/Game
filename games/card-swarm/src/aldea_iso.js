@@ -1,5 +1,5 @@
-/* aldea_iso.js - PLAN-ALDEA Fase 1: núcleo de la aldea nueva (Rescoldo explorable en vista inclinada). SOLO con ?dev=1&aldea=iso (dev.js cierra 'aldea' sin dev):
-   sin la bandera este archivo no hace nada (IV.on = false) y aldea.js sigue exactamente igual (postal clásica).
+/* aldea_iso.js - PLAN-ALDEA Fase 1: núcleo de la aldea nueva (Rescoldo explorable en vista inclinada). Desde la Fase 4 es la aldea por defecto;
+   con la postal clásica elegida en Ajustes (o ?dev=1&aldea=clasica) este archivo no hace nada (IV.on = false) y aldea.js pinta la postal de siempre.
    Contenido: una única matriz mundo <-> pantalla (vista inclinada K = 0,62 de view.js, o rombo 2:1 con la misma matemática), cámara con zona muerta y límites,
    colisiones (rectángulos precisos para mover a Marlo y rejilla de 32 para la ruta A*), suelo horneado UNA vez en un lienzo (no se redibuja por fotograma),
    orden de dibujo por profundidad, arte provisional procedural (cajas en 3/4 de los edificios y sprites existentes de personajes y props), parcelas por jefe
@@ -8,7 +8,17 @@
 (function () {
   'use strict';
   var G = window.G, MAP = G.AldeaMap, IV = G.AldeaIso = {};
-  IV.on = /[?&]aldea=iso(&|$)/.test((window.Dev && Dev.search) || '');
+  // PLAN-ALDEA Fase 4 (activación): la aldea nueva es la de POR DEFECTO para todas las cuentas. La postal clásica queda como opción en Ajustes
+  // ("Aldea: CLÁSICA", guardado en village.opt.classic = 1; campo ya existente de v13, 0/1, sin subir versión ni migrar) y por URL de pruebas
+  // (?dev=1&aldea=iso | ?dev=1&aldea=clasica: fuerza una u otra; dev.js cierra 'aldea' sin dev). IV.on lo fija aldea.js (A.open / Ajustes) con IV.wanted().
+  var MQ = /[?&]aldea=(\w+)/.exec((window.Dev && Dev.search) || '');
+  IV.force = MQ ? (/^(iso|nueva)$/.test(MQ[1]) ? 'iso' : /^(clasica|postal|classic)$/.test(MQ[1]) ? 'clasica' : null) : null;
+  IV.wanted = function () {   // true = aldea nueva. Prioridad: URL de pruebas > Ajustes > por defecto (nueva). Solo lee: no crea Save.data.village
+    if (IV.force) return IV.force === 'iso';
+    var S = G.Save && G.Save.data, v = S && S.village, o = v && typeof v === 'object' && v.opt;
+    return !(o && typeof o === 'object' && o.classic === 1);
+  };
+  IV.on = IV.wanted();
   // VELOCIDAD DE MARLO (mundo/s): el único sitio donde se fija (aldea.js la copia). 280 = cruzar el interior caminable (1632) en 5,8 s (<= 6 s, PLAN-ALDEA 2).
   // Pendiente de decisión del dueño tras probar (la especificación de UX pedía 190): para cambiarla basta con tocar este número.
   IV.SPEED = 280;

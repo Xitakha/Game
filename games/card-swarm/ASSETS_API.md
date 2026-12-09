@@ -204,7 +204,7 @@ Ancla = bottom-center salvo cielo/suelo (origen 0,0 a 960x540). Tamano final:
 
 ---
 # Aldea nueva (vista inclinada) (src/assets_village_iso.js, tras assets_village.js; solo arte, PLAN-ALDEA Fase 2)
-Solo se usa con `?dev=1&aldea=iso`. Los datos del mapa y de las colisiones siguen en `aldea_map.js` y `aldea_iso.js`. El contrato de datos es `G.Aldea.layout`: `{ walk, spots, npcs, colliders, grid: { tile, w, h, cells }, iso: true }`. Este archivo solo dibuja.
+Solo se usa con la aldea nueva, la de por defecto desde la Fase 4 de PLAN-ALDEA (la postal clásica de Ajustes no lo llama). Los datos del mapa y de las colisiones siguen en `aldea_map.js` y `aldea_iso.js`. El contrato de datos es `G.Aldea.layout`: `{ walk, spots, npcs, colliders, grid: { tile, w, h, cells }, iso: true }`. Este archivo solo dibuja.
 
 **API de `Assets.villageIso`**:
 

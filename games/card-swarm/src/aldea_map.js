@@ -1,5 +1,5 @@
 /* aldea_map.js - PLAN-ALDEA Fase 1: datos del mapa de la aldea nueva (Rescoldo en vista inclinada). Solo datos; la lógica y el dibujo están en aldea_iso.js.
-   Solo se usa con ?dev=1&aldea=iso (ver aldea_iso.js). Coordenadas de MUNDO = píxeles lógicos de suelo (como el plano de los biomas): x a la derecha, y hacia el sur.
+   Lo usa la aldea nueva (por defecto desde la Fase 4; ver aldea_iso.js). Coordenadas de MUNDO = píxeles lógicos de suelo (como el plano de los biomas): x a la derecha, y hacia el sur.
    La proyección (vista inclinada K = 0,62, la de view.js) la aplica aldea_iso.js con una única matriz, así que estos datos no dependen de ella.
    Rejilla de 32 (baldosa de los biomas): GW x GH = 69 x 38 baldosas = 2208 x 1216 de mundo -> 2208 x 754 en pantalla (unas 2,2 x 1,4 pantallas).
    El borde (fuera de 'walk') es bosque no transitable: la cámara nunca enseña vacío.
