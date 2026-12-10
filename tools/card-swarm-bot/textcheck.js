@@ -2,7 +2,7 @@
 // Uso desde tests.js (modo 'text') y desde la herramienta de capturas. Todo en coordenadas LÓGICAS de lienzo (G.W x 540; G.W de 960 a 1200 con la pantalla ancha de T-F1-08, por defecto; 960 con ?wide=0). d.k = escala real (px CSS por px lógico).
 const REC = () => {
   if (window.__TC) return;
-  const T = window.__TC = { on: false, list: [], boxes: [] };
+  const T = window.__TC = { on: false, list: [], boxes: [], f: 0 };
   const cvm = document.createElement('canvas').getContext('2d');
   const origTxt = G.txt;
   const lg = (c) => { const m = c.getTransform(), rs = G.rs || 1; return { m, rs }; };
@@ -12,7 +12,7 @@ const REC = () => {
       cvm.font = 'bold ' + size + 'px "Courier New", monospace';
       const w = cvm.measureText(s).width, sc = m.a / rs, px = (m.a * x + m.c * y + m.e) / rs, py = (m.b * x + m.d * y + m.f) / rs;
       const W = w * sc, H = size * sc, al = align || 'left', x0 = al === 'center' ? px - W / 2 : al === 'right' ? px - W : px;
-      if (m.b === 0 && m.c === 0 && !(sc < 0.05)) T.list.push({ s, x0, x1: x0 + W, y0: py - H * 0.5, y1: py + H * 0.5, size: size * sc, color: (G.minFont ? G.liftColor(color) : color) || '#fff', al, py });
+      if (m.b === 0 && m.c === 0 && !(sc < 0.05)) T.list.push({ f: T.f, s, x0, x1: x0 + W, y0: py - H * 0.5, y1: py + H * 0.5, size: size * sc, color: (G.minFont ? G.liftColor(color) : color) || '#fff', al, py });
     }
     return origTxt.apply(this, arguments);
   };
@@ -25,13 +25,17 @@ async function snap(pg, frames = 2) {
   await pg.evaluate(REC);
   return pg.evaluate(async n => {
     const T = window.__TC; T.list = []; T.boxes = []; T.on = true; if (G.state === 'paused') n = 1;
-    for (let i = 0; i < n; i++) await new Promise(r => requestAnimationFrame(r));
+    for (let i = 0; i < n; i++) { T.f = i; await new Promise(r => requestAnimationFrame(r)); }
     T.on = false;
     if (G.state === 'paused') { const k = T.list.findIndex(t => t.s === 'PAUSA'); if (k > 0) T.list = T.list.slice(k); T.boxes = T.boxes.filter(b => b.k === 'button'); }   // el HUD de debajo queda tapado por el velo
     const md = G.state === 'cards' && G.Cards.off && G.Cards.off.modal;   // ventana de la oferta (FUSIÓN, reemplazo...): lo de debajo queda tapado por su velo
     if (md) { const k = T.list.map(t => t.s).lastIndexOf(md.title); if (k > 0) T.list = T.list.slice(k); }
     const seen = new Set(), out = [];
-    for (const t of T.list) { const k = t.s + '|' + Math.round(t.x0) + '|' + Math.round(t.py); if (!seen.has(k)) { seen.add(k); out.push(t); } }
+    // Un mismo rótulo que se mueve unos px ENTRE fotogramas (la burbuja del Portal flota +-2 px) es UN texto, no dos: se funde con el de otro fotograma (misma cadena, mismo x, |dy| <= 3).
+    // Dos copias en el MISMO fotograma (un rótulo dibujado dos veces de verdad) NO se funden y siguen contando como solape.
+    for (const t of T.list) { const k = t.s + '|' + Math.round(t.x0) + '|' + Math.round(t.py); if (seen.has(k)) continue; seen.add(k);
+      if (out.some(o => o.f !== t.f && o.s === t.s && Math.abs(o.x0 - t.x0) < 1.5 && Math.abs(o.py - t.py) <= 3 && !T.list.some(u => u !== o && u.f === o.f && u.s === o.s && Math.abs(u.x0 - o.x0) < 1.5 && Math.abs(u.py - o.py) <= 3))) continue;
+      out.push(t); }
     return { texts: out, boxes: T.boxes, W: G.W || 960, OX: G.OX || 0, safe: G.safe || null, k: (G.Sys && G.Sys.layout && G.Sys.layout.k) || null };
   }, frames);
 }

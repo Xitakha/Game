@@ -3414,6 +3414,8 @@ async function dailyPolish(b, report) {
   r = await bub(); const closed = !r && !(await E(pg, () => G.Daily.isOpen()));
   await E(pg, () => { G.Save.data.runs = 3; }); r = await bub();
   ok(closed && r && r.pend && r.txt === 'Reto del día listo' && r.x >= 0 && r.x + r.w <= 960 && r.h >= 66, 'burbuja del Portal: no sale con 2 salidas; con 3, "Reto del día listo" dentro de la columna y con zona de toque de 66 ' + JSON.stringify(r));
+  // determinista: la burbuja baja mientras hay un aviso (toast de 3,2 s) en pantalla porque topLimit() sube; se espera a que no quede ninguno (ni en cola) para que no cambie de sitio entre los 2 fotogramas de la auditoría
+  for (let i = 0; i < 100 && (await E(pg, () => G.Aldea.toasts().length)); i++) await sleep(pg, 100);
   { const d = await TC.snap(pg, 2), bt = d.texts.filter(t => t.s === 'Reto del día listo'); const iss = TC.analyze({ texts: bt, boxes: [], W: d.W }, { minSize: TC.MIN_MENU }); ok(bt.length === 1 && !iss.length, 'burbuja del Portal: texto de 17 sin problemas' + (iss.length ? ' -> ' + iss.map(i => i.msg).join(' | ') : '')); }
   await tap(pg, r.x + r.w / 2, r.y + r.h / 2); await sleep(pg, 300);
   ok((await E(pg, () => G.Panels.current())) === 'reto', 'tocar la burbuja del Portal abre el panel del reto');
