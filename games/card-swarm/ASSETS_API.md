@@ -221,7 +221,7 @@ Solo se usa con la aldea nueva, la de por defecto desde la Fase 4 de PLAN-ALDEA 
 | `BUILD_IDS`, `PIECES` | Listas de ids de edificios y de piezas. |
 
 **Datos que lee**:
-- `IV.artState()` (en `aldea_iso.js`) devuelve `{ level, statue, plots[6], seen, biomes, sets, b: { forge, board, portal, archive, cart, tent, workshop } }`. Los estados `b` van de 0 a 2 y salen del guardado; la tabla está en el README, Fase 2.
+- `IV.artState()` (en `aldea_iso.js`) devuelve `{ level, statue, plots[6], ann, seen, biomes, sets, b: { forge, board, portal, archive, cart, tent, workshop } }`. `ann` es el id de la ÚNICA parcela bloqueada anunciada (`IV.announced()`: la del siguiente jefe en orden; `''` si no hay ninguna o durante el flujo de cuenta nueva): solo esa lleva la pieza `sign` (el cartel); las demás bloqueadas dibujan valla y suelo de ceniza, sin cartel. Si `ann` falta (p. ej. un `o.st` o un estado de pruebas sin él), el arte las anuncia todas como antes. Los estados `b` van de 0 a 2 y salen del guardado; la tabla está en el README, Fase 2.
 - Edificios del mapa: `h` es la altura del alero (los rótulos van debajo) y `top` la altura total del sprite (rótulo alternativo y caja de toque).
 - Parcelas: `parts[1|2] = [{ k, x, y, w?, col? }]`. `k` es una pieza de `PIECES`; una entrada sin `k` es solo colisión.
 - Actores (`aldea.js`):

@@ -680,7 +680,7 @@
     MAP.buildings.forEach(function (b) { var fx = (b.r[0] + b.r[2]) / 2; if (!cull(fx, b.r[3], 260) || !cull(fx, b.r[1], 260)) items.push({ k: IV.depth(fx, b.r[3]) - (b.kind === 'workshop' ? 30 : 0), b: b }); });
     MAP.props.forEach(function (p) { if (!cull(p.x, p.y, 120)) items.push({ k: IV.depth(p.x, p.y), p: p }); });
     MAP.plots.forEach(function (p, j) {
-      var st = ST.plots[j], parts = st === 0 ? lockedParts(p) : (p.parts && p.parts[st]) || [];
+      var st = ST.plots[j], parts = st === 0 ? lockedParts(p, ST.ann === undefined || ST.ann === p.id) : (p.parts && p.parts[st]) || [];
       parts.forEach(function (pc, n) { if (pc.k && !cull(pc.x + (pc.w || 0) / 2, pc.y, 140)) items.push({ k: IV.depth(pc.x, pc.y), pl: p, pc: pc, n: n, st: st }); });
     });
     if (ST.level >= 3) GARLANDS.forEach(function (gl, j) { var yy = Math.max(gl[0][1], gl[1][1]); if (!cull((gl[0][0] + gl[1][0]) / 2, yy, 200)) items.push({ k: IV.depth(0, yy) + 1, g: j }); });
@@ -740,10 +740,13 @@
     blit(c, { cv: e.cv, x: e.x - 1 / BS, y: e.y - 1 / BS, s: BS }, Math.round(s.x), Math.round(s.y));
   }
   // parcela bloqueada: valla delantera, trasera y cartel con la silueta de su jefe (sin colisiones nuevas: la parcela entera ya bloquea)
-  function lockedParts(p) {
-    if (p._locked) return p._locked;
-    var cx = (p.r[0] + p.r[2]) / 2, w = p.r[2] - p.r[0];
-    return (p._locked = [{ k: 'fenceB', x: p.r[0], y: p.r[1] + 4, w: w }, { k: 'fenceF', x: p.r[0], y: p.r[3], w: w }, { k: 'sign', x: cx, y: p.r[3] + 6 }]);
+  // UX 3.1: solo la parcela anunciada (ST.ann) lleva cartel; las bloqueadas que esperan en cola quedan con su valla y sin cartel
+  function lockedParts(p, ann) {
+    var key = ann ? '_locked' : '_lockedQ';
+    if (p[key]) return p[key];
+    var cx = (p.r[0] + p.r[2]) / 2, w = p.r[2] - p.r[0], L = [{ k: 'fenceB', x: p.r[0], y: p.r[1] + 4, w: w }, { k: 'fenceF', x: p.r[0], y: p.r[3], w: w }];
+    if (ann) L.push({ k: 'sign', x: cx, y: p.r[3] + 6 });
+    return (p[key] = L);
   }
   function drawProp(c, p, now, calm, T) {
     var fr; try { fr = p.anim ? A.animFrame(p.spr, p.anim, (calm && p.anim === 'sway') ? 0 : now * (calm && p.anim === 'fire' ? 0.5 : 1) + (p.x * 7 % 900)) : A.sprite(p.spr, 0); } catch (e) { fr = null; }
