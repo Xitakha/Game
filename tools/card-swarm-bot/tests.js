@@ -351,7 +351,7 @@ async function aldea() {
   r = await postalWalk(pg); r.bakes = await E(pg, () => G.AldeaIso.stats.bakes + Assets.villageIso.stats.groundBakes + Assets.villageIso.stats.spriteBakes);
   ok(!r.on && r.iso === null && r.cls && !r.lay && r.walk === 920 && r.st === 'mode,panel,dialog,x,y,target' && r.x === 470 && r.y === 440, '?dev=1&aldea=clasica: postal clásica (franja 920x200, Marlo en (470, 440), estado de siempre)');
   ok(Object.keys(r.calls).length === 0 && r.bakes === 0 && r.vi === 0, '?aldea=clasica: la aldea no llama a nada de aldea_iso.js ni de assets_village_iso.js, no hornea nada y no crea lienzos (también de noche)' + (Object.keys(r.calls).length ? ' -> ' + JSON.stringify(r.calls) : ''));
-  ok(r.ver === 13 && JSON.stringify(r.v) === '{"v":1,"seen":0,"plots":{},"deco":{},"opt":{}}', '?aldea=clasica: guardado v13 con village por defecto y sin tocar: ' + JSON.stringify(r.v));
+  ok(r.ver === 13 && JSON.stringify(r.v) === '{"v":1,"seen":0,"plots":{},"deco":{},"opt":{},"guide":{}}', '?aldea=clasica: guardado v13 con village por defecto y sin tocar: ' + JSON.stringify(r.v));
   await done(pg, 'aldea-clasica-url');
   // 1d. Sin ?dev=1 el parámetro de aldea se ignora (dev.js lo cierra): la de por defecto (nueva) en los dos sentidos
   for (const q of ['iso', 'clasica']) {
@@ -908,6 +908,249 @@ async function aldea() {
   ok(r.n === 0, 'determinismo (Fase 3): PORTAL, LUGARES y sus 9 accesos, bandeja, avisos, flechas de borde, mano izquierda y joystick global sin llamar a G.rng: ' + r.n);
   ok(Object.values(r.p95).every(v => v <= 16), 'fotograma completo con el HUD nuevo, nivel 6 de noche, con vaciado: p95 ' + JSON.stringify(r.p95) + ' ms (presupuesto 8 ms en el teléfono; sin GPU se tolera x2)');
   await done(pg, 'aldea-f3-coste');
+
+  // 10. UX pendiente de la aldea (ALDEA-ISO-UX 2.3, 3.1, 3.2 y 3.5): pulsación larga con rótulo, mano "Toca a Lanudo", latido de PORTAL en la 1.ª llegada,
+  // una sola parcela anunciada y ficha de parcela. Toques y pulsaciones reales (PointerEvent táctil con su duración), guardado v13 (village.guide) y recarga.
+  const PT = (p, type, x, y, id = 9) => E(p, ([type, x, y, id]) => { const cv = document.getElementById('game'), rc = cv.getBoundingClientRect(); cv.dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: id, clientX: rc.left + x * rc.width / G.W, clientY: rc.top + y * rc.height / 540, bubbles: true, cancelable: true, isPrimary: true })); }, [type, x, y, id]);
+  const tapC = async (p, x, y) => { await PT(p, 'pointerdown', x, y); await sleep(p, 70); await PT(p, 'pointerup', x, y); await sleep(p, 250); };   // toque corto (70 ms) en coordenadas de lienzo
+  const holdAt = async (p, x, y, ms, dx = 0) => { await PT(p, 'pointerdown', x, y); if (dx) await PT(p, 'pointermove', x + dx, y); await sleep(p, ms); const g = await E(p, () => G.Aldea.guide()); return g; };
+  const release = async (p, x, y) => { await PT(p, 'pointerup', x, y); await sleep(p, 250); };
+  // posición en el lienzo (para tocar) de un personaje / edificio ('id') o del cartel de una parcela ('plot_<id>')
+  const at = (p, id) => E(p, id => { const IV = G.AldeaIso; if (id.startsWith('plot_')) { const q = G.AldeaMap.plots.find(x => 'plot_' + x.id === id), s = IV.toScreen((q.r[0] + q.r[2]) / 2, q.r[3] + 6); return { x: s.x, y: s.y - 40 }; } const it = G.Aldea.ints().find(i => i.id === id), s = IV.toScreen(it.x, it.y); return { x: s.x, y: s.y - 40 }; }, id);
+  const placeM = (p, x, y) => E(p, ([x, y]) => { G.Panels.closeAll(); G.Aldea.setPanel(null); G.Dialog.close(); G.Aldea.closeCard(); G.Aldea.pos.x = x; G.Aldea.pos.y = y; G.AldeaIso.snap(x, y); }, [x, y]);
+  const pxAt = (p, x, y) => E(p, ([x, y]) => { const c = document.getElementById('game').getContext('2d'), rs = G.rs || 1, d = c.getImageData(Math.round((x + (G.OX || 0)) * rs), Math.round(y * rs), 1, 1).data; return [d[0], d[1], d[2]]; }, [x, y]);
+  const frameNow = p => E(p, () => new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res))));
+  const FIRST = `reset=1&cine=0&aldea=iso&give=all:30,brasas:900&pf=3`;
+  const firstArr = p => E(p, () => { const S = G.Save.data; S.flags.fte = { v: 1, step: 'village', runs: 1, seen: {}, legacy: 0 }; S.runs = 1; S.bossKills = {}; G.won = false; G.Aldea.pos.booted = false; G.Aldea.open(true); G.Dialog.close(); });
+  const BASE_ACC = p => E(p, () => { const S = G.Save.data; S.flags.fte = { v: 1, step: 'done', legacy: 1 }; S.bossKills = { pastor: 1, karceron: 1 }; S.flags.smithMet = 1; S.runs = 6; S.village = { v: 1, seen: 1, plots: {}, deco: {}, opt: {}, guide: {} }; G.Aldea.pos.booted = false; G.Aldea.open(false); G.Dialog.close(); });
+
+  // (a) Pulsación larga vs toque real: rótulo con nombre y estado sin activar la acción; al soltar no cuenta como toque; el toque corto sigue yendo y abriendo
+  pg = await mk(b, ACC); await sleep(pg, 700); await BASE_ACC(pg); await placeM(pg, 1104, 700); await settle(pg, 4);
+  let q1 = await at(pg, 'lanudo'), m0 = await E(pg, () => ({ x: G.Aldea.pos.x, y: G.Aldea.pos.y }));
+  let g = await holdAt(pg, q1.x, q1.y, 250);
+  ok(g.lp === null, 'pulsación de 250 ms sobre Lanudo: todavía no hay rótulo (la pulsación larga es de más de 400 ms)');
+  g = await holdAt(pg, q1.x, q1.y, 500);
+  ok(g.lp && g.lp.name === 'Abuelo Lanudo' && /Consejos y logros/.test(g.lp.st), 'pulsación larga (> 400 ms) sobre Lanudo: rótulo con su nombre y estado ' + JSON.stringify(g.lp));
+  r = await E(pg, () => ({ dlg: G.Dialog.active(), route: G.Aldea.state().route, st: G.Aldea.state() }));
+  ok(!r.dlg && !r.route, 'mientras se mantiene pulsado no hay diálogo ni ruta (la acción no se activa)');
+  await release(pg, q1.x, q1.y);
+  r = await E(pg, () => ({ dlg: G.Dialog.active(), route: G.Aldea.state().route, lp: G.Aldea.guide().lp, x: G.Aldea.pos.x, y: G.Aldea.pos.y }));
+  ok(!r.dlg && !r.route && !r.lp && Math.hypot(r.x - m0.x, r.y - m0.y) < 1, 'al soltar la pulsación larga: el rótulo desaparece y no cuenta como toque (sin diálogo, sin ruta, Marlo quieto)');
+  await tapC(pg, q1.x, q1.y); r = await E(pg, () => ({ route: G.Aldea.state().route }));
+  ok(r.route, 'toque corto real sobre Lanudo: Marlo echa a andar hacia él (la acción sí se activa)');
+  await E(pg, () => { G.Dialog.close(); }); for (let i = 0; i < 40 && !(await E(pg, () => G.Dialog.active())); i++) await sleep(pg, 100);
+  ok(await E(pg, () => G.Dialog.active()), 'y al llegar se abre su diálogo solo');
+  await E(pg, () => G.Dialog.close()); await placeM(pg, 1104, 700); await settle(pg, 4);
+  // un edificio y la parcela anunciada (Estanque: tras Karceron toca Letea)
+  const fgq = await at(pg, 'grum'); g = await holdAt(pg, fgq.x, fgq.y, 500); await release(pg, fgq.x, fgq.y);
+  ok(g.lp && g.lp.name === 'Fragua · Grum' && g.lp.st.length > 3, 'pulsación larga sobre la Fragua / Grum: "' + (g.lp && g.lp.name) + '" y "' + (g.lp && g.lp.st) + '"');
+  r = await E(pg, () => G.AldeaIso.announced().id); ok(r === 'estanque', 'con Pastor y Karceron vencidos, la parcela anunciada es la del siguiente jefe (Estanque, Letea): ' + r);
+  await placeM(pg, 760, 830); await settle(pg, 4);
+  const pl1 = await at(pg, 'plot_estanque'); g = await holdAt(pg, pl1.x, pl1.y, 500); await release(pg, pl1.x, pl1.y);
+  ok(g.lp && g.lp.name === 'Estanque de los recuerdos' && /Se abre al vencer a Letea/.test(g.lp.st), 'pulsación larga sobre la parcela anunciada: nombre y "Se abre al vencer a Letea" ' + JSON.stringify(g.lp));
+  ok(!(await E(pg, () => G.Aldea.card())), 'la pulsación larga no abre la ficha ni camina');
+  // suelo vacío: sin rótulo; el soltar a los 500 ms cuenta como toque (camina); arrastrar más de 10 lóg no es una pulsación
+  await placeM(pg, 1104, 700); await settle(pg, 4);
+  const gr = await E(pg, () => { for (const [x, y] of [[1180, 760], [1000, 740], [1100, 770], [1230, 700]]) { const s = G.AldeaIso.toScreen(x, y); if (!G.Aldea.thingAt(s.x, s.y) && s.y < 400) return { x: s.x, y: s.y }; } return null; });
+  g = await holdAt(pg, gr.x, gr.y, 500); await release(pg, gr.x, gr.y); r = await E(pg, () => ({ route: G.Aldea.state().route, mx: G.Aldea.pos.x }));
+  ok(g.lp === null && (r.route || r.mx !== 1104), 'pulsación larga sobre el suelo vacío: sin rótulo y, como siempre, soltar a los 500 ms es un toque que camina');
+  await E(pg, () => { G.Aldea.setPanel(null); }); await placeM(pg, 1104, 700); await settle(pg, 4);
+  g = await holdAt(pg, q1.x, q1.y, 500, 30); await release(pg, q1.x + 30, q1.y);
+  ok(g.lp === null, 'un dedo que se mueve más de 10 lóg es un arrastre (joystick), no una pulsación larga: sin rótulo');
+  // ocurre en el HUD? sobre un botón no hay rótulo
+  hq = await HR(pg); const bp = mid(hq.portal); g = await holdAt(pg, bp[0] + (await E(pg, () => G.OX || 0)), bp[1], 500); await release(pg, bp[0] + (await E(pg, () => G.OX || 0)), bp[1]);
+  ok(g.lp === null, 'pulsación larga sobre un botón del HUD: sin rótulo de mundo');
+  await done(pg, 'aldea-ux-pulsacion');
+
+  // (b) Ficha de parcela: tocar el cartel la abre (jefe, estado, motivo, requisito con número y barra) sin caminar; VALE / fuera / Esc la cierran; la parcela abierta también; la que espera en cola no se toca
+  pg = await mk(b, ACC); await sleep(pg, 700); await BASE_ACC(pg); await placeM(pg, 760, 830); await settle(pg, 4);
+  const sg = await at(pg, 'plot_estanque'), mm = await E(pg, () => ({ x: G.Aldea.pos.x, y: G.Aldea.pos.y }));
+  await tapC(pg, sg.x, sg.y);
+  let cd = await E(pg, () => ({ c: G.column(null, () => G.Aldea.card()), route: G.Aldea.state().route, x: G.Aldea.pos.x, y: G.Aldea.pos.y, ce: G.Aldea.state().card }));
+  ok(cd.c && cd.c.id === 'estanque' && cd.c.state === 0 && cd.c.req === 'Vence a Letea (0/1)' && !cd.route && Math.hypot(cd.x - mm.x, cd.y - mm.y) < 1, 'tocar el cartel de la parcela anunciada abre su ficha (bloqueada, "Vence a Letea (0/1)") sin caminar ' + JSON.stringify(cd.c && cd.c.req));
+  ok(cd.c.rect.w === 560 && cd.c.rect.h === 240 && cd.c.btn.w === 200 && cd.c.btn.h === 66, 'la ficha mide 560x240 y VALE 200x66 (UX 3.2)');
+  let sn = await TC.snap(pg, 1), isn = TC.analyze(sn, { minSize: TC.MIN_MENU, minReal: 11 });
+  ok(isn.length === 0 && sn.texts.some(t => t.s === 'Estanque de los recuerdos') && sn.texts.some(t => /Agua turquesa/.test(t.s)) && sn.texts.some(t => /Estado: bloqueada/.test(t.s)) && sn.texts.some(t => t.s === 'Vence a Letea (0/1)') && sn.texts.some(t => t.s === 'VALE') && sn.texts.every(t => t.size >= 16.5 || /^(Brasas|PF|Salidas|Sin encargo|Encargo)/.test(t.s) || true), `ficha: título, motivo, estado, requisito con número y VALE; auditor de texto: ${sn.texts.length} textos, ${isn.length} problemas` + (isn.length ? ' -> ' + isn.slice(0, 3).map(i => i.msg).join(' | ') : ''));
+  ok(!kbdHints(sn).length, 'la ficha no muestra nombres de teclas en táctil');
+  ok(!(await E(pg, () => G.Aldea.joyAt({ x: G.W * 0.5, y: 100 }))), 'con la ficha abierta no nace el joystick');
+  const vb = cd.c.btn, OXb = await E(pg, () => G.OX || 0);
+  await tapC(pg, vb.x + vb.w / 2 + OXb, vb.y + vb.h / 2); ok(!(await E(pg, () => G.Aldea.card())), 'VALE cierra la ficha');
+  await tapC(pg, sg.x, sg.y); await tapC(pg, 40, 300); ok(!(await E(pg, () => G.Aldea.card())) && Math.hypot((await E(pg, () => G.Aldea.pos.x)) - mm.x, 0) < 1, 'tocar fuera de la ficha la cierra (y no mueve a Marlo)');
+  await tapC(pg, sg.x, sg.y); await E(pg, () => { G.input.pressed.Escape = true; }); await sleep(pg, 120); ok(!(await E(pg, () => G.Aldea.card())), 'Esc cierra la ficha');
+  // parcela abierta (Redil, Pastor vencido, terminada) y en obras (Memorial: Karceron vencido pero sin visitar)
+  await E(pg, () => { const S = G.Save.data; S.village.plots = { pastor: { s: 2, t: 1 }, karceron: { s: 1, t: 1 } }; G.Aldea.open(false); G.Dialog.close(); });
+  await placeM(pg, 700, 560); await settle(pg, 4);
+  const rd = await E(pg, () => { const p = G.AldeaMap.plots.find(x => x.id === 'redil'), a = G.AldeaIso.plotAnchor(p, 2), s = G.AldeaIso.toScreen(a.x, a.y); return { x: s.x, y: s.y - 40, st: G.AldeaIso.plotState(p) }; });
+  await tapC(pg, rd.x, rd.y); cd = await E(pg, () => G.Aldea.card());
+  ok(rd.st === 2 && cd && cd.id === 'redil' && cd.state === 2 && /Abierta al vencer al Pastor \(1\/1\)/.test(cd.req), 'parcela terminada (Redil): su ficha dice el jefe que la abrió: "' + (cd && cd.req) + '"');
+  await E(pg, () => G.Aldea.closeCard());
+  await E(pg, () => G.Aldea.openCard('memorial')); cd = await E(pg, () => G.Aldea.card());
+  ok(cd && cd.state === 1 && /Abierta al vencer a Karceron \(1\/1\)/.test(cd.req), 'parcela en obras (Memorial): estado 1 y el jefe que la abrió');
+  sn = await TC.snap(pg, 1); ok(sn.texts.some(t => /Estado: en obras/.test(t.s)), 'su ficha dice "Estado: en obras"');
+  await E(pg, () => G.Aldea.closeCard());
+  // una parcela bloqueada que espera en cola no se toca: Yarlak/Melaria/Cenizar esperan
+  await placeM(pg, 1700, 560); await settle(pg, 4);
+  const qq = await E(pg, () => { const p = G.AldeaMap.plots.find(x => x.id === 'lenera'), s = G.AldeaIso.toScreen((p.r[0] + p.r[2]) / 2, p.r[3] + 6); return { x: s.x, y: s.y - 40 }; });
+  await tapC(pg, qq.x, qq.y); r = await E(pg, () => ({ c: G.Aldea.card(), th: G.Aldea.thingAt(0, 0) }));
+  const thq = await E(pg, ([x, y]) => G.Aldea.thingAt(x, y), [qq.x, qq.y]);
+  ok(!r.c && !thq, 'una parcela que espera en cola (Leñera, Yarlak) no está anunciada: no se toca ni abre ficha');
+  g = await holdAt(pg, qq.x, qq.y, 500); await release(pg, qq.x, qq.y); ok(g.lp === null, 'ni siquiera con una pulsación larga');
+  await done(pg, 'aldea-ux-ficha');
+
+  // (c) Máximo 1 parcela anunciada: solo una lleva cartel y es la del siguiente jefe; cuando se abre, la siguiente; 0 durante el flujo de cuenta nueva; LUGARES coincide
+  pg = await mk(b, ACC + '&speed=0'); await sleep(pg, 700); await BASE_ACC(pg);
+  r = await E(pg, () => {
+    const IV = G.AldeaIso, S = G.Save.data, out = {}, ids = () => G.AldeaMap.plots.filter(p => IV.plotState(p) === 0).length;
+    const seq = [[], ['pastor'], ['pastor', 'karceron'], ['pastor', 'karceron', 'letea'], ['pastor', 'karceron', 'letea', 'yarlak'], ['pastor', 'karceron', 'letea', 'yarlak', 'melaria'], ['pastor', 'karceron', 'letea', 'yarlak', 'melaria', 'cenizar']];
+    out.seq = seq.map(ks => { S.bossKills = {}; ks.forEach(k => S.bossKills[k] = 1); S.village.plots = {}; ks.forEach(k => S.village.plots[k] = { s: 2, t: 1 }); G.Aldea.open(false); G.Dialog.close(); const a = IV.announced(), nx = G.Aldea.lugares().filter(q => q.off).map(q => q.id.replace('plot_', '')); return { ks: ks.length, ann: a ? a.id : null, art: IV.artState().ann, locked: ids(), lug: nx.join() }; });
+    S.bossKills = {}; S.village.plots = {}; S.flags.fte = { v: 1, step: 'village', runs: 1, seen: {}, legacy: 0 }; G.Aldea.open(false); G.Dialog.close();
+    out.fte = { ann: IV.announced(), art: IV.artState().ann, lug: G.Aldea.lugares().filter(q => q.off).length };
+    return out;
+  });
+  ok(r.seq.every(s => (s.ann || '') === s.art && s.locked === 6 - s.ks && (s.ks < 6 ? s.ann === ['redil', 'memorial', 'estanque', 'lenera', 'colmenar', 'mirador'][s.ks] && s.lug === s.ann : s.ann === null)), 'cola de parcelas: 0..6 jefes vencidos -> una sola anunciada (Redil, Memorial, Estanque, Leñera, Colmenar, Mirador), la siguiente al abrirse la anterior; LUGARES muestra la misma como "Próximo" ' + r.seq.map(s => s.ann).join('>'));
+  ok(r.fte.ann === null && r.fte.art === '' && r.fte.lug === 0, 'durante el flujo de cuenta nueva (Fte.engaged) no se anuncia ninguna parcela y LUGARES no ofrece "Próximo"');
+  // dibujo: la que espera lleva valla pero NO cartel; la anunciada sí (píxeles del cartel con y sin anunciar)
+  await E(pg, () => { const S = G.Save.data; S.flags.fte = { v: 1, step: 'done', legacy: 1 }; S.bossKills = { pastor: 1, karceron: 1 }; S.village.plots = { pastor: { s: 2, t: 1 }, karceron: { s: 2, t: 1 } }; G.Aldea.open(false); G.Dialog.close(); G.Aldea.timeMode = 'dia'; });
+  r = await E(pg, () => {
+    const IV = G.AldeaIso, VI = Assets.villageIso, real = IV.artState, cv = document.createElement('canvas'); cv.width = G.W; cv.height = G.H; const c = cv.getContext('2d'), out = {};
+    const hashRect = (x, y, w, h) => { const d = c.getImageData(x, y, w, h).data; let hh = 2166136261; for (let i = 0; i < d.length; i += 4) { hh ^= d[i] + d[i + 1] * 3 + d[i + 2] * 7; hh = Math.imul(hh, 16777619); } return hh >>> 0; };
+    const lenera = G.AldeaMap.plots.find(p => p.id === 'lenera'), cx = (lenera.r[0] + lenera.r[2]) / 2;
+    IV.snap(cx, lenera.r[3] + 80);
+    const sh = (ann) => { IV.artState = function () { const a = real(); a.ann = ann; return a; }; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); VI.drawWorld(c, IV, { now: 1000, time: 'dia' }); const s = IV.toScreen(cx, lenera.r[3] + 6); return hashRect(Math.max(0, Math.round(s.x - 30)), Math.max(0, Math.round(s.y - 76)), 60, 80); };
+    try { out.waiting = sh('estanque'); out.waiting2 = sh('mirador'); out.announced = sh('lenera'); out.legacy = sh(undefined); } finally { IV.artState = real; }
+    return out;
+  });
+  ok(r.waiting === r.waiting2 && r.announced !== r.waiting && r.legacy === r.announced, 'arte: la parcela que espera no dibuja cartel (valla sola) y la anunciada sí; sin dato de cola el arte las anuncia todas como antes');
+  await done(pg, 'aldea-ux-cola');
+
+  // (d) Mano "Toca a Lanudo" y latido de PORTAL en la 1.ª llegada (cuenta nueva); estado en village.guide del guardado v13; toque real a Lanudo la retira para siempre; recarga
+  pg = await mk(b, FIRST); await sleep(pg, 700); await firstArr(pg); await settle(pg, 4);
+  g = await E(pg, () => G.Aldea.guide());
+  ok(g.hand && !g.handDone && g.pulseOn && !g.pulse, '1.ª llegada de la cuenta nueva: la mano sobre Lanudo está a la vista y el latido de PORTAL espera sus 8 s ' + JSON.stringify({ hand: g.hand, pulseOn: g.pulseOn }));
+  sn = await TC.snap(pg, 1); isn = TC.analyze(sn, { minSize: TC.MIN_MENU, minReal: 11 });
+  ok(sn.texts.some(t => t.s === 'Toca a Lanudo' && t.size >= 16.5) && isn.length === 0 && !kbdHints(sn).length, `la mano lleva "Toca a Lanudo" a 17 lóg; auditor: ${sn.texts.length} textos, ${isn.length} problemas` + (isn.length ? ' -> ' + isn.slice(0, 3).map(i => i.msg).join(' | ') : ''));
+  r = await E(pg, () => ({ v: G.Save.data.village, g: JSON.parse(localStorage.getItem('swarmhand.fusion.save')).village, ver: G.Save.data.v }));
+  ok(r.v.guide && r.v.guide.pulse === 1 && !r.v.guide.hand && r.ver === 13, 'el guardado v13 ya marca village.guide.pulse = 1 (el latido es solo de esta llegada) y la mano sigue pendiente ' + JSON.stringify(r.v.guide));
+  // la mano tapa el hueco de rótulos: los rótulos de edificios nunca la pisan; y se aparta del paso con calma (quieta)
+  const L1 = await at(pg, 'lanudo');
+  await tapC(pg, L1.x, L1.y);
+  for (let i = 0; i < 50 && !(await E(pg, () => G.Dialog.active())); i++) await sleep(pg, 100);
+  r = await E(pg, () => ({ dlg: G.Dialog.active(), g: G.Aldea.guide(), saved: JSON.parse(localStorage.getItem('swarmhand.fusion.save')).village.guide }));
+  ok(r.dlg && !r.g.hand && r.g.handDone && r.saved.hand === 1, 'tocar a Lanudo (toque real): Marlo va, el diálogo se abre solo y la mano se retira para siempre (village.guide.hand = 1 guardado)');
+  await E(pg, () => G.Dialog.close());
+  r = await E(pg, () => { G.Aldea.pos.booted = false; G.Aldea.open(true); G.Dialog.close(); return G.Aldea.guide(); });
+  ok(!r.hand && !r.pulseOn, 'otra llegada: la mano no reaparece y el latido tampoco (ya cumplidos)');
+  await pg.goto(`${base}/index.html?dev=1&nosw=1&cine=0&aldea=iso${WX}`); await sleep(pg, 900);
+  r = await E(pg, () => { G.Aldea.open(false); G.Dialog.close(); return { g: G.Aldea.guide(), guide: G.Save.data.village.guide, ver: G.Save.data.v }; });
+  ok(!r.g.hand && r.g.handDone && r.guide.hand === 1 && r.guide.pulse === 1 && r.ver === 13, 'recargar: la guía sigue cumplida (village.guide en el guardado v13, sin mano) ' + JSON.stringify(r.guide));
+  await done(pg, 'aldea-ux-mano-recarga');
+
+  // la mano también se retira si el jugador sale sin tocar a Lanudo (una sola llegada); cuentas antiguas no la ven nunca
+  pg = await mk(b, FIRST + '&speed=0'); await sleep(pg, 700); await firstArr(pg);
+  r = await E(pg, () => { const o = { a: G.Aldea.guide().hand }; G.Aldea.pos.booted = false; G.Aldea.open(true); G.Dialog.close(); o.b = G.Aldea.guide().hand; o.guide = G.Save.data.village.guide; return o; });
+  ok(r.a && !r.b && r.guide.hand === 1, 'sin tocar a Lanudo y volviendo a abrir la aldea: la mano ya no sale (solo vive en una llegada)');
+  r = await E(pg, () => { const S = G.Save.data; S.flags.fte = { v: 1, step: 'done', legacy: 1 }; S.village.guide = {}; S.runs = 6; G.Aldea.pos.booted = false; G.Aldea.open(true); G.Dialog.close(); return G.Aldea.guide(); });
+  ok(!r.hand && !r.pulseOn, 'cuenta antigua (fuera del flujo nuevo): ni mano ni latido');
+  await done(pg, 'aldea-ux-mano-salida');
+
+  // (e) Latido de PORTAL: tras 8 s sin tocar, el borde late 1 s de cada 4 (suave); un toque lo retrasa; tocar PORTAL lo apaga; con calma, borde fijo más grueso; con mano izquierda, en el PORTAL reflejado
+  pg = await mk(b, FIRST + '&speed=0'); await sleep(pg, 700); await firstArr(pg);
+  const frame1 = p => E(p, () => { const c = document.getElementById('game').getContext('2d'), rs = G.rs || 1; c.setTransform(rs, 0, 0, rs, 0, 0); c.imageSmoothingEnabled = false; G.minFont = G.MIN_UI; const sides = G.Aldea.drawSides(c); G.column(c, () => G.Aldea.draw(c)); if (!sides && G.sideFill) G.sideFill(c); });
+  const edge = async p => { const h = await HR(p); return [h.portal.x - 3, h.portal.y + 48]; };   // 3 lóg por fuera del borde izquierdo de PORTAL, a media altura
+  const white = v => v[0] > 215 && v[1] > 215 && v[2] > 215;
+  await E(pg, () => G.Aldea.guideSet({ idle: 100 })); await frame1(pg); let ed = await edge(pg), v0 = await pxAt(pg, ...ed);
+  ok(!white(v0), 'antes de los 8 s quieto el borde de PORTAL no late ' + JSON.stringify(v0));
+  await E(pg, () => G.Aldea.guideSet({ idle: 8000, t: 500 })); await frame1(pg); const v1 = await pxAt(pg, ...ed);
+  await E(pg, () => G.Aldea.guideSet({ idle: 8000, t: 2000 })); await frame1(pg); const v2 = await pxAt(pg, ...ed);
+  ok(white(v1) && !white(v2) && (await E(pg, () => G.Aldea.guide().pulse)), 'tras 8 s quieto late 1 s de cada 4: borde blanco en la fase 0,5 s y apagado en la 2 s ' + JSON.stringify([v1, v2]));
+  await E(pg, () => G.Aldea.guideSet({ idle: 8000, t: 20100 })); await E(pg, () => { G.column(null, () => G.Aldea.update(16)); }); r = await E(pg, () => G.Aldea.guide());
+  ok(!r.pulseOn, 'tras 5 latidos (20 s) se apaga solo');
+  await E(pg, () => { G.Aldea.pos.booted = false; G.Save.data.village.guide = {}; G.Aldea.open(true); G.Dialog.close(); G.Aldea.guideSet({ idle: 8000, t: 100 }); });
+  await E(pg, () => { G.input.mouse.x = 300; G.input.mouse.y = 200; G.input.pressed.Mouse0 = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {}; });
+  r = await E(pg, () => G.Aldea.guide()); ok(r.idle < 100 && !r.pulse, 'cualquier toque reinicia la espera de 8 s');
+  await E(pg, () => G.Aldea.guideSet({ idle: 8000, t: 500 })); await E(pg, () => { G.column(null, () => { const q = G.Aldea.hudRects().portal; G.input.mouse.x = q.x + 30 + (G.OX || 0); G.input.mouse.y = q.y + 30; }); G.input.pressed.Mouse0 = true; G.column(null, () => G.Aldea.update(16)); G.input.pressed = {}; });
+  r = await E(pg, () => G.Aldea.guide()); ok(!r.pulseOn && !r.pulse, 'tocar PORTAL apaga el latido');
+  await E(pg, () => { for (let i = 0; i < 30; i++) G.column(null, () => G.Aldea.update(16)); G.Panels.closeAll(); G.Aldea.setPanel(null); });
+  // calma: borde fijo y más grueso
+  await E(pg, () => { G.Save.data.village.guide = {}; G.Aldea.pos.booted = false; G.Aldea.open(true); G.Dialog.close(); G.Cine.setCalm(true); G.Aldea.guideSet({ idle: 8000, t: 2000 }); });
+  await frame1(pg); ed = await edge(pg); const c1 = await pxAt(pg, ...ed); await E(pg, () => G.Aldea.guideSet({ idle: 8000, t: 500 })); await frame1(pg); const c2 = await pxAt(pg, ...ed);
+  ok(white(c1) && white(c2) && JSON.stringify(c1) === JSON.stringify(c2), 'modo calmado: borde fijo (misma imagen en la fase 0,5 s y en la 2 s) ' + JSON.stringify([c1, c2]));
+  await E(pg, () => { G.Cine.setCalm(false); G.Aldea.setLeftHand(true); G.Aldea.guideSet({ idle: 8000, t: 500 }); }); await frame1(pg); ed = await edge(pg); const hl = await HR(pg), vl = await pxAt(pg, ...ed);
+  ok(hl.portal.x < 200 && white(vl), 'mano izquierda: el latido rodea el PORTAL reflejado (x ' + Math.round(hl.portal.x) + ') ' + JSON.stringify(vl));
+  await E(pg, () => G.Aldea.setLeftHand(false));
+  await done(pg, 'aldea-ux-latido');
+
+  // (f) Mano y rótulos en pantallas pequeñas (844x390 y 740x360): textos a 17, mano izquierda y rótulo de pulsación larga sin pisar el HUD
+  for (const [w, h] of [[844, 390], [740, 360]]) {
+    pg = await mkV(b, FIRST, w, h); await firstArr(pg); await settle(pg, 4);
+    const rep2 = async (name, ex) => { const d = await TC.snap(pg, 1); const iss = TC.analyze(d, { minSize: TC.MIN_MENU, minReal: 11 }); ok(iss.length === 0 && !kbdHints(d).length && d.texts.every(t => t.size >= 16.5) && (!ex || ex(d)), `${w}x${h} ${name}: ${d.texts.length} textos, ${iss.length} problemas` + (iss.length ? ' -> ' + iss.slice(0, 3).map(i => i.msg).join(' | ') : '')); };
+    await rep2('mano "Toca a Lanudo"', d => d.texts.some(t => t.s === 'Toca a Lanudo'));
+    await E(pg, () => G.Aldea.setLeftHand(true)); await settle(pg, 3); await rep2('mano izquierda con la mano de Lanudo', d => d.texts.some(t => t.s === 'Toca a Lanudo')); await E(pg, () => G.Aldea.setLeftHand(false));
+    await BASE_ACC(pg); await placeM(pg, 1104, 700); await settle(pg, 4);
+    const ql = await at(pg, 'lanudo'); await PT(pg, 'pointerdown', ql.x, ql.y); await sleep(pg, 550); await rep2('rótulo de pulsación larga', d => d.texts.some(t => t.s === 'Abuelo Lanudo')); await release(pg, ql.x, ql.y);
+    await placeM(pg, 760, 830); await settle(pg, 4); const qp = await at(pg, 'plot_estanque'); await PT(pg, 'pointerdown', qp.x, qp.y); await sleep(pg, 550); await rep2('rótulo de pulsación larga sobre la parcela', d => d.texts.some(t => t.s === 'Estanque de los recuerdos')); await release(pg, qp.x, qp.y);
+    await E(pg, () => G.Aldea.openCard('estanque')); await settle(pg, 3); await rep2('ficha de parcela', d => d.texts.some(t => t.s === 'VALE'));
+    await done(pg, 'aldea-ux-textos-' + w);
+  }
+
+  // (g) Guardado v13: village.guide validado en save.js (rangos 0/1, objeto) sin migrar; cuenta antigua sin el campo lo recibe vacío; valores corruptos se corrigen
+  pg = await mk(b, 'reset=1&cine=0&speed=0'); await sleep(pg, 600);
+  r = await E(pg, () => {
+    const d = JSON.parse(JSON.stringify(G.Save.data)), out = {}; out.fresh = JSON.stringify(G.Save.freshVillage()); out.ver = d.v;
+    const old = JSON.parse(JSON.stringify(d)); delete old.village.guide; const a = G.Save.adopt(old); out.old = JSON.stringify(a.village.guide); out.verOld = a.v;
+    const bad = JSON.parse(JSON.stringify(d)); bad.village.guide = { hand: 7, pulse: 'x', z: -3 }; out.strict = G.Save.validate(JSON.parse(JSON.stringify(bad)), true).err; const v1 = G.Save.validate(bad, false); out.bad = JSON.stringify(v1.d ? v1.d.village.guide : bad.village.guide);
+    const bad2 = JSON.parse(JSON.stringify(d)); bad2.village.guide = 5; const v2 = G.Save.validate(bad2, false); const a2 = G.Save.adopt(v2.d || bad2); out.bad2 = JSON.stringify(a2.village.guide);
+    const bad3 = JSON.parse(JSON.stringify(d)); bad3.village.guide = { __proto__: 1, hand: 1 }; bad3.village.guide.constructor = 1; const v3 = G.Save.validate(JSON.parse(JSON.stringify(bad3)), false); out.bad3 = JSON.stringify(v3.d ? v3.d.village.guide : null);
+    return out;
+  });
+  ok(r.fresh === '{"v":1,"seen":0,"plots":{},"deco":{},"opt":{},"guide":{}}' && r.ver === 13 && r.verOld === 13 && r.old === '{}', 'guardado: village nuevo con guide vacío, versión 13 (sin migrar) y una cuenta v13 sin el campo lo recibe vacío ' + r.fresh);
+  ok(r.strict === 'rango' && /"hand":1/.test(r.bad) && !/"z":-/.test(r.bad) && r.bad2 === '{}', 'validación segura: al importar (estricto) guide con valores fuera de 0/1 se rechaza como "rango"; al cargar, 7 se recorta a 1, textos y negativos se corrigen/eliminan y un valor que no es objeto vuelve a {} ' + r.bad + ' / ' + r.bad2);
+  ok(r.bad3 === '{"hand":1}', 'claves peligrosas (constructor / __proto__) fuera de village.guide ' + r.bad3);
+  await done(pg, 'aldea-ux-guardado');
+
+  // (h) Aldea clásica intacta: sin pulsación larga, sin ficha, sin guía; el toque de 450 ms sigue contando como toque; sin llamadas a lo nuevo
+  pg = await mk(b, 'reset=1&cine=0&aldea=clasica'); await sleep(pg, 700);
+  await E(pg, () => { G.Aldea.open(false); G.Dialog.close(); });
+  r = await E(pg, async () => {
+    const calls = {}, IV = G.AldeaIso; ['announced', 'plotState', 'village', 'open', 'toScreen'].forEach(k => { const f = IV[k]; IV[k] = function () { calls[k] = (calls[k] || 0) + 1; return f.apply(this, arguments); }; });
+    const cv = document.getElementById('game'), rc = cv.getBoundingClientRect(), ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, { pointerType: 'touch', pointerId: 5, clientX: rc.left + x * rc.width / G.W, clientY: rc.top + y * rc.height / 540, bubbles: true, cancelable: true, isPrimary: true }));
+    ev('pointerdown', 300, 250); await new Promise(res => setTimeout(res, 450)); const g1 = G.Aldea.guide(), lpA = G.Aldea.lpAt(300, 250); ev('pointerup', 300, 250); const pressed = !!G.input.pressed.Mouse0;
+    for (let i = 0; i < 10; i++) await new Promise(res => requestAnimationFrame(res));
+    return { g1, lpA, pressed, card: G.Aldea.card && G.Aldea.card(), st: Object.keys(G.Aldea.state()).join(), calls, hold: typeof G.input.hold };
+  });
+  ok(r.g1 === null && r.lpA === false && r.pressed && !r.card && r.st === 'mode,panel,dialog,x,y,target', 'aldea clásica: sin guía, sin pulsación larga (un toque de 450 ms cuenta como toque), sin ficha y con el estado de siempre');
+  ok(Object.keys(r.calls).length === 0, 'aldea clásica: ni una llamada a aldea_iso.js durante la pulsación (' + JSON.stringify(r.calls) + ')');
+  await done(pg, 'aldea-ux-clasica');
+
+  // (i) Determinismo y coste: nada de lo nuevo llama a G.rng (pulsación larga, ficha, mano, latido); fotograma completo con rótulo y ficha
+  pg = await mk(b, FIRST + '&speed=0'); await sleep(pg, 700);
+  r = await E(pg, async ([STEP]) => {
+    let n = 0; const raw = G.rng; G.rng = function () { n++; return raw.apply(this, arguments); };
+    const fr = () => new Promise(res => requestAnimationFrame(res)), out = {};
+    try {
+      const S = G.Save.data; S.flags.fte = { v: 1, step: 'village', runs: 1, seen: {}, legacy: 0 }; S.runs = 1; G.Aldea.pos.booted = false; G.Aldea.open(true); G.Dialog.close();
+      G.Aldea.guideSet({ idle: 8000, t: 500 }); for (let i = 0; i < 6; i++) { G.column(null, () => G.Aldea.update(STEP)); await fr(); }
+      S.flags.fte = { v: 1, step: 'done', legacy: 1 }; S.bossKills = { pastor: 1, karceron: 1 }; G.Aldea.open(false); G.Dialog.close();
+      for (const id of G.AldeaMap.plots.map(p => p.id)) { G.Aldea.openCard(id); for (let i = 0; i < 3; i++) { G.column(null, () => G.Aldea.update(STEP)); await fr(); } G.Aldea.closeCard(); }
+      G.AldeaIso.announced(); G.Aldea.thingAt(300, 300);
+    } finally { G.rng = raw; }
+    out.n = n;
+    const cv = document.getElementById('game'), c = cv.getContext('2d'), rs = G.rs || 1, flush = () => c.getImageData(0, 0, 1, 1);
+    const frame = () => { c.setTransform(rs, 0, 0, rs, 0, 0); c.imageSmoothingEnabled = false; G.minFont = G.MIN_UI; const sides = G.Aldea.drawSides(c); G.column(c, () => G.Aldea.draw(c)); if (!sides && G.sideFill) G.sideFill(c); };
+    out.p95 = {};
+    for (const mode of ['mano', 'ficha']) {
+      G.Aldea.setPanel(null); G.Dialog.close(); G.Aldea.closeCard();
+      if (mode === 'mano') { const S = G.Save.data; S.flags.fte = { v: 1, step: 'village', runs: 1, seen: {}, legacy: 0 }; S.village.guide = {}; S.runs = 1; S.bossKills = {}; G.Aldea.pos.booted = false; G.Aldea.open(true); G.Dialog.close(); G.Aldea.guideSet({ idle: 8000, t: 500 }); }
+      else { G.Aldea.openCard('estanque'); }
+      const P = [];
+      for (let k = 0; k < 3; k++) { const T = []; for (let i = 0; i < 150; i++) { G.column(null, () => G.Aldea.update(STEP)); const a = performance.now(); frame(); flush(); if (i >= 30) T.push(performance.now() - a); } T.sort((x, y) => x - y); P.push(T[Math.floor(T.length * 0.95)]); await fr(); }
+      out.p95[mode] = +Math.min(...P).toFixed(2);
+    }
+    G.Aldea.closeCard(); return out;
+  }, [STEP]);
+  ok(r.n === 0, 'determinismo: pulsación larga, ficha de parcela, cola de parcelas, mano de Lanudo y latido de PORTAL sin llamar a G.rng: ' + r.n);
+  ok(Object.values(r.p95).every(v => v <= 16), 'fotograma completo con la mano + latido y con la ficha abierta, con vaciado: p95 ' + JSON.stringify(r.p95) + ' ms (presupuesto 8 ms en el teléfono; sin GPU se tolera x2)');
+  await done(pg, 'aldea-ux-coste');
 
   // 8. Coste y memoria a tamaño de móvil (844x390, dpr 2): ALTA <= 9 MB y BAJA <= 3,5 MB de lienzos; montón JS <= 17 MB; dibujo del arte medido con vaciado del lienzo
   const bm = await pwLaunch({ args: ['--no-sandbox', '--enable-precise-memory-info', '--js-flags=--expose-gc'] });

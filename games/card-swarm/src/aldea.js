@@ -15,6 +15,12 @@
   // PLAN-ALDEA Fase 3 (UX, solo la aldea nueva): botón LUGARES y su lista, bandeja de opciones del diálogo, cupo de avisos por llegada, flechas de borde y mano izquierda.
   var R_LUG = { x: 0, y: 0, w: 120, h: 96 }, lug = null, viaJoy = false, collecting = null, edgeR = [];
   var TRAY_W = 260, TRAY_H = 66, TRAY_GAP = 8, LUG_W = 440, ROW_H = 66, ARRIVAL_MAX = 2;
+  // PLAN-ALDEA UX pendiente (2.3, 3.1, 3.2, 3.5): pulsación larga con rótulo (lp), ficha de parcela (card), mano "Toca a Lanudo" (handArr) y latido de PORTAL (pulse).
+  // Lo cumplido se guarda en village.guide (hand / pulse, 0/1; v13, campo nuevo validado en save.js sin subir versión).
+  var lp = null, card = null, handArr = false, pulse = { on: false, idle: 0, t: 0 }, LP_MS = 400, PULSE_IDLE = 8000, PULSE_END = 20000;
+  var BOSS_N = { pastor: 'el Pastor', karceron: 'Karceron', letea: 'Letea', yarlak: 'Yarlak', melaria: 'Melaria', cenizar: 'Cenizar' };
+  var MOTIF = { redil: 'Corrales y ovejas mansas.', memorial: 'Campana y lápidas de cadenas.', estanque: 'Agua turquesa y asfódelos.', lenera: 'Leña apilada y hoguera azul.', colmenar: 'Colmenas y miel dorada.', mirador: 'Un mirador con el estandarte del Hogar.' };
+  function guideV() { var v = IV.village(); if (!v.guide || typeof v.guide !== 'object' || Array.isArray(v.guide)) v.guide = {}; return v.guide; }
   A.leftHand = function () { return !!(ISO && IV.village().opt.left); };   // ajuste "Mano" (Ajustes): se guarda en village.opt.left (v13, campo ya existente, 0/1)
   A.setLeftHand = function (on) { if (ISO) IV.village().opt.left = on ? 1 : 0; };
   function calmOn() { return !!(G.Cine && G.Cine.cfg().calm); }
@@ -85,6 +91,8 @@
     if (ISO) {
       isoFirst = !IV.village().seen; lug = null; viaJoy = false; toast = ''; toastT = 0; toastQ = []; collecting = []; bark = null;   // Fase 3: avisos de esta llegada al cupo
       IV.padB = hudPadB(); route = null; if (IV.open(isoCtx())) G.Save.save();   // Fase 1: parcelas (guardado village), colisiones y encuadre de la plaza sin barrido
+      lp = null; card = null; pulse = { on: false, idle: 0, t: 0 };
+      if (handArr) { handArr = false; guideV().hand = 1; G.Save.save(); }   // UX 3.5: la mano solo vive en UNA llegada; si no se tocó a Lanudo, no vuelve
     }
     var S = G.Save.data, nAv = G.Tree.availableCount();
     var arr = G.Fte && G.Fte.arrival(); if (arr) flash(arr, 1);   // T-F1-02: la llegada del NPC nuevo es el primer aviso
@@ -114,7 +122,12 @@
       if (G.Obj) { G.Obj.ensure(); G.Obj.takeNotes().forEach(f4); }
       if (G.RetoUI) G.RetoUI.reset();
     } catch (eD) { if (window.Diag) Diag.log(eD && eD.message, { kind: 'reto', stack: eD && eD.stack }); }
-    if (ISO) { var CL = collecting; collecting = null; arrivalFlush(CL, isoFirst && (S.runs || 0) > 0 && !(G.Fte && G.Fte.engaged())); }
+    if (ISO) {
+      var CL = collecting; collecting = null; arrivalFlush(CL, isoFirst && (S.runs || 0) > 0 && !(G.Fte && G.Fte.engaged()));
+      var gd = guideV();   // UX 3.5: primera llegada de una cuenta nueva: latido de PORTAL (tras 8 s quieto) y mano sobre Lanudo hasta que se le toque
+      if (fromRun && G.Fte && G.Fte.engaged() && !gd.pulse) { gd.pulse = 1; pulse.on = true; G.Save.save(); }
+      if (!gd.hand && G.Fte && G.Fte.lanudoWelcome() && NO().indexOf('lanudo') >= 0) handArr = true;
+    }
     applySettings();
   };
   function applySettings() {
@@ -290,6 +303,7 @@
   function talk(it) {
     var S = G.Save.data, w = who(it), Q = G.Quests, L = G.Loot;
     if (G.Fte && it.npc) G.Fte.met(it.id);   // T-F1-02: el '!' de bienvenida se apaga tras la primera charla
+    if (ISO && it.id === 'lanudo' && !guideV().hand) { guideV().hand = 1; handArr = false; G.Save.save(); }   // UX 3.5: tocar a Lanudo retira la mano para siempre
     if (it.id === 'portal') { panel = 'portal'; mode = 'panel'; G.Panels.open('portal'); G.sfx('whoosh', { vol: 0.5 }); return; }
     if (it.id === 'estatua') { talkStatue(it); return; }
     if (it.id === 'lanudo') { talkLanudo(it); return; }
@@ -402,16 +416,83 @@
     if (b) { var q = IV.buildingRect(b), x0 = Math.min(r.x, q.x), y0 = Math.min(r.y, q.y); r = { x: x0, y: y0, w: Math.max(r.x + r.w, q.x + q.w) - x0, h: Math.max(r.y + r.h, q.y + q.h) - y0 }; }
     return r;
   }
+  // Zona de toque (lienzo) de una parcela: la anunciada (cartel + solar) o una abierta (96x96 sobre su centro). Las bloqueadas que esperan en cola no se tocan.
+  function plotHit(p) {
+    var st = IV.plotState(p), an = IV.announced();
+    if (st === 0) {
+      if (!an || an.id !== p.id) return null;
+      var q = [IV.toScreen(p.r[0], p.r[1]), IV.toScreen(p.r[2], p.r[1]), IV.toScreen(p.r[2], p.r[3]), IV.toScreen(p.r[0], p.r[3])], sg = IV.toScreen((p.r[0] + p.r[2]) / 2, p.r[3] + 6);
+      var x0 = Math.min(sg.x - 48, q[0].x, q[3].x), x1 = Math.max(sg.x + 48, q[1].x, q[2].x), y0 = Math.min(sg.y - 96, q[0].y), y1 = Math.max(sg.y + 8, q[2].y);
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+    var a = IV.plotAnchor(p, st), s = IV.toScreen(a.x, a.y); return { x: s.x - 48, y: s.y - 88, w: 96, h: 96 };
+  }
+  // Lo que hay bajo un punto del lienzo (sx, sy): { it, r } (personaje, objeto o edificio abierto), { plot, r } o null. Es lo que usan el toque y la pulsación larga.
+  function thingAt(sx, sy) {
+    var L = ints(), best = null, bd = 1e9, out = null;
+    L.forEach(function (it) { var r = hitRect(it); if (sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) { var d = Math.hypot(sx - IV.toScreen(it.x, it.y).x, sy - (IV.toScreen(it.x, it.y).y - 40)); if (d < bd) { bd = d; best = { it: it, r: r }; } } });
+    if (best) return best;
+    G.AldeaMap.plots.forEach(function (p) { var r = !out && plotHit(p); if (r && sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) out = { plot: p, r: r }; });
+    return out;
+  }
   function tapWorld(m) {
-    var sx = m.x + (G.colOX || 0), sy = m.y, L = ints(), best = null, bd = 1e9;
-    L.forEach(function (it) { var r = hitRect(it); if (sx >= r.x && sx <= r.x + r.w && sy >= r.y && sy <= r.y + r.h) { var d = Math.hypot(sx - IV.toScreen(it.x, it.y).x, sy - (IV.toScreen(it.x, it.y).y - 40)); if (d < bd) { bd = d; best = it; } } });
-    if (best) { goTo(best); return best.id; }
+    var sx = m.x + (G.colOX || 0), sy = m.y, h = thingAt(sx, sy);
+    if (h && h.it) { goTo(h.it); return h.it.id; }
+    if (h && h.plot) { route = null; M.moving = false; openCard(h.plot); return 'parcela:' + h.plot.id; }   // UX 3.2: la ficha se abre al momento, sin caminar
     viaJoy = false;
     var w = IV.toWorld(sx, sy), p = IV.path(M.x, M.y, w.x, w.y, blocked);
     route = p.pts.length ? { pts: p.pts, goal: null, stuck: 0 } : null; tapMark = { x: w.x, y: w.y, t: 0 };
     return 'suelo';
   }
   A.tapWorld = function (x, y) { if (!ISO) return null; return tapWorld({ x: x, y: y }); };   // pruebas: toque en coordenadas de columna
+  // ------------------------------------------------------------- UX pendiente: pulsación larga, ficha de parcela, mano de Lanudo y latido de PORTAL (solo la aldea nueva)
+  var STATUS = { grum: 'Mejoras del árbol', vesper: 'Encargos y cacerías', rufo: 'Compra y venta', ulalume: 'Cartas y mazos', castana: 'Un plato por salida', carapa: 'Armaduras', lanudo: 'Consejos y logros', estatua: 'Seis llamas del Hogar' };
+  function statusOf(it) {
+    if (it.id === 'portal') return portalSub(null);
+    var k = markKind(it.id), n = markCount(it.id), base = STATUS[it.id] || '';
+    if (it.id === 'grum' && n) return n + ' mejora' + (n > 1 ? 's' : '') + ' lista' + (n > 1 ? 's' : '');
+    if (it.id === 'carapa' && n) return n + ' pieza' + (n > 1 ? 's' : '') + ' lista' + (n > 1 ? 's' : '');
+    if (it.id === 'vesper' && k === 'green') return 'Encargo listo para cobrar';
+    return base + (k === 'green' ? ' · Listo' : k === 'gold' ? ' · Nuevo' : '');
+  }
+  function plotReq(p) { var st = IV.plotState(p); return st === 0 ? 'Vence ' + BOSS_A[p.boss] + ' (0/1)' : 'Abierta al vencer ' + BOSS_A[p.boss] + ' (1/1)'; }
+  var PLOT_ST = ['Bloqueada', 'En obras', 'Terminada'];
+  // Rótulo de pulsación larga: nombre y estado de lo que hay bajo el dedo (sin ejecutar su acción). r en lienzo.
+  function lpThing(sx, sy) {
+    var h = thingAt(sx, sy); if (!h) return null;
+    if (h.it) return { id: h.it.id, name: h.it.id === 'portal' || h.it.id === 'estatua' || h.it.id === 'lanudo' ? PLACE[h.it.id] : PLACE[h.it.id] + ' · ' + npcName(h.it.id), st: statusOf(h.it), r: h.r };
+    var stt = IV.plotState(h.plot); return { id: 'plot_' + h.plot.id, name: h.plot.name, st: stt === 0 ? 'Se abre al vencer ' + BOSS_A[h.plot.boss] : PLOT_ST[stt], r: h.r };
+  }
+  // ¿hay algo bajo (x, y) del lienzo con lo que una pulsación larga tenga efecto? (main.js lo pregunta al soltar: entonces no cuenta como toque)
+  A.lpAt = function (x, y) {
+    if (!ISO || mode !== 'walk' || D.active() || fade || lug || card) return false;
+    return G.column(null, function () { layoutHud(); return !onHud({ x: x - (G.colOX || 0), y: y }) && !!thingAt(x, y); });
+  };
+  function updateHold() {
+    var h = inp.hold && inp.hold(); lp = null;
+    if (!h || h.ms < LP_MS || lug || card || onHud({ x: h.x - (G.colOX || 0), y: h.y })) return;
+    lp = lpThing(h.x, h.y);
+  }
+  function openCard(p) { card = { id: p.id }; lp = null; G.sfx('flip', { vol: 0.5 }); }
+  function cardRect() { var ca = G.colAnchor(); return { x: Math.round((ca.L + ca.R) / 2 - 280), y: Math.round(G.H / 2 - 120), w: 560, h: 240 }; }
+  function cardBtn() { var R = cardRect(); return { x: R.x + R.w / 2 - 100, y: R.y + 160, w: 200, h: 66 }; }
+  function cardUpdate(click, m) {
+    if (inp.hit('Escape', 'Enter', 'KeyE', 'Tab')) { card = null; return; }
+    if (click && (U.inR(cardBtn(), m) || !U.inR(cardRect(), m))) { card = null; G.sfx('flip', { vol: 0.3 }); }
+  }
+  A.card = function () { if (!card) return null; var p = G.AldeaMap.plots.filter(function (q) { return q.id === card.id; })[0]; return { id: card.id, name: p.name, state: IV.plotState(p), req: plotReq(p), rect: cardRect(), btn: cardBtn() }; };
+  A.closeCard = function () { card = null; };
+  A.openCard = function (id) { var p = ISO && G.AldeaMap.plots.filter(function (q) { return q.id === id; })[0]; if (p) openCard(p); };
+  function handOn() { return ISO && !guideV().hand && !!(G.Fte && G.Fte.lanudoWelcome()) && NO().indexOf('lanudo') >= 0 && mode === 'walk' && !D.active() && !lug && !card && !lp && !fade; }
+  function pulseVis() { return ISO && pulse.on && pulse.idle >= PULSE_IDLE && mode === 'walk' && !D.active() && !fade; }
+  function updateGuide(dt, click) {
+    if (!pulse.on) return;
+    if (click || (inp.joy && inp.joy.active) || (inp.hold && inp.hold())) { pulse.idle = 0; pulse.t = 0; return; }
+    pulse.idle += dt; if (pulse.idle >= PULSE_IDLE) { pulse.t += dt; if (pulse.t > PULSE_END) pulse.on = false; }   // 8 s quieto -> late 1 s de cada 4, cinco veces
+  }
+  A.guide = function () { return ISO ? { hand: handOn(), handDone: !!guideV().hand, pulse: pulseVis(), pulseOn: pulse.on, idle: pulse.idle, lp: lp ? { id: lp.id, name: lp.name, st: lp.st } : null } : null; };   // pruebas
+  A.guideSet = function (o) { if (o && o.idle != null) pulse.idle = o.idle; if (o && o.t != null) pulse.t = o.t; };   // pruebas: adelanta el reloj de la guía
+  A.thingAt = function (sx, sy) { if (!ISO) return null; var h = thingAt(sx, sy); return h ? { id: h.it ? h.it.id : 'plot_' + h.plot.id, r: h.r } : null; };   // pruebas
   A.route = function () { return route ? { pts: route.pts.slice(), goal: route.goal && route.goal.id } : null; };
 
   // ------------------------------------------------------------- Botones de pantalla
@@ -484,7 +565,7 @@
   // PORTAL: fundido de 300 ms, Marlo ante el arco y el panel del Portal abierto (UX 2.4; salir a jugar = PORTAL + SALIR)
   function portalGo() {
     if (fade || mode !== 'walk') return;
-    route = null; lug = null; M.moving = false;
+    route = null; lug = null; M.moving = false; pulse.on = false;   // tocar PORTAL apaga el latido de la 1.ª llegada
     fade = { t: 0, dur: 300, done: false, fn: function () { var sp = Lay.spots.portalReturn; M.x = sp.x; M.y = sp.y; IV.snap(M.x, M.y); talk(portalIt()); } };
     G.sfx('whoosh', { vol: 0.4 });
   }
@@ -519,7 +600,7 @@
     return false;
   }
   // Joystick (main.js): en la aldea nueva nace en cualquier parte libre, no solo en la mitad izquierda. p en coordenadas de lienzo.
-  function joyAt(p) { if (!A.joyOK() || lug) return false; return G.column(null, function () { layoutHud(); return !onHud({ x: p.x - (G.colOX || 0), y: p.y }); }); }   // A.joyAt (solo la aldea nueva; en la postal, null = mitad izquierda)
+  function joyAt(p) { if (!A.joyOK() || lug || card) return false; return G.column(null, function () { layoutHud(); return !onHud({ x: p.x - (G.colOX || 0), y: p.y }); }); }   // A.joyAt (solo la aldea nueva; en la postal, null = mitad izquierda)
   function isoInput(click, m, tg) {
     if (lug) { lugUpdate(click, m); return; }
     if (inp.hit('Tab')) portalGo();
@@ -562,6 +643,7 @@
     }
     // modo caminar
     layoutHud(); syncOrder();
+    if (ISO && card) { lp = null; cardUpdate(click, m); return; }   // la ficha de parcela se cierra con VALE, tocando fuera o Esc
     if (!sceneDone && !G.Save.data.flags.smithMet && G.Armor.smithOn() && !fade && (!ISO || Math.hypot(npcPos('carapa').x - M.x, npcPos('carapa').y - M.y) < 150)) { if (ISO) { route = null; M.moving = false; } startScene(); return; }   // Fase 3: en la aldea nueva, solo al acercarse al taller
     var pc = npcPos('carapa'); if (NPC_ORDER.indexOf('carapa') >= 0 && Math.hypot(pc.x - M.x, pc.y - M.y) < 170 && time - (A._amb || -9999) > 1800) { A._amb = time; if (G.Armor) G.Armor.snd('amb'); }
     move(dt);
@@ -572,6 +654,7 @@
         var vp = IV.visit(M.x, M.y); if (vp) { flash('Obra terminada: ' + vp.name + '.'); IV.sync(isoCtx()); G.Save.save(); }   // parcela en obras -> terminada al acercarse
       }
       if (mode !== 'walk' || D.active()) return;
+      updateGuide(dt, click); updateHold();
     }
     updateBarks();
     var tg = target();
@@ -607,7 +690,7 @@
     });
   }
   function drawBark(c) {
-    if (!bark || D.active() || mode === 'panel' || (ISO && lug)) return;
+    if (!bark || D.active() || mode === 'panel' || (ISO && (lug || card || lp))) return;
     // PLAN-ALDEA A1: letra G.MIN_UI (17, antes 12 a mano) y por G.txt (lo ve el auditor de texto); la burbuja crece en proporción y las frases largas van en 2 líneas.
     // El borde inferior de la burbuja y el pico quedan donde estaban (p.y - 106).
     var p = scr(npcPos(bark.id)), FS = G.MIN_UI || 17, LH = FS + 6, a = bark.t < 250 ? bark.t / 250 : bark.t > 3000 ? (3400 - bark.t) / 400 : 1;
@@ -785,7 +868,7 @@
   // Rótulos permanentes de los edificios (UX 5.3): madera #2a1d1a, texto #fff0c8 a 17 por G.txt. Nunca pisan el HUD, el nombre del objetivo, el ladrido,
   // la burbuja del Portal ni otro rótulo: si chocan, se esconde el del lugar más lejano a Marlo. Coordenadas de columna.
   function drawLabels(c, tg) {
-    if (!ISO || mode === 'panel' || D.active()) return;
+    if (!ISO || mode === 'panel' || D.active() || card) return;   // con la ficha de parcela abierta el mundo calla
     var ca = G.colAnchor(), ox = G.colOX || 0, occ = [{ x: ca.L - 6, y: 0, w: 640, h: ca.T + 56 }, { x: ca.R - 66 * 3 - 40, y: 0, w: 66 * 3 + 60, h: ca.T + 72 }, R_MENU, R_PORTAL], i;   // barra de recursos y botones de sistema
     if (talkBtnOn(tg)) occ.push(R_TALK);
     if (lugOn()) occ.push(R_LUG);
@@ -795,6 +878,8 @@
     var bb = G.RetoUI && G.RetoUI.portalBubble(); if (bb) occ.push(bb);
     if (toastT > 0 && toast) occ.push({ x: -ox, y: 68, w: G.W + 2 * ox, h: 36 });
     if (tg) { var tp = namePos(tg); occ.push({ x: tp.x - 130, y: tp.y - (tg.npc ? 96 : 140) - 16, w: 260, h: 32 }); }
+    if (handOn()) occ.push(handRect());
+    if (lp) occ.push(lpBox(c));
     if (bark) { var bp = scr(npcPos(bark.id)); occ.push({ x: bp.x - 190, y: bp.y - 106 - 66, w: 380, h: 78 }); }
     var vis = NO(), mp = scr(M.x, M.y);
     vis.forEach(function (id) { if (id === 'carapa') { if (markKind(id)) { var pc = scr(npcPos(id)), wc = markCount(id) ? 52 : 0; occ.push({ x: pc.x - 28 - wc, y: pc.y - 124, w: 56 + wc, h: 44 }); } return; } var p = scr(npcPos(id)), wide = ISO && markCount(id) ? 52 : 0; occ.push({ x: p.x - 28 - wide, y: p.y - 124, w: 56 + wide, h: 124 }); });   // cabezas y marcas "!" de los NPC (Fase 3: y la píldora con el número)
@@ -823,7 +908,7 @@
       c.imageSmoothingEnabled = false;
       if (!worldDrawn) { c.save(); c.translate(-(G.colOX || 0), 0); drawIsoWorld(c, now); c.restore(); }
       worldDrawn = false;
-      drawMarks(c, now, tg); drawLabels(c, tg);
+      drawMarks(c, now, tg); drawLabels(c, tg); drawHand(c, now);
       drawEmotes(c, now); drawBark(c);
       drawHudLayer(c, tg);
       return;
@@ -846,6 +931,7 @@
     if (mode !== 'panel') drawTopHud(c);
     if (mode === 'walk' || D.active()) drawButtons(c, tg);
     if (ISO && lug && mode === 'walk' && !D.active()) drawLugares(c);
+    if (ISO && mode === 'walk' && !D.active()) { if (lp) drawLpTag(c); if (card) drawCard(c); }
     D.draw(c);
     if (mode === 'panel') G.Panels.draw(c);
     if (toastT > 0 && toast && mode !== 'panel' && !(ISO && lug)) { c.save(); c.globalAlpha = Math.min(1, toastT / 400); G.txt(c, toast, G.W / 2, 86, 14, '#ffe9a0', 'center'); c.restore(); }
@@ -901,7 +987,7 @@
   }
   function drawIsoMarks(c, now, tg) {
     edgeR = [];
-    if (D.active() || mode === 'panel' || lug) return;   // con LUGARES abierta, las marcas están en la lista
+    if (D.active() || mode === 'panel' || lug || card) return;   // con LUGARES abierta, las marcas están en la lista; con la ficha, el mundo calla
     var ca = G.colAnchor(), calm = calmOn(), by = calm ? 0 : Math.sin(now / 300) * 3, top = topLimit(), bot = ca.B - 96 - 12;
     NO().forEach(function (id) {
       var kind = markKind(id); if (!kind || (tg && tg.id === id) || (bark && bark.id === id)) return;   // con su ladrido a la vista, la marca se calla
@@ -914,14 +1000,59 @@
       drawMarkGlyph(c, ex, ey, kind, 0, 13);
       edgeR.push({ x: ex - 33, y: ey - 33, w: 66, h: 66, id: id });   // zona de toque de 66
     });
-    if (G.RetoUI) G.RetoUI.drawPortalBubble(c, now, portalAnchor(!!(tg && tg.id === 'portal')), !!(tg && tg.id === 'portal'));   // v10 (D3): burbuja del reto del día sobre el Portal
-    if (tg) {   // nombre del objetivo cercano; la tecla E solo en teclado
+    if (G.RetoUI && !lp) G.RetoUI.drawPortalBubble(c, now, portalAnchor(!!(tg && tg.id === 'portal')), !!(tg && tg.id === 'portal'));   // v10 (D3): burbuja del reto del día sobre el Portal
+    if (tg && !lp) {   // nombre del objetivo cercano (se calla mientras hay un rótulo de pulsación larga); la tecla E solo en teclado
       var tp = namePos(tg); G.txt(c, tg.name, tp.x, tp.y - (tg.npc ? 96 : 140), G.MIN_UI, '#ffe9a0', 'center');
       var ky = G.Sys.isTouch() ? null : anim('ui_key_e', 'pulse', now); if (ky) c.drawImage(ky, Math.round(tp.x - ky.width / 2), Math.round(tp.y - (tg.npc ? 124 : 164) - ky.height / 2 + (calm ? 0 : Math.sin(now / 200) * 2)));
     }
   }
+  // Mano "Toca a Lanudo" (UX 3.5): una mano que toca sobre su cabeza y el texto a 17 en una píldora opaca; con calma, quieta. Caja de toque y rótulo en handRect().
+  function handRect() { var p = scr(npcPos('lanudo')), ca = G.colAnchor(), tw = 186, right = p.x + 30 + tw + 8 < ca.R, x = right ? p.x + 30 : p.x - 30 - tw; return { x: Math.min(p.x - 22, x), y: p.y - 176, w: Math.max(p.x + 22, x + tw) - Math.min(p.x - 22, x), h: 58 }; }
+  function drawHand(c, now) {
+    if (!handOn()) return;
+    var p = scr(npcPos('lanudo')), calm = calmOn(), bob = calm ? 0 : Math.abs(Math.sin(now / 280)) * 9, ty = p.y - 122 + bob, x = p.x, ca = G.colAnchor();
+    c.save(); c.lineWidth = 2.5; c.strokeStyle = '#0c0814'; c.fillStyle = '#fff6df'; c.lineJoin = 'round';
+    D.rr(c, x - 7, ty - 40, 14, 40, 7); c.fill(); c.stroke();               // dedo índice hacia abajo
+    D.rr(c, x - 19, ty - 62, 38, 30, 9); c.fill(); c.stroke();               // palma
+    D.rr(c, x - 24, ty - 52, 12, 20, 6); c.fill(); c.stroke();               // pulgar
+    c.fillStyle = '#fff6df'; c.fillRect(x - 6, ty - 42, 12, 10);             // une el dedo con la palma sin costura
+    if (!calm) { var u = (now % 900) / 900; c.globalAlpha = 1 - u; c.strokeStyle = '#ffe9a0'; c.lineWidth = 3; c.beginPath(); c.ellipse(x, ty + 4, 8 + 16 * u, (8 + 16 * u) * 0.5, 0, 0, 6.283); c.stroke(); }
+    c.restore();
+    var R = handRect(), tw = 186, right = p.x + 30 + tw + 8 < ca.R, bx = right ? p.x + 30 : p.x - 30 - tw, by = p.y - 164;
+    c.save(); c.fillStyle = '#2a1d1a'; c.strokeStyle = '#ffd27a'; c.lineWidth = 2; D.rr(c, bx, by, tw, 34, 8); c.fill(); c.stroke(); c.restore();
+    G.txt(c, 'Toca a Lanudo', bx + tw / 2, by + 18, G.MIN_UI, '#fff0c8', 'center', '#2a1d1a');
+  }
+  // Rótulo de la pulsación larga (UX 2.3): nombre a 18 y estado a 17 sobre madera opaca, junto a lo que se mantiene pulsado, sin salirse de la zona libre del HUD
+  function lpBox(c) {   // caja del rótulo de pulsación larga (columna): sobre lo pulsado, dentro de la zona libre
+    var ox = G.colOX || 0, ca = G.colAnchor(), r = lp.r, FS = G.MIN_UI;
+    c.save(); c.font = 'bold 18px "Courier New", monospace'; var w1 = c.measureText(lp.name).width; c.font = 'bold ' + FS + 'px "Courier New", monospace'; var w2 = c.measureText(lp.st).width; c.restore();
+    var w = Math.ceil(Math.max(w1, w2)) + 28, h = 64, cx = r.x - ox + r.w / 2;
+    return { x: G.clamp(Math.round(cx - w / 2), ca.L, ca.R - w), y: G.clamp(Math.round(r.y - 8 - h), topLimit(), ca.B - 96 - 12 - h), w: w, h: h };
+  }
+  function drawLpTag(c) {
+    var B = lpBox(c), x = B.x, y = B.y, w = B.w, h = B.h;
+    c.save(); c.fillStyle = '#2a1d1a'; c.fillRect(x, y, w, h); c.strokeStyle = '#ffd27a'; c.lineWidth = 2; c.strokeRect(x + 1, y + 1, w - 2, h - 2); c.restore();
+    G.txt(c, lp.name, x + w / 2, y + 20, 18, '#ffd27a', 'center', '#2a1d1a'); G.txt(c, lp.st, x + w / 2, y + 45, G.MIN_UI, '#fff0c8', 'center', '#2a1d1a');
+  }
+  // Ficha de parcela (UX 3.2): título, motivo decorativo, estado y jefe que la abrió o debe abrirla (con número y barra de 400x12) y VALE; sin economía nueva
+  function drawCard(c) {
+    var A_ = G.AldeaMap.plots.filter(function (q) { return q.id === card.id; })[0]; if (!A_) return;
+    var R = cardRect(), st = IV.plotState(A_), B = cardBtn(), ca = G.colAnchor(), cx = R.x + R.w / 2, ox = G.colOX || 0;
+    c.save(); c.fillStyle = 'rgba(7,5,12,0.55)'; c.fillRect(-ox, 0, G.colW || G.W, G.H); c.restore();
+    c.save(); c.fillStyle = 'rgba(10,6,18,0.96)'; c.fillRect(R.x, R.y, R.w, R.h); c.strokeStyle = st === 0 ? '#8a7aa6' : A_.acc; c.lineWidth = 3; c.strokeRect(R.x + 1.5, R.y + 1.5, R.w - 3, R.h - 3); c.restore();
+    G.txt(c, A_.name, cx, R.y + 26, 20, '#ffd27a', 'center');
+    G.txt(c, MOTIF[A_.id] || '', cx, R.y + 56, G.MIN_UI, '#fff0c8', 'center');
+    G.txt(c, 'Estado: ' + PLOT_ST[st].toLowerCase(), cx, R.y + 82, G.MIN_UI, st === 2 ? '#9dffb4' : '#d8cfe8', 'center');
+    G.txt(c, plotReq(A_), cx, R.y + 108, G.MIN_UI, '#ffe9a0', 'center');
+    var bx = cx - 200, by = R.y + 124; c.save(); c.fillStyle = '#2a1d1a'; c.fillRect(bx, by, 400, 12); if (st > 0) { c.fillStyle = '#7dff9a'; c.fillRect(bx, by, 400, 12); } c.strokeStyle = '#8a7aa6'; c.lineWidth = 2; c.strokeRect(bx + 1, by + 1, 398, 10); c.restore();
+    U.button(c, B, 'VALE', { size: 20 });
+  }
   function drawIsoButtons(c, tg) {
     U.button(c, R_PORTAL, 'PORTAL', { size: 20, color: '#2a6aa8', hot: '#3a8ad0', border: '#bfeaff', sub: portalSub(c, R_PORTAL.w - 12) });
+    if (pulseVis()) {   // UX 3.5: latido del borde de PORTAL (1 s de cada 4, suave); con calma, borde fijo más grueso
+      var ph = (pulse.t % 4000) / 1000, calmP = calmOn(), wv = calmP ? 1 : ph < 1 ? Math.sin(Math.PI * ph) : 0;
+      if (calmP || wv > 0.02) { c.save(); c.globalAlpha = calmP ? 0.9 : 0.35 + 0.65 * wv; c.strokeStyle = '#ffffff'; c.lineWidth = calmP ? 8 : 3 + 5 * wv; var gr = calmP ? 0 : 2 * wv; c.strokeRect(R_PORTAL.x - gr, R_PORTAL.y - gr, R_PORTAL.w + 2 * gr, R_PORTAL.h + 2 * gr); c.restore(); }
+    }
     if (lugOn()) {
       var nm = lugRows().filter(function (r) { return r.kind; }).length;
       U.button(c, R_LUG, 'LUGARES', { size: 18, color: lug ? '#6a4a2a' : '#4a3a66', hot: '#6a5a86', border: lug ? '#ffd27a' : '#8a7aa6' });
@@ -996,7 +1127,7 @@
   A.joyOK = function () { return G.state === 'aldea' && mode === 'walk' && !D.active() && !fade; };
   A.sysBarOK = function () { return G.state === 'aldea' && mode === 'walk' && !D.active() && !fade; };
   A.pos = M;
-  A.state = function () { var o = { mode: mode, panel: (G.Panels.current() || panel), dialog: D.active(), x: M.x, y: M.y, target: (target() || {}).id || null }; if (ISO) { o.iso = true; o.cam = { x: IV.cam.x, y: IV.cam.y }; o.route = !!route; o.lugares = !!lug; o.left = A.leftHand(); o.fade = !!fade; } return o; };
+  A.state = function () { var o = { mode: mode, panel: (G.Panels.current() || panel), dialog: D.active(), x: M.x, y: M.y, target: (target() || {}).id || null }; if (ISO) { o.iso = true; o.cam = { x: IV.cam.x, y: IV.cam.y }; o.route = !!route; o.lugares = !!lug; o.lp = lp ? lp.id : null; o.card = card ? card.id : null; o.left = A.leftHand(); o.fade = !!fade; } return o; };
   // Depuración/bot: teletransporta a Marlo junto a un interactuable
   A.goto = function (id) { var L = ints().filter(function (i) { return i.id === id; })[0]; if (L) { M.x = L.x; M.y = L.y + 34; if (ISO) { route = null; lug = null; IV.snap(M.x, M.y); } } };
   A.ints = function () { return ints(); };   // pruebas (Fase 1): interactuables visibles en coordenadas de mundo
@@ -1016,7 +1147,7 @@
   // Cambio de aldea: las coordenadas de Marlo son de otro mundo, así que vuelve a su punto de inicio; la postal libera los lienzos del arte nuevo.
   function switchMode(on) {
     setMode(on);
-    M.booted = false; M.moving = false; route = null; tapMark = null; lug = null; viaJoy = false; bark = null; near = {}; edgeR = []; worldDrawn = false; collecting = null;
+    M.booted = false; M.moving = false; route = null; tapMark = null; lug = null; lp = null; card = null; handArr = false; pulse = { on: false, idle: 0, t: 0 }; viaJoy = false; bark = null; near = {}; edgeR = []; worldDrawn = false; collecting = null;
     if (!ISO) { try { if (window.Assets && Assets.villageIso) Assets.villageIso.free(); } catch (e) { /* arte opcional */ } }
   }
   A.classic = function () { return !ISO; };

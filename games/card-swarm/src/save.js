@@ -56,7 +56,7 @@
   // PLAN-ALDEA Fase 1 (v13, sin subir versión): aldea nueva. seen = la aldea nueva ya se abrió alguna vez (las parcelas de antes salen terminadas);
   // plots = jefe -> { s: 1 en obras | 2 terminada, t: día } (bloqueada = jefe sin vencer, no se guarda); deco = 'x,y' -> id de prop (futuro, máx. 200); opt = preferencias 0/1.
   // Mapas y no listas (clean() corta las listas a 64). Un juego anterior conserva el campo (clean copia las claves desconocidas). v = versión del subcampo.
-  function freshVillage() { return { v: 1, seen: 0, plots: {}, deco: {}, opt: {} }; }
+  function freshVillage() { return { v: 1, seen: 0, plots: {}, deco: {}, opt: {}, guide: {} }; }   // guide: guías de la aldea nueva ya cumplidas (hand = mano "Toca a Lanudo", pulse = latido de PORTAL), 0/1
   S.freshVillage = freshVillage;
   function freshCine() { return { introSeen: false, introVer: 1, entrySeen: {}, epilogueSeen: false, creditsSeen: false }; }
   // v13 (T-F1-05 / T-F1-06): reto diario, objetivos y racha. Sin textos largos: el texto para compartir se genera al vuelo
@@ -184,7 +184,7 @@
   // PLAN-ALDEA Fase 1: rangos del campo village. Parcelas solo de jefes conocidos (s 1-2, día 0-1e6); deco como mucho 200 entradas de texto; opt 0/1
   function villageRules(V, num, map, obj, bad) {
     var P = 'village.';
-    num(V, 'v', 1, 99, P); num(V, 'seen', 0, 1, P); ['plots', 'deco', 'opt'].forEach(function (k) { obj(V, k, P); });
+    num(V, 'v', 1, 99, P); num(V, 'seen', 0, 1, P); ['plots', 'deco', 'opt', 'guide'].forEach(function (k) { obj(V, k, P); });
     if (isObj(V.plots)) for (var id in V.plots) {
       var pl = V.plots[id];
       if (S.BOSSES.indexOf(id) < 0 || !isObj(pl)) { bad.push(P + 'plots.' + id); delete V.plots[id]; continue; }
@@ -192,7 +192,7 @@
       if (pl.s == null) pl.s = 1;
     }
     if (isObj(V.deco)) { var ks = Object.keys(V.deco); ks.forEach(function (k, i) { if (i >= 200 || typeof V.deco[k] !== 'string') { bad.push(P + 'deco.' + k.slice(0, 12)); delete V.deco[k]; } }); }
-    map(V, 'opt', 0, 1, P);
+    map(V, 'opt', 0, 1, P); map(V, 'guide', 0, 1, P);
   }
   // v13: rangos del campo daily (3.2 punto 4). Días 0-1e6, semana 0-2e5, racha 0-1e5, Leña 0-2, puntos 0-1e7, medalla 0-3, Peligro 2-4
   function dailyRules(dy, num, map, obj, bad) {

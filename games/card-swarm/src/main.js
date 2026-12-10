@@ -291,7 +291,7 @@
         return;
       }
       if (G.Sys) G.Sys.touchActive = true;
-      tc[e.pointerId] = { x0: p.x, y0: p.y, t0: performance.now(), x: p.x, y: p.y, joy: false };
+      tc[e.pointerId] = { x0: p.x, y0: p.y, t0: performance.now(), x: p.x, y: p.y, joy: false, mv: 0 };
       inp.mouse.x = p.x; inp.mouse.y = p.y;
       if (!inp.joy.active && joyOK(p)) { tc[e.pointerId].joy = true; inp.joy = { active: true, id: e.pointerId, ox: p.x, oy: p.y, x: 0, y: 0 }; }
     });
@@ -301,7 +301,7 @@
       var o = tc[e.pointerId]; if (!o) return;
       e.preventDefault();
       if (!o.joy) inp.dragY += p.y - o.y;
-      o.x = p.x; o.y = p.y; inp.mouse.x = p.x; inp.mouse.y = p.y;
+      o.x = p.x; o.y = p.y; inp.mouse.x = p.x; inp.mouse.y = p.y; o.mv = Math.max(o.mv, Math.hypot(p.x - o.x0, p.y - o.y0));
       if (o.joy) {
         var dx = p.x - inp.joy.ox, dy = p.y - inp.joy.oy, d = Math.hypot(dx, dy), R = 56;
         if (d > R) { inp.joy.ox += dx / d * (d - R); inp.joy.oy += dy / d * (d - R); dx = p.x - inp.joy.ox; dy = p.y - inp.joy.oy; d = R; }
@@ -317,9 +317,13 @@
       if (o.joy) inp.joy = { active: false, id: null, ox: 0, oy: 0, x: 0, y: 0 };
       inp.mouse.x = p.x; inp.mouse.y = p.y;
       if (e.type === 'pointercancel') return;
-      if (moved < 18 && dur < 600) inp.pressed.Mouse0 = true;
+      // PLAN-ALDEA (UX 2.3): una pulsación larga (> 400 ms, quieta) sobre algo de la aldea nueva solo enseña su rótulo: al soltar no cuenta como toque
+      var lpr = dur > 400 && o.mv <= 10 && G.state === 'aldea' && G.Aldea.lpAt && G.Aldea.lpAt(o.x0, o.y0);
+      if (moved < 18 && dur < 600 && !lpr) inp.pressed.Mouse0 = true;
       else if (Math.abs(p.x - o.x0) > 90 && Math.abs(p.y - o.y0) < 60 && dur < 700 && !o.joy) inp.swipe = p.x > o.x0 ? 1 : -1;
     }
+    // dedo táctil quieto (se movió 10 lóg o menos) y desde hace cuánto: { x, y (lienzo), ms } o null (pulsación larga de la aldea)
+    inp.hold = function () { var k, now = performance.now(); for (k in tc) if (tc[k].mv <= 10) return { x: tc[k].x0, y: tc[k].y0, ms: now - tc[k].t0 }; return null; };
     canvas.addEventListener('pointerup', end);
     canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('lostpointercapture', function (e) { if (tc[e.pointerId]) end({ pointerId: e.pointerId, pointerType: e.pointerType, type: 'pointercancel', preventDefault: function () {} }); });

@@ -54,7 +54,7 @@
   function day() { return Math.floor(Date.now() / 864e5); }
   function village() {
     var S = G.Save.data, v = S.village;
-    if (!v || typeof v !== 'object' || Array.isArray(v)) v = S.village = { v: 1, seen: 0, plots: {}, deco: {}, opt: {} };
+    if (!v || typeof v !== 'object' || Array.isArray(v)) v = S.village = { v: 1, seen: 0, plots: {}, deco: {}, opt: {}, guide: {} };
     if (!v.plots || typeof v.plots !== 'object' || Array.isArray(v.plots)) v.plots = {};
     return v;
   }
@@ -62,6 +62,13 @@
   function bossWon(b) { var S = G.Save.data, k = S.bossKills || {}; return (k[b] || 0) > 0 || (b === 'cenizar' && !!S.endingSeen); }
   // 0 = bloqueada (jefe sin vencer), 1 = en obras (vencido, aún sin visitar), 2 = terminada
   IV.plotState = function (p) { if (typeof p === 'string') p = MAP.plots.filter(function (q) { return q.id === p || q.boss === p; })[0]; if (!p || !bossWon(p.boss)) return 0; var r = village().plots[p.boss]; return r && r.s === 2 ? 2 : 1; };
+  // UX 3.1 (regla de saturación): como máximo UNA parcela bloqueada está "anunciada" (con su cartel y tocable); las demás esperan en cola, en el orden de los jefes
+  // (la siguiente se anuncia al abrirse la anterior). Durante el flujo de cuenta nueva (Fte.engaged) no se anuncia ninguna. Se deriva de datos ya guardados: no hay campo nuevo.
+  IV.announced = function () {
+    if (G.Fte && G.Fte.engaged && G.Fte.engaged()) return null;
+    var B = G.Save.BOSSES, q = MAP.plots.filter(function (p) { return IV.plotState(p) === 0; }).sort(function (a, b) { return B.indexOf(a.boss) - B.indexOf(b.boss); });
+    return q[0] || null;
+  };
   function plotSig() { return MAP.plots.map(IV.plotState).join(''); }
   // Fase 2: estados del arte, SOLO de datos ya guardados (sin economía nueva). Cada edificio 0..2 (E0, E1, E2):
   //  Fragua = Rango de forja (nodos R2 / R3 del tronco), Tablón = encargos entregados (5 / 15), Portal = biomas abiertos (2+) / Cenizar vencido,
@@ -73,7 +80,8 @@
     var arm = S.armor || {}, crafts = (arm.stats && arm.stats.crafts) || 0, smith = !!(G.Armor && G.Armor.smithOn && G.Armor.smithOn()), k = S.bossKills || {}, cen = (k.cenizar || 0) > 0 || !!S.endingSeen;
     var sets = []; try { Object.keys(arm.owned || {}).forEach(function (id) { var p = G.ArmorData.piece(id); if (p && p.set !== 'mini' && sets.indexOf(p.set) < 0) sets.push(p.set); }); } catch (e) { /* sin datos de armadura */ }
     var biomes = {}; Object.keys(bio).forEach(function (b) { if (bio[b]) biomes[b] = 1; });
-    return { level: G.Aldea && G.Aldea.level ? G.Aldea.level() : 0, statue: cen, plots: MAP.plots.map(IV.plotState), seen: S.bossSeen || {}, biomes: biomes, sets: sets,
+    var an = IV.announced();   // UX 3.1: solo esa parcela bloqueada lleva su cartel (el arte sin 'ann' las anuncia todas, como antes)
+    return { level: G.Aldea && G.Aldea.level ? G.Aldea.level() : 0, statue: cen, plots: MAP.plots.map(IV.plotState), ann: an ? an.id : '', seen: S.bossSeen || {}, biomes: biomes, sets: sets,
       b: { forge: nodes.R3 ? 2 : nodes.R2 ? 1 : 0, board: quests >= 15 ? 2 : quests >= 5 ? 1 : 0, portal: cen ? 2 : n(biomes) >= 2 ? 1 : 0,
         archive: (lo >= 3 || combos >= 12) ? 2 : (lo >= 1 || combos >= 5) ? 1 : 0, cart: (S.runs || 0) >= 40 ? 2 : (S.runs || 0) >= 15 ? 1 : 0,
         tent: (S.cooked || 0) >= 30 ? 2 : (S.cooked || 0) >= 10 ? 1 : 0, workshop: !smith ? 0 : crafts >= 4 ? 2 : 1 } };
